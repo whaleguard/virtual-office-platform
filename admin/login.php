@@ -14,6 +14,6 @@ if (is_post()) {
     }
 }
 ?><!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>관리자 로그인</title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet"><link rel="stylesheet" href="/assets/css/app.css?v=1"></head>
-<body style="background:var(--navy)"><div class="auth"><h1>관리자 로그인</h1><?php if ($err): ?><p class="err"><?= e($err) ?></p><?php endif; ?>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"><link rel="stylesheet" href="/assets/css/app.css?v=2"></head>
+<body style="background:var(--bg2)"><div class="auth"><h1>관리자 로그인</h1><?php if ($err): ?><p class="err"><?= e($err) ?></p><?php endif; ?>
 <form method="post"><?= csrf_field() ?><div class="field"><label for="e">이메일</label><input id="e" class="inp" type="email" name="email" required></div><div class="field"><label for="p">비밀번호</label><input id="p" class="inp" type="password" name="password" required></div><button class="btn btn-navy btn-block">로그인</button></form></div></body></html>

@@ -17,9 +17,8 @@ function page_head(string $title, string $desc = '', array $opt = []): void
 <meta property="og:description" content="<?= e($desc) ?>">
 <meta property="og:type" content="website">
 <link rel="canonical" href="<?= e(url(ltrim(strtok($_SERVER['REQUEST_URI'] ?? '/', '?'), '/'))) ?>">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@600;700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/app.css?v=2">
 <?= $opt['head'] ?? '' ?>
 </head>
 <body class="<?= e($opt['body_class'] ?? '') ?>">

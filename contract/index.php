@@ -120,7 +120,7 @@ page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
     </section>
 
     <aside class="wz-side">
-      <div class="eyebrow" style="color:var(--gold-l)">선택한 내용</div>
+      <div class="kicker">선택한 내용</div>
       <dl><dt>유형</dt><dd id="s-type">-</dd><dt>업종</dt><dd id="s-inds">-</dd><dt>지역</dt><dd id="s-reg">-</dd><dt>지점</dt><dd id="s-br">-</dd><dt>결제</dt><dd id="s-cyc">-</dd></dl>
       <div class="wz-total"><span style="color:#A9B1BF;font-size:14px">결제 금액 (VAT 포함)</span><b id="s-total">-</b></div>
       <p id="s-disc" style="font-size:12px;color:var(--gold-l);margin:8px 0 0" hidden></p>

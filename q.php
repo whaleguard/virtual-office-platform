@@ -9,8 +9,8 @@ $isOwner = uid() === (int) $qt['user_id'];
 ?><!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title>견적서 <?= e($qt['quote_no']) ?> · <?= e($qt['client_name']) ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/app.css?v=2">
 <style>body{background:#EEE}.bar{max-width:800px;margin:24px auto 12px;display:flex;gap:8px;justify-content:flex-end;padding:0 12px}.qdoc{box-shadow:0 4px 20px rgba(0,0,0,.08)}.r{text-align:right}@media print{body{background:#fff}.bar{display:none}.qdoc{box-shadow:none}}</style>
 </head><body>
 <div class="bar"><button class="btn btn-navy btn-sm" type="button" onclick="window.print()">인쇄 / PDF 저장</button><?php if ($isOwner): ?><a class="btn btn-line btn-sm" href="/mypage/quote_edit.php?id=<?= (int) $qt['id'] ?>">수정</a><a class="btn btn-line btn-sm" href="/mypage/quotes.php">목록</a><?php endif; ?></div>

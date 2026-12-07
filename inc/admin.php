@@ -12,12 +12,12 @@ function ad_head(string $title, string $active): array
     ?><!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title><?= e($title) ?> · 관리자 · <?= e(brand()) ?></title>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/assets/css/app.css?v=1"><link rel="stylesheet" href="/assets/css/admin.css?v=1">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/assets/css/app.css?v=2"><link rel="stylesheet" href="/assets/css/admin.css?v=2">
 </head><body class="ad">
 <div class="mp">
 <aside class="mp-side">
-  <a class="logo" href="/admin/" style="display:block;padding:0 12px 8px;font-size:18px"><?= e(brand()) ?> <small style="font-family:var(--sans);font-size:11px;color:var(--gold-l)">ADMIN</small></a>
+  <a class="logo" href="/admin/" style="display:block;padding:0 12px 8px;font-size:18px"><?= e(brand()) ?> <small style="font-size:11px;color:var(--blue);font-weight:700">관리자</small></a>
   <nav aria-label="관리자 메뉴">
   <?php
     $m = function ($href, $label, $key, $n = 0) use ($active) { echo '<a href="' . $href . '" class="' . ($active === $key ? 'on' : '') . '">' . $label . ($n ? '<span class="b">' . $n . '</span>' : '') . '</a>'; };
