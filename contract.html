@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>비상주사무실 계약하기 | HQ ADDRESS</title>
+<meta name="description" content="집 주소 대신 쓰는 사업자 주소. 전국 지점 중 원하는 곳을 골라 24시간 온라인으로 바로 계약하세요.">
+<meta property="og:title" content="비상주사무실 계약하기 | HQ ADDRESS">
+<meta property="og:description" content="집 주소 대신 쓰는 사업자 주소. 전국 지점 중 원하는 곳을 골라 24시간 온라인으로 바로 계약하세요.">
+<meta property="og:type" content="website">
+
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<link rel="stylesheet" href="/virtual-office-platform/assets/css/app.css?v=2">
+</head>
+<body class="wz-page"><div style="background:#D4A24C;color:#0B1626;font:700 12px/28px sans-serif;text-align:center">데모 화면 · 입력·저장은 실제로 처리되지 않습니다</div>
+<a class="skip" href="#main">본문 바로가기</a>
+<header class="gnb">
+  <div class="wrap gnb-in">
+    <a class="logo" href="/virtual-office-platform/index.html">HQ ADDRESS</a>
+    <button class="gnb-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" data-toggle-nav>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+    </button>
+    <nav class="gnb-nav" aria-label="주 메뉴">
+      <div class="dd"><button type="button" class="dd-btn">오피스</button>
+        <div class="dd-menu"><a href="/virtual-office-platform/virtual-office.html">비상주사무실</a><a href="/virtual-office-platform/shared-office.html">공유오피스</a><a href="/virtual-office-platform/industry.html">업종 신청 사례</a><a href="/virtual-office-platform/pricing.html">오피스 가격</a></div></div>
+      <div class="dd"><button type="button" class="dd-btn">사업자 서비스</button>
+        <div class="dd-menu"><a href="/virtual-office-platform/service-corp.html">법인설립</a><a href="/virtual-office-platform/service-bookkeeping.html">세무기장</a><a href="/virtual-office-platform/service-trademark.html">상표 등록</a><a href="/virtual-office-platform/services.html">전체 보기</a></div></div>
+      <a href="/virtual-office-platform/pricing.html" class="">가격</a>
+      <a href="/virtual-office-platform/branches.html" class="">지점</a>
+      <div class="dd"><button type="button" class="dd-btn">리소스</button>
+        <div class="dd-menu"><a href="/virtual-office-platform/blog.html">블로그</a><a href="/virtual-office-platform/blog-resource.html">자료실</a><a href="/virtual-office-platform/blog-template.html">서류 템플릿</a><a href="/virtual-office-platform/faq.html">자주 묻는 질문</a></div></div>
+    </nav>
+    <div class="gnb-act">
+      <a class="cart" href="/virtual-office-platform/cart.html" aria-label="장바구니"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.5L21 8H6"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></a>
+              <a class="btn-line-sm" href="/virtual-office-platform/login.html">로그인</a>
+            <a class="btn-gold-sm" href="/virtual-office-platform/contract.html">바로 계약</a>
+    </div>
+  </div>
+</header>
+<main id="main">
+<div class="wz" id="wz">
+  <ol class="wz-steps" aria-label="진행 단계">
+    <li data-s="1"><span>1</span>사업자·업종</li><li data-s="2"><span>2</span>지역</li><li data-s="3"><span>3</span>지점</li><li data-s="4"><span>4</span>계약 정보·결제</li>
+  </ol>
+  <form method="post" class="wz-body" id="wzf" novalidate>
+    <input type="hidden" name="_csrf" value="90dcf3e7c4e89ca88a7280018c241277">    <input type="hidden" name="biz_type" id="f-type"><input type="hidden" name="industries" id="f-inds"><input type="hidden" name="branch_id" id="f-branch"><input type="hidden" name="cycle" id="f-cycle">
+    <section class="wz-main">
+      
+      <div data-step="1">
+        <h1>사업자 유형과 업종을 알려 주세요</h1>
+        <p class="lead" style="margin-top:8px">아직 사업자가 없어도 계약할 수 있어요.</p>
+        <div class="lbl" style="margin-top:28px">사업자 유형</div>
+        <div class="opt-grid g2">
+          <button type="button" class="opt" data-type="personal"><b>개인사업자</b><small>연 240,000원부터</small></button>
+          <button type="button" class="opt" data-type="corp"><b>법인사업자</b><small>연 396,000원부터 · 본점 등기 가능</small></button>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:32px"><span class="lbl">업종 (최대 3개)</span><span class="hint"><span id="ind-n">0</span>/3</span></div>
+        <div class="opt-grid g3" id="ind-grid"></div>
+      </div>
+
+      <div data-step="2" hidden>
+        <h1>어느 지역 주소가 필요하세요?</h1>
+        <div class="opt-grid g4" id="reg-grid" style="margin-top:28px"></div>
+      </div>
+
+      <div data-step="3" hidden>
+        <h1>지점을 선택하세요</h1>
+        <div class="opt-grid" id="br-grid" style="margin-top:28px"></div>
+      </div>
+
+      <div data-step="4" hidden>
+        <h1>계약 정보를 입력해 주세요</h1>
+        <div class="lbl" style="margin-top:24px">결제 주기</div>
+        <div class="opt-grid g2" id="cyc-grid">
+          <button type="button" class="opt" data-cycle="year"><b>연간 결제</b><small id="cyc-year"></small></button>
+          <button type="button" class="opt" data-cycle="month"><b>월간 결제</b><small id="cyc-month"></small></button>
+        </div>
+        <div style="margin-top:24px">
+          <div class="field" id="fld-company"><label for="company_name"><span id="lbl-company">상호명 (선택)</span></label><input id="company_name" class="inp" name="company_name" value="" placeholder="사업자등록 예정 상호"></div>
+          <div class="row2">
+            <div class="field"><label for="ceo_name">대표자명</label><input id="ceo_name" class="inp" name="ceo_name" value="" required></div>
+            <div class="field"><label for="ceo_phone">대표자 휴대폰</label><input id="ceo_phone" class="inp" name="ceo_phone" inputmode="tel" value="" required></div>
+          </div>
+          <div class="row2">
+            <div class="field"><label for="ceo_birth">생년월일 6자리</label><input id="ceo_birth" class="inp" name="ceo_birth" inputmode="numeric" maxlength="6" placeholder="예) 900101" value="" required></div>
+            <div class="field"><label for="ceo_address">대표자 주소 (계약서 기재용)</label><input id="ceo_address" class="inp" name="ceo_address" value=""></div>
+          </div>
+        </div>
+        <label class="chk"><input type="checkbox" name="agree" value="1"> (필수) <a class="link-u" href="/virtual-office-platform/terms.html" target="_blank">이용약관</a>, 임대 조건, <a class="link-u" href="/virtual-office-platform/privacy.html" target="_blank">개인정보 수집·이용</a>에 동의합니다</label>
+        <p class="hint">결제 후 전자계약서 서명 화면으로 이동합니다. 사업자등록 반려 시 100% 환불됩니다.</p>
+        <p class="hint" style="color:var(--amber)">다음 단계에서 로그인(또는 3초 간편가입)이 필요해요. 입력한 내용은 유지됩니다.</p>      </div>
+
+      <div class="wz-nav">
+        <button type="button" class="btn btn-line" id="btn-prev">이전</button>
+        <button type="button" class="btn btn-navy" id="btn-next">다음 단계</button>
+      </div>
+    </section>
+
+    <aside class="wz-side">
+      <div class="kicker">선택한 내용</div>
+      <dl><dt>유형</dt><dd id="s-type">-</dd><dt>업종</dt><dd id="s-inds">-</dd><dt>지역</dt><dd id="s-reg">-</dd><dt>지점</dt><dd id="s-br">-</dd><dt>결제</dt><dd id="s-cyc">-</dd></dl>
+      <div class="wz-total"><span style="color:#A9B1BF;font-size:14px">결제 금액 (VAT 포함)</span><b id="s-total">-</b></div>
+      <p id="s-disc" style="font-size:12px;color:var(--gold-l);margin:8px 0 0" hidden></p>
+      <p style="font-size:12px;color:#A9B1BF;margin:12px 0 0">보증금 0원 · 반려 시 100% 환불</p>
+    </aside>
+  </form>
+</div>
+<script>
+(function(){
+  var IND = [{"name":"통신판매업","example":"온라인 쇼핑몰, 스마트스토어, SNS 마켓","level":"ok","note":""},{"name":"정보통신업","example":"소프트웨어 개발, 앱·웹 개발, 호스팅","level":"ok","note":""},{"name":"전문·과학·기술 서비스업","example":"경영 컨설팅, 디자인, 마케팅, 광고대행","level":"ok","note":""},{"name":"교육 서비스업","example":"온라인 강의, 교육 콘텐츠 제작","level":"ok","note":"오프라인 학원은 불가"},{"name":"출판·영상·콘텐츠","example":"유튜브, 영상 제작, 전자책 출판","level":"ok","note":""},{"name":"도소매업","example":"유통, 무역, 도매","level":"check","note":"보관창고가 필요한 경우 확인 필요"},{"name":"식품 관련","example":"건강기능식품·가공식품 판매","level":"check","note":"영업신고 요건에 따라 확인 필요"},{"name":"화장품 관련","example":"화장품 책임판매업","level":"check","note":"책임판매업 등록 요건 확인 필요"},{"name":"의료기기 관련","example":"의료기기 판매업","level":"check","note":"판매업 신고 요건 확인 필요"},{"name":"제조업","example":"OEM 위탁 제조","level":"check","note":"공장 없이 위탁 생산만 가능"},{"name":"부동산업","example":"부동산 임대(중개 제외)","level":"check","note":"중개업은 불가"},{"name":"음식점업","example":"식당, 카페, 배달 전문점","level":"no","note":"영업 공간이 필요한 업종"},{"name":"미용업","example":"헤어, 네일, 피부관리","level":"no","note":"영업 공간이 필요한 업종"},{"name":"숙박업","example":"호텔, 게스트하우스, 에어비앤비","level":"no","note":"영업 공간이 필요한 업종"},{"name":"의료기관","example":"병원, 의원, 한의원","level":"no","note":"영업 공간이 필요한 업종"},{"name":"학원·교습소","example":"오프라인 학원, 교습소","level":"no","note":"시설 기준이 필요한 업종"}];
+  var BR = {"서울":[{"id":1,"name":"서울 강남점","addr":"서울 강남구 테헤란로 1 5층","direct":1,"meet":1,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}},{"id":2,"name":"서울 역삼점","addr":"서울 강남구 역삼로 1 3층","direct":1,"meet":0,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}},{"id":3,"name":"서울 신촌점","addr":"서울 서대문구 신촌로 1 3층","direct":1,"meet":1,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}},{"id":4,"name":"서울 영등포점","addr":"서울 영등포구 당산로 1 6층","direct":1,"meet":0,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}},{"id":5,"name":"서울 잠실점","addr":"서울 송파구 올림픽로 1 3층","direct":1,"meet":1,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}}],"경기":[{"id":6,"name":"경기 판교점","addr":"경기 성남시 분당구 판교역로 1 4층","direct":1,"meet":1,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}},{"id":7,"name":"경기 수원점","addr":"경기 수원시 팔달구 중부대로 1 2층","direct":0,"meet":0,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}}],"부산":[{"id":8,"name":"부산 서면점","addr":"부산 부산진구 중앙대로 1 7층","direct":1,"meet":1,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}},{"id":9,"name":"부산 해운대점","addr":"부산 해운대구 센텀중앙로 1 5층","direct":1,"meet":0,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}}],"대전":[{"id":10,"name":"대전 둔산점","addr":"대전 서구 둔산로 1 3층","direct":0,"meet":1,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}}],"인천":[{"id":11,"name":"인천 송도점","addr":"인천 연수구 송도과학로 1 4층","direct":0,"meet":0,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}}],"대구":[{"id":12,"name":"대구 동성로점","addr":"대구 중구 동성로 1 3층","direct":0,"meet":0,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}}],"광주":[{"id":13,"name":"광주 상무점","addr":"광주 서구 상무중앙로 1 2층","direct":0,"meet":0,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}}],"제주":[{"id":14,"name":"제주 연동점","addr":"제주 제주시 연동 1 2층","direct":0,"meet":0,"p":{"personal":{"year":240000,"month":40000},"corp":{"year":396000,"month":55000}}}]};
+  var REGIONS = ["서울","경기","부산","대전","인천","대구","충북","세종","전북","경남","충남","광주","경북","강원","울산","제주"];
+  var S = {"type":"","cycle":"year","inds":[],"region":"","branch":0,"step":1};
+  var REF = 0;
+  var LOGGED = false;
+  var KEY = 'vop_wz';
+  if (!LOGGED || S.step === 1) { try { var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && !S.type) S = Object.assign(S, saved); } catch(e){} }
+  var $ = function(id){return document.getElementById(id);};
+  function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
+  function won(n){return Number(n).toLocaleString('ko-KR')+'원';}
+  function findBranch(){ for (var r in BR) for (var i=0;i<BR[r].length;i++) if (BR[r][i].id == S.branch) return BR[r][i]; return null; }
+  function save(){ try{sessionStorage.setItem(KEY, JSON.stringify(S));}catch(e){} }
+
+  function drawInds(){
+    $('ind-grid').innerHTML = IND.map(function(i){
+      var on = S.inds.indexOf(i.name) > -1, no = i.level === 'no';
+      return '<button type="button" class="opt lv-'+i.level+(on?' on':'')+'" data-ind="'+esc(i.name)+'"'+(no?' disabled aria-disabled="true"':'')+' aria-pressed="'+on+'"><b>'+esc(i.name)+'</b><small>'+esc(no ? '비상주 불가 · '+i.note : (i.level==='check' ? '확인 필요 · '+(i.note||i.example) : i.example))+'</small></button>';
+    }).join('');
+    $('ind-n').textContent = S.inds.length;
+  }
+  function drawRegions(){
+    $('reg-grid').innerHTML = REGIONS.filter(function(r){return BR[r];}).map(function(r){
+      return '<button type="button" class="opt'+(S.region===r?' on':'')+'" data-reg="'+esc(r)+'" style="text-align:center"><b>'+esc(r)+'</b><small>'+BR[r].length+'개 지점</small></button>';
+    }).join('');
+  }
+  function drawBranches(){
+    var list = BR[S.region] || [];
+    $('br-grid').innerHTML = list.map(function(b){
+      var p = b.p[S.type||'personal'];
+      return '<button type="button" class="opt'+(S.branch==b.id?' on':'')+'" data-br="'+b.id+'" style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span><b>'+esc(b.name)+'</b><small>'+esc(b.addr)+'</small></span><span style="text-align:right;flex:none"><small>'+(b.direct?'직영 ':'')+(b.meet?'· 회의실':'')+'</small><b>연 '+won(p.year)+'</b></span></button>';
+    }).join('') || '<div class="empty">이 지역에 지점이 없어요</div>';
+  }
+  function price(){ var b = findBranch(); if (!b || !S.type) return 0; return b.p[S.type][S.cycle]; }
+  function summary(){
+    $('s-type').textContent = S.type ? (S.type==='corp'?'법인사업자':'개인사업자') : '-';
+    $('s-inds').textContent = S.inds.join(', ') || '-';
+    $('s-reg').textContent = S.region || '-';
+    var b = findBranch(); $('s-br').textContent = b ? b.name : '-';
+    $('s-cyc').textContent = S.cycle==='month' ? '월간 (매달 자동결제)' : '연간 (일시 결제)';
+    var p = price();
+    if (p && REF) { var d = Math.floor(p*REF/100); $('s-total').textContent = won(p-d); $('s-disc').hidden = false; $('s-disc').textContent = '추천 할인 '+REF+'% 적용 (−'+won(d)+')'; }
+    else { $('s-total').textContent = p ? won(p) : '-'; $('s-disc').hidden = true; }
+    if (b && S.type) { $('cyc-year').textContent = '연 '+won(b.p[S.type].year)+' · 월 '+won(Math.round(b.p[S.type].year/12))+' 꼴'; $('cyc-month').textContent = '월 '+won(b.p[S.type].month)+' · 약정 없음'; }
+    $('lbl-company').textContent = S.type==='corp' ? '법인명 (필수)' : '상호명 (선택)';
+    document.querySelectorAll('[data-type]').forEach(function(x){x.classList.toggle('on', x.getAttribute('data-type')===S.type);});
+    document.querySelectorAll('[data-cycle]').forEach(function(x){x.classList.toggle('on', x.getAttribute('data-cycle')===S.cycle);});
+    $('f-type').value = S.type; $('f-inds').value = S.inds.join(','); $('f-branch').value = S.branch || ''; $('f-cycle').value = S.cycle;
+  }
+  function canNext(){
+    if (S.step===1) return S.type && S.inds.length>0;
+    if (S.step===2) return !!S.region;
+    if (S.step===3) return !!findBranch();
+    return true;
+  }
+  function go(){
+    document.querySelectorAll('[data-step]').forEach(function(el){ el.hidden = +el.getAttribute('data-step') !== S.step; });
+    document.querySelectorAll('.wz-steps li').forEach(function(li){ var n=+li.getAttribute('data-s'); li.className = n===S.step?'on':(n<S.step?'done':''); });
+    $('btn-prev').style.visibility = S.step===1 ? 'hidden' : 'visible';
+    $('btn-next').textContent = S.step===4 ? (LOGGED ? '결제하기' : '로그인하고 결제하기') : '다음 단계';
+    $('btn-next').disabled = !canNext();
+    if (S.step===2) drawRegions(); if (S.step===3) drawBranches();
+    summary(); save();
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('button'); if (!t) return;
+    if (t.hasAttribute('data-type')) { S.type = t.getAttribute('data-type'); }
+    else if (t.hasAttribute('data-ind')) { var n=t.getAttribute('data-ind'), k=S.inds.indexOf(n); if (k>-1) S.inds.splice(k,1); else if (S.inds.length<3) S.inds.push(n); drawInds(); }
+    else if (t.hasAttribute('data-reg')) { if (S.region!==t.getAttribute('data-reg')) S.branch=0; S.region=t.getAttribute('data-reg'); drawRegions(); S.step=3; }
+    else if (t.hasAttribute('data-br')) { S.branch=+t.getAttribute('data-br'); drawBranches(); }
+    else if (t.hasAttribute('data-cycle')) { S.cycle=t.getAttribute('data-cycle'); }
+    else if (t.id==='btn-prev') { S.step=Math.max(1,S.step-1); }
+    else if (t.id==='btn-next') {
+      if (!canNext()) return;
+      if (S.step<4) { S.step++; if (S.step===3 && !S.region) S.step=2; }
+      else {
+        if (!LOGGED) { save(); location.href='/virtual-office-platform/login.html?next='+encodeURIComponent('/contract/?resume=1'); return; }
+        summary(); sessionStorage.removeItem(KEY); $('wzf').submit(); return;
+      }
+    } else return;
+    go();
+  });
+  if (S.branch && !S.region) { for (var r in BR) BR[r].forEach(function(b){ if (b.id==S.branch) S.region=r; }); }
+  if (false && S.type && S.branch) S.step = 4;
+  drawInds(); go();
+})();
+</script>
+</main>
+<footer class="foot">
+  <div class="wrap foot-in">
+    <div class="foot-brand">
+      <div class="logo">HQ ADDRESS</div>
+      <p>[회사명] · 대표 [대표자명]<br>
+      사업자번호 [000-00-00000] · 통신판매업 [통신판매업 신고번호]<br>
+      [본사 주소]<br>고객센터 1833-0000 · help@example.com</p>
+    </div>
+    <div class="foot-cols">
+      <div><h4>오피스</h4><a href="/virtual-office-platform/virtual-office.html">비상주사무실</a><a href="/virtual-office-platform/shared-office.html">공유오피스</a><a href="/virtual-office-platform/industry.html">업종 신청 사례</a><a href="/virtual-office-platform/pricing.html">오피스 가격</a></div>
+      <div><h4>사업자 서비스</h4><a href="/virtual-office-platform/service-corp.html">법인설립</a><a href="/virtual-office-platform/service-bookkeeping.html">세무기장</a><a href="/virtual-office-platform/service-trademark.html">상표 등록</a><a href="/virtual-office-platform/services.html">전체 보기</a></div>
+      <div><h4>리소스</h4><a href="/virtual-office-platform/blog.html">블로그</a><a href="/virtual-office-platform/blog-resource.html">자료실</a><a href="/virtual-office-platform/blog-template.html">서류 템플릿</a><a href="/virtual-office-platform/faq.html">자주 묻는 질문</a></div>
+      <div><h4>회사</h4><a href="/virtual-office-platform/inquiry-partnership.html">제휴 문의</a><a href="/virtual-office-platform/terms.html">이용약관</a><a href="/virtual-office-platform/privacy.html">개인정보처리방침</a><a href="/virtual-office-platform/terms.html#policy">운영정책</a></div>
+    </div>
+  </div>
+  <div class="wrap foot-copy">© 2026 HQ ADDRESS. All rights reserved.</div>
+</footer>
+<div class="float-cta">
+  <a class="fc-chat" href="/virtual-office-platform/inquiry.html" data-chat>채팅 상담</a>
+  <a class="fc-go" href="/virtual-office-platform/contract.html">2분 만에 계약하기</a>
+</div>
+<script src="/virtual-office-platform/assets/js/app.js?v=1" defer></script>
+<style>.wz-page .float-cta{display:none}</style><script>(function(){var BASE="\/virtual-office-platform";var IND=[{"name": "통신판매업", "example": "온라인 쇼핑몰, 스마트스토어, SNS 마켓", "keywords": "쇼핑몰,스마트스토어,통신판매,전자상거래,온라인판매,쿠팡,오픈마켓,SNS,인스타,구매대행", "level": "ok", "note": ""},{"name": "정보통신업", "example": "소프트웨어 개발, 앱·웹 개발, 호스팅", "keywords": "소프트웨어,개발,IT,앱,웹,프로그램,SaaS,플랫폼,호스팅,게임", "level": "ok", "note": ""},{"name": "전문·과학·기술 서비스업", "example": "경영 컨설팅, 디자인, 마케팅, 광고대행", "keywords": "컨설팅,디자인,마케팅,광고,브랜딩,기획,리서치,번역", "level": "ok", "note": ""},{"name": "교육 서비스업", "example": "온라인 강의, 교육 콘텐츠 제작", "keywords": "교육,강의,온라인강의,튜터,코칭,콘텐츠", "level": "ok", "note": "오프라인 학원은 불가"},{"name": "출판·영상·콘텐츠", "example": "유튜브, 영상 제작, 전자책 출판", "keywords": "유튜브,영상,크리에이터,출판,전자책,콘텐츠,MCN,음원", "level": "ok", "note": ""},{"name": "도소매업", "example": "유통, 무역, 도매", "keywords": "도매,소매,유통,무역,수입,수출,벤더", "level": "check", "note": "보관창고가 필요한 경우 확인 필요"},{"name": "식품 관련", "example": "건강기능식품·가공식품 판매", "keywords": "식품,건강기능식품,건기식,가공식품,축산물", "level": "check", "note": "영업신고 요건에 따라 확인 필요"},{"name": "화장품 관련", "example": "화장품 책임판매업", "keywords": "화장품,코스메틱,뷰티", "level": "check", "note": "책임판매업 등록 요건 확인 필요"},{"name": "의료기기 관련", "example": "의료기기 판매업", "keywords": "의료기기", "level": "check", "note": "판매업 신고 요건 확인 필요"},{"name": "제조업", "example": "OEM 위탁 제조", "keywords": "제조,OEM,ODM,생산", "level": "check", "note": "공장 없이 위탁 생산만 가능"},{"name": "부동산업", "example": "부동산 임대(중개 제외)", "keywords": "부동산,임대", "level": "check", "note": "중개업은 불가"},{"name": "음식점업", "example": "식당, 카페, 배달 전문점", "keywords": "음식점,식당,카페,배달,주점,베이커리", "level": "no", "note": "영업 공간이 필요한 업종"},{"name": "미용업", "example": "헤어, 네일, 피부관리", "keywords": "미용,헤어,네일,피부,속눈썹,왁싱", "level": "no", "note": "영업 공간이 필요한 업종"},{"name": "숙박업", "example": "호텔, 게스트하우스, 에어비앤비", "keywords": "숙박,호텔,모텔,게스트하우스,펜션", "level": "no", "note": "영업 공간이 필요한 업종"},{"name": "의료기관", "example": "병원, 의원, 한의원", "keywords": "병원,의원,한의원,치과,약국", "level": "no", "note": "영업 공간이 필요한 업종"},{"name": "학원·교습소", "example": "오프라인 학원, 교습소", "keywords": "학원,교습소,공부방", "level": "no", "note": "시설 기준이 필요한 업종"}]
+;var of=window.fetch;window.fetch=function(u,o){if(String(u).indexOf("api/industry.php")>-1){var q=decodeURIComponent((String(u).split("q=")[1]||"")).trim(),best=null,sc=0;IND.forEach(function(i){var s=0;if(i.name.indexOf(q)>-1||q.indexOf(i.name)>-1)s=3;(i.keywords||"").split(",").forEach(function(k){k=k.trim();if(k&&(q.indexOf(k)>-1||k.indexOf(q)>-1))s=Math.max(s,k.length>=2?2:1);});if(s>sc){sc=s;best=i;}});var r=!q?{level:"none",title:"업종명을 입력해 주세요."}:!best?{level:"none",title:"목록에서 찾지 못했어요.",message:"업종 상담을 남겨 주시면 계약 전에 확인해 드립니다."}:{level:best.level,title:{ok:"바로 계약 가능한 업종이에요.",check:"계약 전 확인이 필요해요.",no:"비상주 주소로는 어려운 업종이에요."}[best.level],message:"["+best.name+"] "+(best.level=="ok"?best.example:(best.note||best.example))};return Promise.resolve(new Response(JSON.stringify(r),{headers:{"Content-Type":"application/json"}}));}return of.apply(this,arguments);};function toast(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0B1626;color:#fff;padding:14px 20px;border-radius:10px;z-index:9999;font:14px sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}document.addEventListener("submit",function(e){var f=e.target;if(f.hasAttribute("data-industry-check"))return;if(f.method&&f.method.toLowerCase()!=="post"&&!f.querySelector("[type=password]")){e.preventDefault();toast("데모 화면에서는 검색·필터가 동작하지 않습니다");return;}e.preventDefault();if(f.querySelector("[type=password]")){location.href=BASE+(location.pathname.indexOf("admin-login")>-1?"/admin.html":"/mypage.html");return;}if(f.id==="wzf"){toast("데모: 실제 서버에서는 결제 → 전자서명으로 이어집니다");setTimeout(function(){location.href=BASE+"/mypage-contracts.html";},1800);return;}toast("데모 화면입니다. 실제 서버에서 저장됩니다");},true);})();</script></body>
+</html>
