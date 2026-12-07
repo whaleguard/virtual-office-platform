@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin/
+Disallow: /mypage/
+Disallow: /contract/
+Disallow: /install/
+Disallow: /q.php
+Sitemap: /sitemap.xml

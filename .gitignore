@@ -1,0 +1,6 @@
+/config.php
+/install/.lock
+/storage/logs/*
+!/storage/.htaccess
+/public_uploads/uploads/
+.DS_Store
