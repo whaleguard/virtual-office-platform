@@ -551,3 +551,17 @@ body.home2 .foot{margin-top:96px;background:#fff}
 img.kt-av{background:#fff;padding:4px;object-fit:contain}
 .foot .logo-full{height:30px}
 @media (max-width:720px){.gnb .logo-full{display:none}.gnb .logo-sym{display:block}}
+/* Home v3 — 설명 섹션 복원 (12/18) */
+.h2-card{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:12px 28px}
+.h2-compare{display:grid;grid-template-columns:5fr 7fr;gap:48px;align-items:center}
+.h2-compare .ctable th{border-bottom-color:var(--line)}
+.h2-compare .ctable tr:last-child td{border-bottom:0}
+.h2-lvls{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.h2-lvls .lvl{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow)}
+.h2-btns{display:flex;gap:8px;margin-top:24px;flex-wrap:wrap}
+.h2-map{margin-top:40px;padding:24px}
+.h2-fit .a{background:var(--blue-l);border:1px solid #D5E7DD}
+.h2-fit .b{background:#fff;border:1px solid var(--line)}
+@media (max-width:1024px){.h2-compare{grid-template-columns:1fr;gap:24px}}
+@media (max-width:720px){.h2-lvls,.h2-fit{grid-template-columns:1fr}.h2-card{padding:8px 16px}.h2-compare .ctable{font-size:14px}.h2-compare .ctable td{padding:14px 8px}}
+.bx img.kt-av{width:34px;height:34px;min-height:0;flex:none;border-radius:10px;border:1px solid var(--line)}

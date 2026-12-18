@@ -6,6 +6,11 @@ $minP = row('SELECT MIN(price_personal_year) py, MIN(price_corp_year) cy, MIN(pr
 $pyM = (int) round($minP['py'] / 12);
 $faqs = rows('SELECT * FROM faqs ORDER BY sort LIMIT 6');
 $reviews = rows('SELECT * FROM reviews WHERE active = 1 ORDER BY sort LIMIT 3');
+$branchCount = (int) val('SELECT COUNT(*) FROM branches WHERE active = 1');
+$byRegion = [];
+foreach (rows('SELECT * FROM branches WHERE active = 1 ORDER BY sort, id') as $b) $byRegion[$b['region']][] = $b;
+$firstRegion = array_key_first($byRegion) ?: '서울';
+$ind = fn($lv) => e(implode(', ', array_column(rows('SELECT name FROM industries WHERE level = ? ORDER BY sort', [$lv]), 'name')));
 $ic = [
     'doc'   => '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
     'pin'   => '<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
@@ -52,6 +57,27 @@ page_head('', '', ['body_class' => 'home2']);
   </div>
 </section>
 
+
+<section class="wrap h2-sec">
+  <div class="h2-compare">
+    <div>
+      <h2 class="h2-title">집 주소와 사업자 주소,<br>무엇이 다를까요?</h2>
+      <p class="h2-lead">통신판매업은 판매자 정보에 사업장 주소가 그대로 공개돼요. 비상주사무실은 출근 없이 주소와 우편물만 이용하는 합법적인 임대 서비스예요.</p>
+    </div>
+    <div class="h2-card">
+      <table class="ctable">
+        <thead><tr><th></th><th>집 주소</th><th class="hl">사업자 주소</th></tr></thead>
+        <tbody>
+          <tr><td class="k">주소 공개</td><td class="m">쇼핑몰·거래처에 집 주소 노출</td><td class="hl">사무실 주소만 공개</td></tr>
+          <tr><td class="k">서류 기재</td><td class="m">사업자등록증에 집 주소</td><td class="hl">사무실 주소로 기재</td></tr>
+          <tr><td class="k">우편물</td><td class="m">집 우편물과 섞임</td><td class="hl">대신 수령 · 알림톡</td></tr>
+          <tr><td class="k">이사할 때</td><td class="m">매번 주소 정정 신고</td><td class="hl">주소 그대로 유지</td></tr>
+          <tr><td class="k">비용</td><td class="m">없음</td><td class="hl">월 <?= number_format($pyM) ?>원부터 · 보증금 0원</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
 <section class="wrap h2-sec">
   <h2 class="h2-title">사업에 필요한 모든 것, 한 곳에서</h2>
   <p class="h2-lead">주소 제공부터 우편물 관리, 세무서 대응, 회의 공간, 전자계약까지<br>사업 운영에 꼭 필요한 서비스를 제공합니다.</p>
@@ -85,6 +111,17 @@ page_head('', '', ['body_class' => 'home2']);
   </div>
 </section>
 
+
+<section class="wrap h2-sec">
+  <h2 class="h2-title">내 업종, 등록할 수 있을까요?</h2>
+  <p class="h2-lead">대부분의 온라인·서비스 업종은 바로 등록돼요. 일부 업종은 계약 전에 확인해 드려요.</p>
+  <div class="h2-lvls">
+    <div class="lvl lvl-ok"><h3>바로 가능</h3><p><?= $ind('ok') ?></p></div>
+    <div class="lvl lvl-check"><h3>계약 전 확인 필요</h3><p><?= $ind('check') ?></p></div>
+    <div class="lvl lvl-no"><h3>비상주로 어려움</h3><p><?= $ind('no') ?></p></div>
+  </div>
+  <div class="h2-btns"><a class="btn btn-gold" href="/industry.php">내 업종 확인하기</a><a class="btn btn-line" href="/inquiry.php?type=industry">업종 상담 요청</a></div>
+</section>
 <section class="wrap h2-sec" id="pricing">
   <div class="h2-head">
     <div><h2 class="h2-title">사업 형태에 맞는 요금제</h2><p class="h2-lead">개인사업자부터 법인, 기업까지 사업 규모와 목적에 맞게 선택하세요.</p></div>
@@ -96,6 +133,12 @@ page_head('', '', ['body_class' => 'home2']);
   <?php include __DIR__ . '/inc/plans.php'; ?>
 </section>
 
+
+<section class="wrap h2-sec" id="branches">
+  <h2 class="h2-title">전국 <?= $branchCount ?>개 지점에서 내 사업장 주소를 찾아보세요</h2>
+  <p class="h2-lead">지역을 고르면 지점 위치와 가격을 바로 볼 수 있어요.</p>
+  <div class="h2-card h2-map"><?php $mapRegions = $byRegion; $mapFirst = $firstRegion; include __DIR__ . '/inc/branch_map.php'; ?></div>
+</section>
 <section class="wrap h2-sec">
   <h2 class="h2-title">2분이면 계약 완료</h2>
   <p class="h2-lead">복잡한 절차 없이, 온라인에서 빠르고 간편하게 계약할 수 있습니다.</p>
@@ -107,6 +150,18 @@ page_head('', '', ['body_class' => 'home2']);
   </ol>
 </section>
 
+
+<section class="wrap h2-sec">
+  <h2 class="h2-title">비상주사무실과 공유오피스, 어느 쪽이 맞을까요?</h2>
+  <div class="fit h2-fit">
+    <div class="a"><h3>비상주사무실이 맞아요</h3><p class="muted" style="margin:0">일은 어디서든 하고, 사업자 주소만 필요할 때</p>
+      <ul><li>집 주소를 공개하기 싫은 온라인 판매자</li><li>재택·외근 위주의 1인 사업자, 프리랜서</li><li>법인 설립 전 본점 주소가 필요한 대표</li><li>부업으로 사업자등록을 준비하는 직장인</li></ul>
+      <a class="btn btn-gold" href="/contract/" style="align-self:flex-start">2분 만에 계약하기</a></div>
+    <div class="b"><h3>공유오피스가 맞아요</h3><p class="muted" style="margin:0">주소와 함께 매일 일할 자리도 필요할 때</p>
+      <ul><li>매일 출근할 자리가 필요한 팀</li><li>팀원이 한곳에 모여 일해야 하는 회사</li><li>고객 미팅이 잦은 사업</li><li>집에서는 집중하기 어려운 분</li></ul>
+      <a class="btn btn-line" href="/shared-office.php" style="align-self:flex-start">공유오피스 둘러보기</a></div>
+  </div>
+</section>
 <?php if ($reviews): ?>
 <section class="wrap h2-sec">
   <h2 class="h2-title">고객 후기</h2>
