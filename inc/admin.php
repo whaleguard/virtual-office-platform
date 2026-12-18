@@ -13,7 +13,7 @@ function ad_head(string $title, string $active): array
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <title><?= e($title) ?> · 관리자 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=2"><link rel="stylesheet" href="/assets/css/admin.css?v=2">
+<link rel="stylesheet" href="/assets/css/app.css?v=3"><link rel="stylesheet" href="/assets/css/admin.css?v=2">
 </head><body class="ad">
 <div class="mp">
 <aside class="mp-side">
