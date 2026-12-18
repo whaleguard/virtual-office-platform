@@ -28,7 +28,7 @@ function page_head(string $title, string $desc = '', array $opt = []): void
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <link rel="canonical" href="<?= e(url(ltrim(strtok($_SERVER['REQUEST_URI'] ?? '/', '?'), '/'))) ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=7">
+<link rel="stylesheet" href="/assets/css/app.css?v=8">
 <?= $opt['head'] ?? '' ?>
 </head>
 <body class="<?= e($opt['body_class'] ?? '') ?>">

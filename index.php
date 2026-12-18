@@ -5,7 +5,7 @@ require __DIR__ . '/inc/layout.php';
 $minP = row('SELECT MIN(price_personal_year) py, MIN(price_corp_year) cy, MIN(price_personal_month) pm, MIN(price_corp_month) cm FROM branches WHERE active = 1') ?: ['py' => 240000, 'cy' => 396000, 'pm' => 40000, 'cm' => 55000];
 $pyM = (int) round($minP['py'] / 12);
 $faqs = rows('SELECT * FROM faqs ORDER BY sort LIMIT 6');
-$reviews = rows('SELECT * FROM reviews WHERE active = 1 ORDER BY sort LIMIT 3');
+$reviews = rows('SELECT * FROM reviews WHERE active = 1 ORDER BY sort LIMIT 2');
 $branchCount = (int) val('SELECT COUNT(*) FROM branches WHERE active = 1');
 $byRegion = [];
 foreach (rows('SELECT * FROM branches WHERE active = 1 ORDER BY sort, id') as $b) $byRegion[$b['region']][] = $b;
@@ -27,104 +27,129 @@ $ic = [
 ];
 $svg = fn($k, $s = 22) => '<svg width="' . $s . '" height="' . $s . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $ic[$k] . '</svg>';
 
-page_head('', '', ['body_class' => 'home2']);
+$stats = array_filter([
+    '누적 계약' => setting('stat_contracts'),
+    '지점 수' => setting('stat_branches'),
+    '재계약률' => setting('stat_renewal'),
+    '계약서 발급 시간' => setting('stat_issue_time'),
+], fn($v) => trim((string) $v) !== '');
+$greet = trim((string) setting('ceo_greeting')) ?: "처음 사업자 주소를 준비할 때\n궁금한 점이 많으실 거예요.\n필요한 절차부터 차근차근\n안내해 드리겠습니다.";
+$ceoPhoto = trim((string) setting('ceo_photo'));
+$addr = (string) setting('company_address');
+$uline = '<svg class="uline" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9c40-4 95-6 150-5s100 3 144 1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M18 12c50-3 120-4 210-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></svg>';
+page_head('', '', ['body_class' => 'home2 home3']);
 ?>
-<section class="h2-hero">
-  <div class="wrap h2-hero-in">
-    <div class="h2-hero-txt">
-      <h1>집 주소 대신 쓰는<br>사업자 주소,<br><em>월 <?= number_format($pyM) ?>원부터</em></h1>
-      <p>사업자등록에 필요한 주소와 임대차계약서, 우편물 관리까지 <br><?= e(brand()) ?>에서 한 번에 해결하세요.</p>
-      <form class="h2-check" data-industry-check>
+<section class="h3-hero">
+  <div class="wrap h3-hero-in">
+    <div class="h3-hero-txt">
+      <span class="h3-tag">부산 동구 초량</span>
+      <h1>집 주소는 집 주소로.<br><span class="hl">사업자 주소는 <?= e(preg_replace('/^.*\((.+)\).*$/u', '$1', setting('company_name')) ?: 'GPS') ?>로.<?= $uline ?></span></h1>
+      <p class="h3-price">월 <?= number_format($pyM) ?>원부터 시작하세요.</p>
+      <p class="h3-sub">사업자등록에 필요한 주소부터 계약서,<br>우편물 관리까지. 필요한 것만 간편하게.</p>
+      <form class="h2-check h3-check" data-industry-check>
         <label class="lbl" for="biz-q">내 업종도 등록되나요?</label>
-        <div class="h2-search">
+        <div class="h3-search">
+          <?= $svg('search', 20) ?>
           <input id="biz-q" class="inp" type="text" placeholder="업종명을 입력해 주세요" autocomplete="off">
-          <button type="submit" aria-label="업종 확인"><?= $svg('search', 22) ?></button>
+          <button type="submit">검색</button>
         </div>
-        <div class="chips"><button type="button" class="chip">스마트스토어</button><button type="button" class="chip">소프트웨어 개발</button><button type="button" class="chip">컨설팅</button><button type="button" class="chip">광고 대행</button></div>
         <div class="check-result" role="status" aria-live="polite"></div>
       </form>
     </div>
-    <div class="h2-hero-photo"><img src="/assets/img/hero.jpg" alt="밝은 오피스 라운지와 회의실"></div>
-  </div>
-</section>
-
-<section class="wrap">
-  <div class="h2-stats">
-    <div><span class="l"><?= $svg('doc', 18) ?>누적 계약</span><b><?= e(str_replace('+', '', setting('stat_contracts'))) ?>건</b></div>
-    <div><span class="l"><?= $svg('pin', 18) ?>지점 수</span><b><?= e(str_replace('+', '', setting('stat_branches'))) ?>개</b></div>
-    <div><span class="l"><?= $svg('loop', 18) ?>재계약률</span><b><?= e(setting('stat_renewal')) ?></b></div>
-    <div><span class="l"><?= $svg('clock', 18) ?>계약서 발급 시간</span><b><?= e(setting('stat_issue_time')) ?></b></div>
-  </div>
-</section>
-
-
-<section class="wrap h2-sec">
-  <div class="h2-compare">
-    <div>
-      <h2 class="h2-title">집 주소와 사업자 주소,<br>무엇이 다를까요?</h2>
-      <p class="h2-lead">통신판매업은 판매자 정보에 사업장 주소가 그대로 공개돼요. 비상주사무실은 출근 없이 주소와 우편물만 이용하는 합법적인 임대 서비스예요.</p>
-    </div>
-    <div class="h2-card">
-      <table class="ctable">
-        <thead><tr><th></th><th>집 주소</th><th class="hl">사업자 주소</th></tr></thead>
-        <tbody>
-          <tr><td class="k">주소 공개</td><td class="m">쇼핑몰·거래처에 집 주소 노출</td><td class="hl">사무실 주소만 공개</td></tr>
-          <tr><td class="k">서류 기재</td><td class="m">사업자등록증에 집 주소</td><td class="hl">사무실 주소로 기재</td></tr>
-          <tr><td class="k">우편물</td><td class="m">집 우편물과 섞임</td><td class="hl">대신 수령 · 알림톡</td></tr>
-          <tr><td class="k">이사할 때</td><td class="m">매번 주소 정정 신고</td><td class="hl">주소 그대로 유지</td></tr>
-          <tr><td class="k">비용</td><td class="m">없음</td><td class="hl">월 <?= number_format($pyM) ?>원부터 · 보증금 0원</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
-</section>
-<section class="wrap h2-sec">
-  <h2 class="h2-title">사업에 필요한 모든 것, 한 곳에서</h2>
-  <p class="h2-lead">주소 제공부터 우편물 관리, 세무서 대응, 회의 공간, 전자계약까지<br>사업 운영에 꼭 필요한 서비스를 제공합니다.</p>
-  <div class="bento">
-    <a class="bx bx-tall" href="/virtual-office.php">
-      <div class="bx-t"><span class="bx-ic"><?= $svg('bldg', 28) ?></span><div><h3>사업자 주소·임대차계약서</h3><p>사업자등록에 사용 가능한<br>비상주 사무실 주소와<br>공식 임대차계약서를 제공합니다.</p></div></div>
-      <img src="/assets/img/addr.jpg" alt="">
-    </a>
-    <a class="bx bx-wide" href="/mypage/mails.php">
-      <div class="bx-t"><span class="bx-ic"><?= $svg('mail', 28) ?></span><div><h3>우편물 알림톡</h3><p>도착한 우편물을 확인하고<br>알림톡으로 바로 안내받습니다.</p></div></div>
-      <div class="bx-phone" aria-hidden="true">
-        <div class="kt-head"><img class="kt-av" src="/assets/img/gps-symbol.svg" alt=""><?= e(brand()) ?></div>
-        <div class="kt-msg"><div class="bar">알림톡 도착</div><div class="body"><b>우편물이 도착했어요</b>등기 우편물 1건이 도착했습니다.<br>발신: 부산진세무서</div><div class="act">우편물 확인하기</div></div>
+    <div class="h3-mock" aria-hidden="true">
+      <div class="m-doc">
+        <div class="m-bar"><img src="/assets/img/gps-logo.svg" alt="" height="16"><span>내 계약</span></div>
+        <div class="m-done"><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><b>계약서 발급 완료</b><small>임대차계약서를 확인하고 저장하세요.</small></div></div>
+        <div class="m-table">
+          <b>비상주사무실 임대차계약서</b>
+          <dl><dt>임대인</dt><dd><?= e(brand()) ?></dd><dt>사업장 주소</dt><dd>선택 지점 주소</dd><dt>계약 기간</dt><dd>계약 정보 확인</dd></dl>
+        </div>
+        <div class="m-btn">계약서 다운로드</div>
       </div>
-      <img class="bx-side" src="/assets/img/mail.jpg" alt="">
-    </a>
-    <div class="bx-sub bx-trio">
-    <a class="bx" href="/faq.php">
-      <div class="bx-t col"><span class="bx-ic"><?= $svg('shield', 26) ?></span><h3>세무서 실사 대응</h3><p>세무서 현장 실사에 필요한 서류와 안내를 지원해 안정적인 사업 운영을 돕습니다.</p></div>
-      <img src="/assets/img/tax.jpg" alt="">
-    </a>
-    <a class="bx" href="/branches.php">
-      <div class="bx-t col"><span class="bx-ic"><?= $svg('users', 26) ?></span><h3>회의실 이용</h3><p>미팅, 상담, 업무 회의 등 필요한 시간만큼 회의실을 이용할 수 있습니다.</p></div>
-      <img src="/assets/img/meet.jpg" alt="">
-    </a>
-    <a class="bx" href="/contract/">
-      <div class="bx-t col"><span class="bx-ic"><?= $svg('sign', 26) ?></span><h3>온라인 전자계약</h3><p>방문 없이 온라인으로 계약부터 서명까지 빠르고 안전하게 진행합니다.</p></div>
-      <img src="/assets/img/sign.jpg" alt="">
-    </a>
+      <div class="m-phone">
+        <div class="ph-top"><span>10:30</span><i></i></div>
+        <div class="ph-title">카카오 알림톡</div>
+        <div class="ph-msg"><div class="ph-from"><img src="/assets/img/gps-symbol.svg" alt="" width="22" height="22">GPS</div><b>우편물이 도착했어요</b><p>고객님의 사업장으로<br>우편물이 도착했습니다.<br>내용을 확인해 주세요.</p><span>우편물 확인하기</span></div>
+      </div>
     </div>
   </div>
 </section>
 
-
-<section class="wrap h2-sec">
-  <h2 class="h2-title">내 업종, 등록할 수 있을까요?</h2>
-  <p class="h2-lead">대부분의 온라인·서비스 업종은 바로 등록돼요. 일부 업종은 계약 전에 확인해 드려요.</p>
-  <div class="h2-lvls">
-    <div class="lvl lvl-ok"><h3>바로 가능</h3><p><?= $ind('ok') ?></p></div>
-    <div class="lvl lvl-check"><h3>계약 전 확인 필요</h3><p><?= $ind('check') ?></p></div>
-    <div class="lvl lvl-no"><h3>비상주로 어려움</h3><p><?= $ind('no') ?></p></div>
+<?php if ($stats): ?>
+<section class="wrap">
+  <div class="h3-stats" style="--n:<?= count($stats) ?>">
+    <?php foreach ($stats as $k => $v): ?><div><b><?= e(str_replace('+', '', $v)) ?><?= $k === '누적 계약' ? '건' : ($k === '지점 수' ? '곳' : '') ?></b><span><?= e($k) ?></span></div><?php endforeach; ?>
   </div>
-  <div class="h2-btns"><a class="btn btn-gold" href="/industry.php">내 업종 확인하기</a><a class="btn btn-line" href="/inquiry.php?type=industry">업종 상담 요청</a></div>
 </section>
-<section class="wrap h2-sec" id="pricing">
+<?php endif; ?>
+
+<section class="wrap h3-sec h3-compare">
+  <div>
+    <h2 class="h3-title">내 집 주소,<br><span class="hl">사업용으로 꼭<br>써야 할까요?<?= $uline ?></span></h2>
+    <p class="h3-lead">집과 사업의 주소를 나누면<br>사업자 주소 관리가 한결 수월해집니다.</p>
+  </div>
+  <div>
+    <table class="h3-table">
+      <thead><tr><th></th><th>집 주소 사용</th><th class="hl">GPS 사업자 주소</th></tr></thead>
+      <tbody>
+        <tr><td class="k">주소 공개</td><td>쇼핑몰·거래처에 집 주소가 보여요</td><td class="hl">사무실 주소만 공개돼요</td></tr>
+        <tr><td class="k">서류 기재</td><td>사업자등록증에 집 주소</td><td class="hl">사무실 주소로 기재</td></tr>
+        <tr><td class="k">우편물</td><td>집 우편물과 섞여요</td><td class="hl">대신 받고 알림톡으로 알려드려요</td></tr>
+        <tr><td class="k">이사할 때</td><td>매번 주소 정정 신고</td><td class="hl">주소는 그대로</td></tr>
+        <tr><td class="k">비용</td><td>없음</td><td class="hl">월 <?= number_format($pyM) ?>원부터, 보증금 없음</td></tr>
+      </tbody>
+    </table>
+    <p class="h3-note">* 통신판매업은 판매자 정보에 사업장 주소가 그대로 공개됩니다. 등록 가능 여부는 업종에 따라 확인이 필요해요.</p>
+  </div>
+</section>
+
+<section class="h3-band">
+  <div class="wrap">
+    <h2 class="h3-title">꼭 필요한 건 제대로 준비해 드려요.</h2>
+    <p class="h3-lead">주소만 빌려주고 끝나는 서비스가 아니도록.</p>
+    <div class="h3-bento">
+      <a class="b-mail" href="/mypage/mails.php">
+        <img src="/assets/img/gps-mail.jpg" alt="우편함에서 도착한 우편물을 분류하는 모습">
+        <div class="b-body"><span class="h3-chip">우편물 관리</span><h3>우편물이 도착하면<br>알려드릴게요.</h3><p>도착한 우편물을 확인하고<br>알림톡으로 안내해 드려요. 필요하면 스캔·전달도 됩니다.</p></div>
+      </a>
+      <a class="b-addr" href="/virtual-office.php">
+        <div><h3>사업자 주소 + 계약서</h3><p>사업자등록에 필요한 주소와<br>임대차계약서를 준비해 드려요.</p></div>
+        <img src="/assets/img/gps-office.jpg" alt="초량 사무실 내부">
+      </a>
+      <a class="b-tax" href="/faq.php"><h3>세무서 실사 대응</h3><p>현장 확인 연락이 오면 필요한 절차를 함께 확인해 드려요.</p></a>
+      <a class="b-meet" href="/branches.php"><img src="/assets/img/gps-meeting.jpg" alt="회의실"><h3>회의실 이용</h3><p>미팅이 필요한 날에는 회의실을 쓰세요.</p></a>
+      <a class="b-sign" href="/contract/"><span class="ic"><?= $svg('doc', 24) ?></span><h3>온라인 전자계약</h3><p>방문하지 않고도<br>온라인으로 계약할 수 있어요.</p></a>
+    </div>
+  </div>
+</section>
+
+<section class="h3-band h3-green">
+  <div class="wrap h3-ind">
+    <div>
+      <h2 class="h3-title">내 업종도<br>등록할 수 있을까요?</h2>
+      <p class="h3-lead">검색부터 해보세요. 애매하면 담당자가 직접 확인해 드려요.</p>
+      <form class="h2-check h3-check" data-industry-check>
+        <label class="sr-only" for="biz-q2">업종명</label>
+        <div class="h3-search">
+          <?= $svg('search', 20) ?>
+          <input id="biz-q2" class="inp" type="text" placeholder="업종명을 입력해 주세요" autocomplete="off">
+          <button type="submit">검색</button>
+        </div>
+        <div class="check-result" role="status" aria-live="polite"></div>
+      </form>
+      <div class="h2-btns"><a class="link-u" href="/industry.php">업종 전체 목록 보기</a><a class="link-u" href="/inquiry.php?type=industry">업종 상담 요청</a></div>
+    </div>
+    <ol class="h3-vsteps">
+      <li class="ok"><span class="n">1</span><div><h3>바로 가능</h3><p><?= $ind('ok') ?></p></div></li>
+      <li class="check"><span class="n">2</span><div><h3>계약 전 확인 필요</h3><p><?= $ind('check') ?></p></div></li>
+      <li class="no"><span class="n">3</span><div><h3>비상주로는 어려워요</h3><p><?= $ind('no') ?></p></div></li>
+    </ol>
+  </div>
+</section>
+
+<section class="wrap h3-sec h3-pricing" id="pricing">
   <div class="h2-head">
-    <div><h2 class="h2-title">사업 형태에 맞는 요금제</h2><p class="h2-lead">개인사업자부터 법인, 기업까지 사업 규모와 목적에 맞게 선택하세요.</p></div>
+    <div><h2 class="h3-title">사업 형태에 맞춰 선택하세요.</h2><p class="h3-lead">필요한 서비스를 확인하고 계약하면 됩니다.</p></div>
     <div class="toggle" data-price-toggle role="group" aria-label="결제 주기">
       <button type="button" data-cycle="month" aria-pressed="false">월간</button>
       <button type="button" data-cycle="year" class="on" aria-pressed="true">연간</button>
@@ -133,58 +158,83 @@ page_head('', '', ['body_class' => 'home2']);
   <?php include __DIR__ . '/inc/plans.php'; ?>
 </section>
 
-
-<section class="wrap h2-sec" id="branches">
-  <h2 class="h2-title">전국 <?= $branchCount ?>개 지점에서 내 사업장 주소를 찾아보세요</h2>
-  <p class="h2-lead">지역을 고르면 지점 위치와 가격을 바로 볼 수 있어요.</p>
-  <div class="h2-card h2-map"><?php $mapRegions = $byRegion; $mapFirst = $firstRegion; include __DIR__ . '/inc/branch_map.php'; ?></div>
+<section class="h3-band h3-beige" id="branches">
+  <div class="wrap">
+    <h2 class="h3-title">부산 초량에서 운영하고 있습니다.</h2>
+    <p class="h3-lead">사업자 주소를 고르기 전에, 공간과 위치를 확인해 보세요.</p>
+    <div class="h3-place">
+      <figure>
+        <img src="/assets/img/gps-building.jpg" alt="부산 동구 초량 사무실 건물 입구">
+        <figcaption><b>부산 동구 초량</b><span><?= e($addr) ?></span></figcaption>
+      </figure>
+      <div class="h3-map"><?php $mapRegions = $byRegion; $mapFirst = $firstRegion; include __DIR__ . '/inc/branch_map.php'; ?></div>
+    </div>
+  </div>
 </section>
-<section class="wrap h2-sec">
-  <h2 class="h2-title">2분이면 계약 완료</h2>
-  <p class="h2-lead">복잡한 절차 없이, 온라인에서 빠르고 간편하게 계약할 수 있습니다.</p>
-  <ol class="h2-steps">
-    <li><span class="n">1</span><span class="si"><?= $svg('search', 24) ?></span><div><h3>업종 확인</h3><p>등록 가능한 업종인지 확인하세요.</p></div></li>
-    <li><span class="n">2</span><span class="si"><?= $svg('pin', 24) ?></span><div><h3>지점 선택</h3><p>이용할 지점을 선택하세요.</p></div></li>
-    <li><span class="n">3</span><span class="si"><?= $svg('card', 24) ?></span><div><h3>결제</h3><p>원하는 요금제를 결제하세요.</p></div></li>
-    <li><span class="n">4</span><span class="si"><?= $svg('pen', 24) ?></span><div><h3>전자서명</h3><p>온라인으로 계약서에 서명하면 계약이 완료됩니다.</p></div></li>
+
+<section class="wrap h3-sec">
+  <h2 class="h3-title">온라인 계약, 순서대로 진행하면 됩니다.</h2>
+  <p class="h3-lead">방문할 필요 없이, 필요한 내용만 확인하세요.</p>
+  <ol class="h3-line">
+    <li><span class="n">1</span><h3>업종 확인</h3><p>등록 가능한 업종인지 확인</p></li>
+    <li><span class="n">2</span><h3>지점 선택</h3><p>사용할 주소 선택</p></li>
+    <li><span class="n">3</span><h3>결제</h3><p>요금과 조건 확인</p></li>
+    <li><span class="n">4</span><h3>전자서명</h3><p>계약서 확인 후 서명하면 끝</p></li>
   </ol>
 </section>
 
-
-<section class="wrap h2-sec">
-  <h2 class="h2-title">비상주사무실과 공유오피스, 어느 쪽이 맞을까요?</h2>
-  <div class="fit h2-fit">
-    <div class="a"><h3>비상주사무실이 맞아요</h3><p class="muted" style="margin:0">일은 어디서든 하고, 사업자 주소만 필요할 때</p>
-      <ul><li>집 주소를 공개하기 싫은 온라인 판매자</li><li>재택·외근 위주의 1인 사업자, 프리랜서</li><li>법인 설립 전 본점 주소가 필요한 대표</li><li>부업으로 사업자등록을 준비하는 직장인</li></ul>
-      <a class="btn btn-gold" href="/contract/" style="align-self:flex-start">2분 만에 계약하기</a></div>
-    <div class="b"><h3>공유오피스가 맞아요</h3><p class="muted" style="margin:0">주소와 함께 매일 일할 자리도 필요할 때</p>
-      <ul><li>매일 출근할 자리가 필요한 팀</li><li>팀원이 한곳에 모여 일해야 하는 회사</li><li>고객 미팅이 잦은 사업</li><li>집에서는 집중하기 어려운 분</li></ul>
-      <a class="btn btn-line" href="/shared-office.php" style="align-self:flex-start">공유오피스 둘러보기</a></div>
-  </div>
-</section>
-<?php if ($reviews): ?>
-<section class="wrap h2-sec">
-  <h2 class="h2-title">고객 후기</h2>
-  <p class="h2-lead"><?= e(brand()) ?>를 이용한 고객들의 후기를 확인하세요.</p>
-  <div class="h2-reviews">
-    <?php foreach ($reviews as $r): ?>
-      <figure><blockquote>“<?= e($r['body']) ?>”</blockquote><figcaption><b><?= e($r['company']) ?> <?= e($r['person']) ?></b><small><?= e($r['industry']) ?></small></figcaption></figure>
-    <?php endforeach; ?>
-  </div>
-</section>
-<?php endif; ?>
-
-<section class="wrap h2-sec h2-faq">
-  <div><h2 class="h2-title">자주 묻는 질문</h2><p class="h2-lead">계약 전 많이 궁금해하시는 내용을 모았습니다.</p><a class="link-u" href="/faq.php">질문 전체 보기</a></div>
-  <div class="faq">
-    <?php foreach ($faqs as $f): ?><details><summary><?= e($f['q']) ?></summary><p><?= nl2br(e($f['a'])) ?></p></details><?php endforeach; ?>
+<section class="h3-band">
+  <div class="wrap">
+    <h2 class="h3-title">주소만 필요할 때, 공간이 필요할 때.</h2>
+    <p class="h3-lead">일하는 방식에 따라 고르세요.</p>
+    <div class="h3-fit">
+      <div>
+        <img src="/assets/img/gps-office.jpg" alt="비상주사무실">
+        <h3>비상주사무실</h3>
+        <p>일은 어디서든 하고, 사업자 주소와 계약서만 필요한 분께.</p>
+        <ul><li>집 주소를 공개하기 싫은 온라인 판매자</li><li>재택·외근 위주의 1인 사업자, 프리랜서</li><li>법인 설립 전 본점 주소가 필요한 대표</li></ul>
+        <a class="link-u" href="/virtual-office.php">비상주사무실 알아보기 →</a>
+      </div>
+      <div>
+        <img src="/assets/img/gps-meeting.jpg" alt="공유오피스">
+        <h3>공유오피스</h3>
+        <p>주소와 함께 매일 일할 자리도 필요한 분께.</p>
+        <ul><li>매일 출근할 자리가 필요한 팀</li><li>고객 미팅이 잦은 사업</li><li>집에서는 집중하기 어려운 분</li></ul>
+        <a class="link-u" href="/shared-office.php">공유오피스 알아보기 →</a>
+      </div>
+    </div>
   </div>
 </section>
 
-<section class="wrap h2-sec">
-  <div class="h2-cta">
-    <h2>사업의 첫 주소, <?= e(brand()) ?>에서 시작하세요</h2>
-    <a class="btn btn-lg h2-cta-btn" href="/contract/">지금 계약하기 →</a>
+<section class="wrap h3-sec">
+  <h2 class="h3-title">이용하신 분들의 이야기</h2>
+  <p class="h3-lead">실제 고객의 후기를 차근차근 담아가겠습니다.</p>
+  <div class="h3-voices">
+    <?php if ($reviews): foreach ($reviews as $r): ?>
+      <figure class="rv"><span class="q">“</span><blockquote><?= e($r['body']) ?></blockquote><figcaption><b><?= e($r['company']) ?> <?= e($r['person']) ?></b> · <?= e($r['industry']) ?></figcaption></figure>
+    <?php endforeach; else: ?>
+      <figure class="rv"><span class="q">“</span><blockquote><b>실제 고객 후기 등록 준비 중</b><br>확인된 이용 후기만 공개할 예정입니다.</blockquote></figure>
+    <?php endif; ?>
+    <figure class="ceo">
+      <div class="ph"><?php if ($ceoPhoto): ?><img src="<?= e($ceoPhoto) ?>" alt="<?= e(setting('company_ceo')) ?> 대표"><?php else: ?><span>대표 사진</span><?php endif; ?></div>
+      <div><small><?= e(setting('company_ceo')) ?> 대표</small><blockquote><?= nl2br(e($greet)) ?></blockquote></div>
+    </figure>
+  </div>
+</section>
+
+<section class="h3-band h3-faq-band">
+  <div class="wrap h3-faq">
+    <div><h2 class="h3-title">계약 전에<br>이것부터 물어보세요.</h2><p class="h3-lead">자주 궁금해하시는 내용을<br>한 곳에 모았습니다.</p><a class="link-u" href="/faq.php">질문 전체 보기</a></div>
+    <div class="faq">
+      <?php foreach ($faqs as $f): ?><details><summary><?= e($f['q']) ?></summary><p><?= nl2br(e($f['a'])) ?></p></details><?php endforeach; ?>
+    </div>
+  </div>
+</section>
+
+<section class="h3-cta">
+  <div class="wrap">
+    <div><h2>주소 때문에 사업 시작을 미루지 마세요.</h2><p>내 업종이 등록 가능한지 먼저 확인해 보세요.</p></div>
+    <a class="btn btn-lg" href="/contract/">지금 계약하기</a>
   </div>
 </section>
 <div class="h2-mcta"><a class="btn btn-gold btn-block btn-lg" href="/contract/">지금 계약하기</a></div>

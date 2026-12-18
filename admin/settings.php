@@ -6,12 +6,13 @@ $groups = [
     '검색엔진 (SEO)' => ['seo_title' => '사이트 기본 제목 (브라우저 탭·검색결과)', 'seo_description' => '사이트 설명 (검색결과 요약, 80자 내외)', 'seo_keywords' => '검색 키워드 (쉼표 구분)', 'og_image' => '공유 대표 이미지 주소 (카톡·SNS 미리보기, 1200×630)', 'naver_verification' => '네이버 서치어드바이저 인증 코드', 'google_verification' => '구글 서치콘솔 인증 코드', 'ga4_id' => '구글 애널리틱스 측정 ID (G-로 시작)', 'naver_wa_id' => '네이버 애널리틱스 ID', 'head_extra' => '추가 head 태그 (메타 픽셀·광고 전환 스크립트 등 그대로 붙여넣기)'],
     '따라다니는 버튼 (화면 오른쪽 아래)' => ['float_kakao' => '카카오톡 채널 버튼', 'float_kakao_url' => '카카오톡 채널 주소 (예: https://pf.kakao.com/_xxxx/chat)', 'float_phone' => '전화 걸기 버튼', 'float_phone_number' => '전화번호 (비우면 고객센터 전화 사용)', 'float_contract' => '계약하기 버튼', 'float_position' => '버튼 위치'],
     '회사 정보 (푸터·계약서·견적서)' => ['company_name' => '회사명', 'company_ceo' => '대표자', 'company_bizno' => '사업자번호', 'company_mailorder' => '통신판매업 신고번호', 'company_address' => '본사 주소', 'company_phone' => '고객센터 전화', 'company_email' => '고객센터 이메일'],
-    '메인 신뢰 지표' => ['stat_contracts' => '누적 계약', 'stat_branches' => '운영 지점', 'stat_renewal' => '재계약률', 'stat_issue_time' => '계약서 발급 시간', 'yearly_max_discount' => '연간 최대 할인율(%)'],
+    '메인 대표 인사말' => ['ceo_greeting' => '대표 인사말 (메인 후기 옆, 줄바꿈 그대로 표시)', 'ceo_photo' => '대표 사진 주소 (비우면 자리만 표시)'],
+    '메인 신뢰 지표 (비우면 메인에서 숨김)' => ['stat_contracts' => '누적 계약', 'stat_branches' => '운영 지점', 'stat_renewal' => '재계약률', 'stat_issue_time' => '계약서 발급 시간', 'yearly_max_discount' => '연간 최대 할인율(%)'],
     '파트너스' => ['referral_rate' => '추천 수수료율(%)', 'referral_discount' => '친구 할인율(%)', 'referral_window_days' => '추천 유효기간(일)', 'quest_reward' => '퀘스트 보상(원)', 'payout_min' => '지급 기준액(원)', 'quest_disclosure' => '대가성 표시 문구'],
     '운영' => ['inspection_times' => '실사 예약 시간 (쉼표 구분)', 'quote_monthly_credits' => '견적서 월 크레딧', 'channel_talk_key' => '채널톡 플러그인 키'],
     '문서' => ['contract_special' => '계약서 특약사항', 'terms_body' => '이용약관 (비우면 기본 골격)', 'privacy_body' => '개인정보처리방침 (비우면 기본 골격)'],
 ];
-$long = ['head_extra', 'quest_disclosure', 'contract_special', 'terms_body', 'privacy_body'];
+$long = ['ceo_greeting', 'head_extra', 'quest_disclosure', 'contract_special', 'terms_body', 'privacy_body'];
 $radios = [
     'float_kakao' => ['1' => '사용', '0' => '사용 안 함'],
     'float_phone' => ['1' => '사용', '0' => '사용 안 함'],
@@ -42,7 +43,7 @@ ad_head('사이트 설정', 'settings');
     <?php if (isset($radios[$k])): $cur = setting($k, $radioDefault[$k]); ?>
       <span class="lbl-r"><?= e($l) ?></span><div class="radios" role="radiogroup" aria-label="<?= e($l) ?>"><?php foreach ($radios[$k] as $v => $rl): ?><label class="radio"><input type="radio" name="<?= $k ?>" value="<?= e($v) ?>" <?= $cur === (string) $v ? 'checked' : '' ?>> <?= e($rl) ?></label><?php endforeach; ?></div>
     <?php else: ?>
-      <label for="s_<?= $k ?>"><?= e($l) ?></label><?php if (in_array($k, $long, true)): ?><textarea id="s_<?= $k ?>" class="inp" name="<?= $k ?>" style="min-height:<?= in_array($k, ['quest_disclosure', 'head_extra'], true) ? '100' : '220' ?>px;<?= $k === 'head_extra' ? 'font-family:monospace;font-size:13px' : '' ?>"><?= e(setting($k)) ?></textarea><?php else: ?><input id="s_<?= $k ?>" class="inp" name="<?= $k ?>" value="<?= e(setting($k)) ?>"><?php endif; ?>
+      <label for="s_<?= $k ?>"><?= e($l) ?></label><?php if (in_array($k, $long, true)): ?><textarea id="s_<?= $k ?>" class="inp" name="<?= $k ?>" style="min-height:<?= in_array($k, ['quest_disclosure', 'head_extra', 'ceo_greeting'], true) ? '100' : '220' ?>px;<?= $k === 'head_extra' ? 'font-family:monospace;font-size:13px' : '' ?>"><?= e(setting($k)) ?></textarea><?php else: ?><input id="s_<?= $k ?>" class="inp" name="<?= $k ?>" value="<?= e(setting($k)) ?>"><?php endif; ?>
     <?php endif; ?>
     <?php if (isset($hints[$k])): ?><p class="hint" style="margin:4px 0 0;font-size:12px"><?= $hints[$k] ?></p><?php endif; ?>
   </div><?php endforeach; ?>
