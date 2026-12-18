@@ -63,7 +63,7 @@ page_head('', '', ['body_class' => 'home2']);
     <a class="bx bx-wide" href="/mypage/mails.php">
       <div class="bx-t"><span class="bx-ic"><?= $svg('mail', 28) ?></span><div><h3>우편물 알림톡</h3><p>도착한 우편물을 확인하고<br>알림톡으로 바로 안내받습니다.</p></div></div>
       <div class="bx-phone" aria-hidden="true">
-        <div class="kt-head"><img class="kt-av" src="/assets/img/spg-symbol.svg" alt=""><?= e(brand()) ?></div>
+        <div class="kt-head"><img class="kt-av" src="/assets/img/gps-symbol.svg" alt=""><?= e(brand()) ?></div>
         <div class="kt-msg"><div class="bar">알림톡 도착</div><div class="body"><b>우편물이 도착했어요</b>등기 우편물 1건이 도착했습니다.<br>발신: 부산진세무서</div><div class="act">우편물 확인하기</div></div>
       </div>
       <img class="bx-side" src="/assets/img/mail.jpg" alt="">

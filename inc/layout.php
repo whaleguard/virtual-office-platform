@@ -16,17 +16,17 @@ function page_head(string $title, string $desc = '', array $opt = []): void
 <meta property="og:title" content="<?= e($full) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
 <meta property="og:type" content="website">
-<link rel="icon" type="image/svg+xml" href="/assets/img/spg-symbol.svg">
+<link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <link rel="canonical" href="<?= e(url(ltrim(strtok($_SERVER['REQUEST_URI'] ?? '/', '?'), '/'))) ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=4">
+<link rel="stylesheet" href="/assets/css/app.css?v=5">
 <?= $opt['head'] ?? '' ?>
 </head>
 <body class="<?= e($opt['body_class'] ?? '') ?>">
 <a class="skip" href="#main">본문 바로가기</a>
 <header class="gnb">
   <div class="wrap gnb-in">
-    <a class="logo" href="/"><img class="logo-sym" src="/assets/img/spg-symbol.svg" alt="" width="30" height="30"><span class="logo-wm">SPG</span><span class="logo-kr"><?= e(brand()) ?></span></a>
+    <a class="logo" href="/"><img class="logo-full" src="/assets/img/gps-logo.svg" alt="GPS <?= e(brand()) ?>" height="28"><img class="logo-sym" src="/assets/img/gps-symbol.svg" alt="GPS <?= e(brand()) ?>" height="30"></a>
     <button class="gnb-toggle" type="button" aria-label="메뉴 열기" aria-expanded="false" data-toggle-nav>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
     </button>
@@ -64,7 +64,7 @@ function page_foot(array $opt = []): void
 <footer class="foot">
   <div class="wrap foot-in">
     <div class="foot-brand">
-      <div class="logo"><img class="logo-sym" src="/assets/img/spg-symbol.svg" alt="" width="30" height="30"><span class="logo-wm">SPG</span><span class="logo-kr"><?= e(brand()) ?></span></div>
+      <div class="logo"><img class="logo-full" src="/assets/img/gps-logo.svg" alt="GPS <?= e(brand()) ?>" height="28"><img class="logo-sym" src="/assets/img/gps-symbol.svg" alt="GPS <?= e(brand()) ?>" height="30"></div>
       <p><?= e(setting('company_name')) ?> · 대표 <?= e(setting('company_ceo')) ?><br>
       사업자번호 <?= e(setting('company_bizno')) ?> · 통신판매업 <?= e(setting('company_mailorder')) ?><br>
       <?= e(setting('company_address')) ?><br>고객센터 <?= e(setting('company_phone')) ?> · <?= e(setting('company_email')) ?></p>

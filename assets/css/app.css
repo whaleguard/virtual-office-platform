@@ -544,10 +544,10 @@ body.home2 .foot{margin-top:96px;background:#fff}
 .h2-faq details p{margin:0 0 18px}
 @media (max-width:1024px){.bento{grid-template-columns:1fr}}
 @media (max-width:720px){.bx-tall img{min-height:0;height:220px;flex:none}.bx-trio .bx img{height:180px}}
-/* SPG logo (GPT 시안 2026-12-18) */
+/* GPS logo A안 (GPT CI 제안 2026-12-18, 확정) */
 .logo{gap:8px}
-.logo-sym{width:30px;height:30px;flex:none;display:block}
-.logo-wm{font-weight:900;font-size:22px;letter-spacing:-.04em;color:var(--blue)}
-.logo-kr{font-weight:700;font-size:13px;color:var(--blue);margin-left:4px;letter-spacing:-.02em}
-img.kt-av{background:none;padding:0}
-@media (max-width:720px){.logo-kr{display:none}}
+.logo-full{height:28px;width:auto;display:block}
+.logo-sym{display:none;height:30px;width:auto}
+img.kt-av{background:#fff;padding:4px;object-fit:contain}
+.foot .logo-full{height:30px}
+@media (max-width:720px){.gnb .logo-full{display:none}.gnb .logo-sym{display:block}}
