@@ -15,8 +15,8 @@ function login($B, $jar, $path, $email, $pw) {
 }
 $G = '/tmp/vop_guest.jar'; $U = '/tmp/vop_user.jar'; $A = '/tmp/vop_admin.jar';
 @unlink($G); @unlink($U); @unlink($A);
-login($B, $U, '/login.php', 'demo@hqaddress.kr', 'Demo2026!');
-login($B, $A, '/admin/login.php', 'admin@hqaddress.kr', 'HqAdmin2026!');
+login($B, $U, '/login.php', 'demo@goodps.co.kr', 'Demo2026!');
+login($B, $A, '/admin/login.php', 'admin@goodps.co.kr', 'HqAdmin2026!');
 
 // 경로 => [출력파일, 쿠키]
 $P = [

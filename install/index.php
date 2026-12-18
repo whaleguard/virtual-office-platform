@@ -26,7 +26,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $st->execute([strtolower($in('admin_email')), password_hash($in('admin_pass'), PASSWORD_DEFAULT), '관리자', 'admin', $code]);
         $cfg = file_get_contents($root . '/config.sample.php');
         $rep = [
-            "'name'     => 'HQ ADDRESS'" => "'name'     => " . var_export($in('brand') ?: 'HQ ADDRESS', true),
+            "'name'     => '굿파트너스페이스'" => "'name'     => " . var_export($in('brand') ?: '굿파트너스페이스', true),
             "'url'      => 'https://example.com'" => "'url'      => " . var_export(rtrim($in('site_url'), '/'), true),
             "'secret'   => 'CHANGE_ME_RANDOM_64_CHARS'" => "'secret'   => " . var_export(bin2hex(random_bytes(32)), true),
             "'host'    => 'localhost'" => "'host'    => " . var_export($in('db_host'), true),
@@ -52,7 +52,7 @@ $guessUrl = ((($_SERVER['HTTPS'] ?? '') === 'on') ? 'https://' : 'http://') . ($
   <table class="tbl" style="min-width:0;margin-bottom:16px"><tbody><?php foreach ($req as $k => $ok): ?><tr><td><?= h($k) ?></td><td><?= $ok ? '✔' : '<b class="err">✘</b>' ?></td></tr><?php endforeach; ?></tbody></table>
   <?php if ($err): ?><p class="err"><?= h($err) ?></p><?php endif; ?>
   <form method="post">
-    <div class="row2"><div class="field"><label>브랜드명</label><input class="inp" name="brand" value="<?= h($_POST['brand'] ?? 'HQ ADDRESS') ?>"></div><div class="field"><label>사이트 URL</label><input class="inp" name="site_url" value="<?= h($_POST['site_url'] ?? $guessUrl) ?>"></div></div>
+    <div class="row2"><div class="field"><label>브랜드명</label><input class="inp" name="brand" value="<?= h($_POST['brand'] ?? '굿파트너스페이스') ?>"></div><div class="field"><label>사이트 URL</label><input class="inp" name="site_url" value="<?= h($_POST['site_url'] ?? $guessUrl) ?>"></div></div>
     <div class="row2"><div class="field"><label>DB 호스트</label><input class="inp" name="db_host" value="<?= h($_POST['db_host'] ?? 'localhost') ?>"></div><div class="field"><label>DB 포트</label><input class="inp" name="db_port" value="<?= h($_POST['db_port'] ?? '3306') ?>"></div></div>
     <div class="row2"><div class="field"><label>DB 이름</label><input class="inp" name="db_name" value="<?= h($_POST['db_name'] ?? '') ?>" required></div><div class="field"><label>DB 사용자</label><input class="inp" name="db_user" value="<?= h($_POST['db_user'] ?? '') ?>" required></div></div>
     <div class="field"><label>DB 비밀번호</label><input class="inp" type="password" name="db_pass"></div>

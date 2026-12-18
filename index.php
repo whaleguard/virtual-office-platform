@@ -55,7 +55,7 @@ page_head('');
     <div class="phone" aria-hidden="true">
       <div class="phone-scr">
         <div class="phone-top"><span>9:41</span><span>●●● ▮</span></div>
-        <div class="kt-head"><span class="kt-av">HQ</span><?= e(brand()) ?></div>
+        <div class="kt-head"><span class="kt-av">GP</span><?= e(brand()) ?></div>
         <div class="kt-msg">
           <div class="bar">알림톡 도착</div>
           <div class="body"><b>우편물이 도착했어요</b>홍길동 대표님, 부산 서면점으로<br>등기 우편물 1건이 도착했습니다.<br>발신: 부산진세무서</div>

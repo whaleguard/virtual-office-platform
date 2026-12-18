@@ -22,7 +22,7 @@ function url(string $path = ''): string
 
 function brand(): string
 {
-    return (string) cfg('app.name', 'HQ ADDRESS');
+    return (string) cfg('app.name', '굿파트너스페이스');
 }
 
 function is_post(): bool

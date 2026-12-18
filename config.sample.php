@@ -5,7 +5,7 @@
  */
 return [
     'app' => [
-        'name'     => 'HQ ADDRESS',              // 브랜드명 (사이트 전역 표기)
+        'name'     => '굿파트너스페이스',              // 브랜드명 (사이트 전역 표기)
         'url'      => 'https://example.com',     // 끝에 / 없이
         'debug'    => false,
         'timezone' => 'Asia/Seoul',
@@ -54,6 +54,6 @@ return [
     ],
     'mail' => [
         'from'      => 'no-reply@example.com',
-        'from_name' => 'HQ ADDRESS',
+        'from_name' => '굿파트너스페이스',
     ],
 ];
