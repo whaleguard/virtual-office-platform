@@ -3,13 +3,28 @@ require dirname(__DIR__) . '/inc/boot.php';
 require dirname(__DIR__) . '/inc/admin.php';
 $me = require_admin();
 $groups = [
+    '검색엔진 (SEO)' => ['seo_title' => '사이트 기본 제목 (브라우저 탭·검색결과)', 'seo_description' => '사이트 설명 (검색결과 요약, 80자 내외)', 'seo_keywords' => '검색 키워드 (쉼표 구분)', 'og_image' => '공유 대표 이미지 주소 (카톡·SNS 미리보기, 1200×630)', 'naver_verification' => '네이버 서치어드바이저 인증 코드', 'google_verification' => '구글 서치콘솔 인증 코드', 'ga4_id' => '구글 애널리틱스 측정 ID (G-로 시작)', 'naver_wa_id' => '네이버 애널리틱스 ID', 'head_extra' => '추가 head 태그 (메타 픽셀·광고 전환 스크립트 등 그대로 붙여넣기)'],
+    '따라다니는 버튼 (화면 오른쪽 아래)' => ['float_kakao' => '카카오톡 채널 버튼', 'float_kakao_url' => '카카오톡 채널 주소 (예: https://pf.kakao.com/_xxxx/chat)', 'float_phone' => '전화 걸기 버튼', 'float_phone_number' => '전화번호 (비우면 고객센터 전화 사용)', 'float_contract' => '계약하기 버튼', 'float_position' => '버튼 위치'],
     '회사 정보 (푸터·계약서·견적서)' => ['company_name' => '회사명', 'company_ceo' => '대표자', 'company_bizno' => '사업자번호', 'company_mailorder' => '통신판매업 신고번호', 'company_address' => '본사 주소', 'company_phone' => '고객센터 전화', 'company_email' => '고객센터 이메일'],
     '메인 신뢰 지표' => ['stat_contracts' => '누적 계약', 'stat_branches' => '운영 지점', 'stat_renewal' => '재계약률', 'stat_issue_time' => '계약서 발급 시간', 'yearly_max_discount' => '연간 최대 할인율(%)'],
     '파트너스' => ['referral_rate' => '추천 수수료율(%)', 'referral_discount' => '친구 할인율(%)', 'referral_window_days' => '추천 유효기간(일)', 'quest_reward' => '퀘스트 보상(원)', 'payout_min' => '지급 기준액(원)', 'quest_disclosure' => '대가성 표시 문구'],
     '운영' => ['inspection_times' => '실사 예약 시간 (쉼표 구분)', 'quote_monthly_credits' => '견적서 월 크레딧', 'channel_talk_key' => '채널톡 플러그인 키'],
     '문서' => ['contract_special' => '계약서 특약사항', 'terms_body' => '이용약관 (비우면 기본 골격)', 'privacy_body' => '개인정보처리방침 (비우면 기본 골격)'],
 ];
-$long = ['quest_disclosure', 'contract_special', 'terms_body', 'privacy_body'];
+$long = ['head_extra', 'quest_disclosure', 'contract_special', 'terms_body', 'privacy_body'];
+$radios = [
+    'float_kakao' => ['1' => '사용', '0' => '사용 안 함'],
+    'float_phone' => ['1' => '사용', '0' => '사용 안 함'],
+    'float_contract' => ['1' => '사용', '0' => '사용 안 함'],
+    'float_position' => ['right' => '오른쪽', 'left' => '왼쪽'],
+];
+$radioDefault = ['float_kakao' => '0', 'float_phone' => '0', 'float_contract' => '1', 'float_position' => 'right'];
+$hints = [
+    'naver_verification' => '네이버 서치어드바이저 → 사이트 등록 → HTML 태그 방식의 content 값만 넣으세요.',
+    'google_verification' => '구글 서치콘솔 → HTML 태그 방식의 content 값만 넣으세요.',
+    'head_extra' => '모든 페이지의 &lt;head&gt; 안에 그대로 들어갑니다. 출처를 알 수 없는 코드는 넣지 마세요.',
+    'float_kakao_url' => '카카오톡 채널 관리자센터 → 채널 URL 끝에 /chat 을 붙이면 바로 채팅이 열립니다.',
+];
 if (is_post()) {
     csrf_check();
     if ($me['role'] !== 'admin') { flash('관리자만 변경할 수 있어요.', 'err'); redirect('/admin/settings.php'); }
@@ -23,7 +38,14 @@ ad_head('사이트 설정', 'settings');
 <form method="post"><?= csrf_field() ?>
 <?php foreach ($groups as $g => $fields): ?>
   <section class="panel"><h2><?= e($g) ?></h2><div class="ad-form" style="margin-top:12px">
-  <?php foreach ($fields as $k => $l): ?><div class="field <?= in_array($k, $long, true) ? 'full' : '' ?>"><label for="s_<?= $k ?>"><?= e($l) ?></label><?php if (in_array($k, $long, true)): ?><textarea id="s_<?= $k ?>" class="inp" name="<?= $k ?>" style="min-height:<?= $k === 'quest_disclosure' ? '80' : '220' ?>px"><?= e(setting($k)) ?></textarea><?php else: ?><input id="s_<?= $k ?>" class="inp" name="<?= $k ?>" value="<?= e(setting($k)) ?>"><?php endif; ?></div><?php endforeach; ?>
+  <?php foreach ($fields as $k => $l): ?><div class="field <?= in_array($k, $long, true) ? 'full' : '' ?>">
+    <?php if (isset($radios[$k])): $cur = setting($k, $radioDefault[$k]); ?>
+      <span class="lbl-r"><?= e($l) ?></span><div class="radios" role="radiogroup" aria-label="<?= e($l) ?>"><?php foreach ($radios[$k] as $v => $rl): ?><label class="radio"><input type="radio" name="<?= $k ?>" value="<?= e($v) ?>" <?= $cur === (string) $v ? 'checked' : '' ?>> <?= e($rl) ?></label><?php endforeach; ?></div>
+    <?php else: ?>
+      <label for="s_<?= $k ?>"><?= e($l) ?></label><?php if (in_array($k, $long, true)): ?><textarea id="s_<?= $k ?>" class="inp" name="<?= $k ?>" style="min-height:<?= in_array($k, ['quest_disclosure', 'head_extra'], true) ? '100' : '220' ?>px;<?= $k === 'head_extra' ? 'font-family:monospace;font-size:13px' : '' ?>"><?= e(setting($k)) ?></textarea><?php else: ?><input id="s_<?= $k ?>" class="inp" name="<?= $k ?>" value="<?= e(setting($k)) ?>"><?php endif; ?>
+    <?php endif; ?>
+    <?php if (isset($hints[$k])): ?><p class="hint" style="margin:4px 0 0;font-size:12px"><?= $hints[$k] ?></p><?php endif; ?>
+  </div><?php endforeach; ?>
   </div></section>
 <?php endforeach; ?>
 <button class="btn btn-gold btn-lg" style="margin-top:20px">저장</button>

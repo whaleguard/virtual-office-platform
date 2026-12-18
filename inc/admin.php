@@ -14,11 +14,11 @@ function ad_head(string $title, string $active): array
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 관리자 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=6"><link rel="stylesheet" href="/assets/css/admin.css?v=2">
+<link rel="stylesheet" href="/assets/css/app.css?v=7"><link rel="stylesheet" href="/assets/css/admin.css?v=3">
 </head><body class="ad">
 <div class="mp">
 <aside class="mp-side">
-  <a class="logo" href="/admin/" style="display:flex;align-items:center;padding:0 12px 8px;font-size:18px"><img src="/assets/img/gps-logo.svg" alt="GPS <?= e(brand()) ?>" style="height:22px;margin-right:6px"> <small style="font-size:11px;color:var(--blue);font-weight:700">관리자</small></a>
+  <a class="logo" href="/admin/" style="display:flex;align-items:center;padding:0 12px 8px;font-size:18px"><img src="/assets/img/gps-logo.svg" alt="GPS <?= e(brand()) ?>" style="height:18px;margin-right:6px"> <small style="font-size:11px;color:var(--blue);font-weight:700">관리자</small></a>
   <nav aria-label="관리자 메뉴">
   <?php
     $m = function ($href, $label, $key, $n = 0) use ($active) { echo '<a href="' . $href . '" class="' . ($active === $key ? 'on' : '') . '">' . $label . ($n ? '<span class="b">' . $n . '</span>' : '') . '</a>'; };

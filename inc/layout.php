@@ -2,8 +2,9 @@
 function page_head(string $title, string $desc = '', array $opt = []): void
 {
     $u = user();
-    $full = $title ? $title . ' | ' . brand() : brand() . ' — 비상주사무실 월 20,000원부터';
-    $desc = $desc ?: '집 주소 대신 쓰는 사업자 주소. 전국 지점 중 원하는 곳을 골라 24시간 온라인으로 바로 계약하세요.';
+    $home = setting('seo_title') ?: brand() . ' — 비상주사무실 월 20,000원부터';
+    $full = $title ? $title . ' | ' . brand() : $home;
+    $desc = $desc ?: (setting('seo_description') ?: '집 주소 대신 쓰는 사업자 주소. 전국 지점 중 원하는 곳을 골라 24시간 온라인으로 바로 계약하세요.');
     $cur = basename($_SERVER['SCRIPT_NAME'] ?? '');
     $cartCount = $u ? (int) val('SELECT COUNT(*) FROM cart_items WHERE user_id = ?', [$u['id']]) : 0;
     ?><!doctype html>
@@ -16,10 +17,18 @@ function page_head(string $title, string $desc = '', array $opt = []): void
 <meta property="og:title" content="<?= e($full) ?>">
 <meta property="og:description" content="<?= e($desc) ?>">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="<?= e(brand()) ?>">
+<?php if ($kw = setting('seo_keywords')): ?><meta name="keywords" content="<?= e($kw) ?>">
+<?php endif; ?><?php if ($og = setting('og_image')): ?><meta property="og:image" content="<?= e($og) ?>"><meta name="twitter:card" content="summary_large_image">
+<?php endif; ?><?php if ($nv = setting('naver_verification')): ?><meta name="naver-site-verification" content="<?= e($nv) ?>">
+<?php endif; ?><?php if ($gv = setting('google_verification')): ?><meta name="google-site-verification" content="<?= e($gv) ?>">
+<?php endif; ?><?php if (($ga = setting('ga4_id')) && preg_match('/^G-[A-Z0-9]+$/i', $ga)): ?><script async src="https://www.googletagmanager.com/gtag/js?id=<?= e($ga) ?>"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config',<?= json_encode($ga) ?>);</script>
+<?php endif; ?><?php if (($wa = setting('naver_wa_id')) && preg_match('/^[a-z0-9]+$/i', $wa)): ?><script src="//wcs.naver.net/wcslog.js"></script><script>if(!wcs_add)var wcs_add={};wcs_add["wa"]=<?= json_encode($wa) ?>;if(window.wcs){wcs_do();}</script>
+<?php endif; ?><?= setting('head_extra') /* 관리자 입력 원문 (관리자 전용 설정) */ ?>
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <link rel="canonical" href="<?= e(url(ltrim(strtok($_SERVER['REQUEST_URI'] ?? '/', '?'), '/'))) ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=6">
+<link rel="stylesheet" href="/assets/css/app.css?v=7">
 <?= $opt['head'] ?? '' ?>
 </head>
 <body class="<?= e($opt['body_class'] ?? '') ?>">
@@ -78,10 +87,21 @@ function page_foot(array $opt = []): void
   </div>
   <div class="wrap foot-copy">© <?= date('Y') ?> <?= e(brand()) ?>. All rights reserved.</div>
 </footer>
-<div class="float-cta">
-  <a class="fc-chat" href="/inquiry.php" data-chat>채팅 상담</a>
-  <a class="fc-go" href="/contract/">2분 만에 계약하기</a>
+<?php
+    $fKakao = setting('float_kakao', '0') === '1' && setting('float_kakao_url') !== '';
+    $fPhoneNo = setting('float_phone_number') ?: setting('company_phone');
+    $fPhone = setting('float_phone', '0') === '1' && preg_match('/\d/', $fPhoneNo);
+    $fGo = setting('float_contract', '1') === '1';
+    $fPos = setting('float_position', 'right') === 'left' ? 'left' : 'right';
+    ?>
+<?php if ($fKakao || $fPhone || $fGo || $chKey): ?>
+<div class="fab fab-<?= $fPos ?>">
+  <?php if ($fKakao): ?><a class="fab-btn fab-kakao" href="<?= e(setting('float_kakao_url')) ?>" target="_blank" rel="noopener" aria-label="카카오톡 채널 상담"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.4 0 .9.1 1.3.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="fab-tip">카카오톡 상담</span></a><?php endif; ?>
+  <?php if ($fPhone): ?><a class="fab-btn fab-phone" href="tel:<?= e(preg_replace('/[^0-9+]/', '', $fPhoneNo)) ?>" aria-label="전화 상담 <?= e($fPhoneNo) ?>"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="fab-tip"><?= e($fPhoneNo) ?></span></a><?php endif; ?>
+  <?php if ($chKey): ?><a class="fab-btn fab-chat" href="/inquiry.php" data-chat aria-label="채팅 상담"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></svg><span class="fab-tip">채팅 상담</span></a><?php endif; ?>
+  <?php if ($fGo): ?><a class="fab-go" href="/contract/">2분 만에 계약하기</a><?php endif; ?>
 </div>
+<?php endif; ?>
 <script src="/assets/js/app.js?v=1" defer></script>
 <?php if ($chKey): ?>
 <script>(function(){var w=window;if(w.ChannelIO)return;var ch=function(){ch.c(arguments)};ch.q=[];ch.c=function(a){ch.q.push(a)};w.ChannelIO=ch;var s=document.createElement('script');s.async=true;s.src='https://cdn.channel.io/plugin/ch-plugin-web.js';document.head.appendChild(s);})();ChannelIO('boot',{pluginKey:<?= json_encode($chKey) ?>});</script>

@@ -565,3 +565,26 @@ img.kt-av{background:#fff;padding:4px;object-fit:contain}
 @media (max-width:1024px){.h2-compare{grid-template-columns:1fr;gap:24px}}
 @media (max-width:720px){.h2-lvls,.h2-fit{grid-template-columns:1fr}.h2-card{padding:8px 16px}.h2-compare .ctable{font-size:14px}.h2-compare .ctable td{padding:14px 8px}}
 .bx img.kt-av{width:34px;height:34px;min-height:0;flex:none;border-radius:10px;border:1px solid var(--line)}
+
+/* 따라다니는 버튼 (관리자 설정) */
+.fab{position:fixed;bottom:24px;z-index:45;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+.fab-right{right:24px}.fab-left{left:24px;align-items:flex-start}
+.fab-btn{position:relative;width:54px;height:54px;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(23,42,36,.18);transition:transform .15s}
+.fab-btn:hover{transform:translateY(-2px)}
+.fab-kakao{background:#FEE500;color:#191919}
+.fab-phone{background:var(--blue);color:#fff}
+.fab-chat{background:#fff;color:var(--blue);border:1px solid var(--line)}
+.fab-tip{position:absolute;right:64px;top:50%;transform:translateY(-50%);white-space:nowrap;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:7px 11px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .15s}
+.fab-left .fab-tip{right:auto;left:64px}
+.fab-btn:hover .fab-tip,.fab-btn:focus-visible .fab-tip{opacity:1}
+.fab-go{background:var(--blue);color:#fff;font-weight:700;font-size:14px;padding:14px 20px;border-radius:14px;box-shadow:0 8px 24px rgba(23,42,36,.18)}
+.fab-go:hover{background:var(--blue-d)}
+.float-cta{display:none!important}
+@media print{.fab{display:none!important}}
+@media (max-width:720px){
+  .fab{bottom:16px}.fab-right{right:14px}.fab-left{left:14px}
+  .fab-btn{width:50px;height:50px}
+  .fab-tip{display:none}
+  body.home2 .fab{bottom:88px}
+  body.home2 .fab-go{display:none}
+}
