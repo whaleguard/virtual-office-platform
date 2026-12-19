@@ -115,6 +115,7 @@ function status_label(string $s): array
         'failed' => ['실패', 'red'], 'requested' => ['요청', 'amber'], 'confirmed' => ['확정', 'green'],
         'scheduled' => ['정산예정', 'amber'], 'carried' => ['이월', 'gray'], 'approved' => ['승인', 'green'],
         'rejected' => ['반려', 'red'], 'in_progress' => ['진행중', 'amber'], 'new' => ['신규', 'amber'],
+        'reviewing' => ['검토중', 'amber'], 'draft' => ['집계중', 'gray'], 'transferred' => ['지급완료', 'green'],
     ];
     return $map[$s] ?? [$s, 'gray'];
 }

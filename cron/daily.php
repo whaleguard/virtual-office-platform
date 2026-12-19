@@ -11,6 +11,7 @@ if (PHP_SAPI !== 'cli') {
     require dirname(__DIR__) . '/inc/boot.php';
 }
 require dirname(__DIR__) . '/inc/gov.php';
+require dirname(__DIR__) . '/inc/partner.php';
 @set_time_limit(600);
 $out = ['[' . date('Y-m-d H:i:s') . '] daily start'];
 
@@ -30,7 +31,27 @@ $out[] = 'g2b: ' . fetch_g2b_bids(2);
 $out[] = 'bizinfo: ' . fetch_bizinfo();
 q('DELETE FROM gov_items WHERE end_date < DATE_SUB(CURDATE(), INTERVAL 30 DAY)');
 
-// 5) 만료된 비밀번호 재설정 토큰 정리
+// 5) 지사 정산 자동화
+//    매일: 이번 달 예상 정산 다시 집계 (지사 화면 '이번 달 예상 정산액')
+//    매월 1~확정일 전: 지난달 정산서 다시 집계 (월말 늦게 들어온 결제·환불 반영)
+//    확정일: 지난달 집계중 정산 자동 확정 + 지사 알림톡 (사이트 설정에서 끌 수 있음)
+$lastMonth = date('Y-m', strtotime(date('Y-m-01') . ' -1 month'));
+$out[] = 'partner settle (this month): ' . partner_settle_build(date('Y-m'));
+$confirmDay = max(1, min(28, (int) setting('partner_confirm_day', '5')));
+if ((int) date('j') <= $confirmDay) $out[] = 'partner settle (last month): ' . partner_settle_build($lastMonth);
+if ((int) date('j') >= $confirmDay && setting('partner_auto_confirm', '1') === '1') {
+    $n = 0;
+    foreach (rows('SELECT id FROM partner_settlements WHERE status = "draft" AND month <= ?', [$lastMonth]) as $s) $n += partner_settle_confirm((int) $s['id']) ? 1 : 0;
+    $out[] = 'partner settle confirmed: ' . $n;
+}
+// 지사 계약 만료 30일 전 본사에 알림
+foreach (rows('SELECT * FROM partners WHERE status = "active" AND end_date = DATE_ADD(CURDATE(), INTERVAL 30 DAY)') as $p) {
+    if ($hq = setting('partner_notify_phone')) alimtalk('partner_expiring', $hq, ['지사명' => $p['company_name'], '만료일' => $p['end_date']], null, "[지사] {$p['company_name']} 계약이 {$p['end_date']}에 끝나요. 해지 의사가 없으면 1년 자동 연장됩니다.");
+}
+// 만료일이 지난 지사 계약은 1년 자동 연장 (본사가 '계약 종료'로 바꾸지 않은 경우)
+q('UPDATE partners SET end_date = DATE_ADD(end_date, INTERVAL 1 YEAR) WHERE status = "active" AND end_date < CURDATE()');
+
+// 6) 만료된 비밀번호 재설정 토큰 정리
 q('DELETE FROM password_resets WHERE expires_at < NOW()');
 
 $out[] = 'done';

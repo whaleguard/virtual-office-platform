@@ -41,6 +41,15 @@ return [
             'contract_done'  => '',
             'payment_done'   => '',
             'inspection_set' => '',
+            // 지사(가맹) — 템플릿 검수 전에는 발송 없이 알림 기록에만 남음
+            'partner_apply'    => '',  // 신청자: 접수 안내
+            'partner_new'      => '',  // 본사: 새 지사 신청
+            'partner_approved' => '',  // 신청자: 승인 + 비밀번호 설정 링크
+            'partner_rejected' => '',  // 신청자: 반려 안내
+            'partner_signed'   => '',  // 본사: 지사 계약서 서명 완료
+            'partner_settle'   => '',  // 지사: 정산서 확정 · 지급 예정
+            'partner_paid'     => '',  // 지사: 지급 완료
+            'partner_expiring' => '',  // 본사: 지사 계약 만료 30일 전
         ],
     ],
     // 소셜 로그인

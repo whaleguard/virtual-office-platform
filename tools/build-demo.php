@@ -13,8 +13,9 @@ function login($B, $jar, $path, $email, $pw) {
     preg_match('/name="_csrf" value="([a-f0-9]+)"/', $h, $m);
     req($B . $path, $jar, ['_csrf' => $m[1] ?? '', 'email' => $email, 'password' => $pw]);
 }
-$G = '/tmp/vop_guest.jar'; $U = '/tmp/vop_user.jar'; $A = '/tmp/vop_admin.jar';
-@unlink($G); @unlink($U); @unlink($A);
+$G = '/tmp/vop_guest.jar'; $U = '/tmp/vop_user.jar'; $A = '/tmp/vop_admin.jar'; $T = '/tmp/vop_partner.jar';
+@unlink($G); @unlink($U); @unlink($A); @unlink($T);
+login($B, $T, '/partner/login.php', 'partner@goodps.co.kr', 'Partner2026!');
 login($B, $U, '/login.php', 'demo@goodps.co.kr', 'Demo2026!');
 login($B, $A, '/admin/login.php', 'admin@goodps.co.kr', 'HqAdmin2026!');
 
@@ -41,7 +42,14 @@ $P = [
  '/admin/mails.php' => ['admin-mails.html', $A], '/admin/mails.php?tab=ai' => ['admin-mails.html', $A], '/admin/mails.php?tab=reg' => ['admin-mails-one.html', $A], '/admin/mails.php?tab=req' => ['admin-mails-req.html', $A], '/admin/mails.php?tab=box' => ['admin-mails-box.html', $A], '/admin/mails.php?tab=reg&contract=1' => ['admin-mails-reg.html', $A],
  '/admin/inspections.php' => ['admin-inspections.html', $A], '/admin/orders.php' => ['admin-orders.html', $A], '/admin/inquiries.php' => ['admin-inquiries.html', $A],
  '/admin/members.php' => ['admin-members.html', $A], '/admin/members.php?id=2' => ['admin-member-2.html', $A], '/admin/referrals.php' => ['admin-referrals.html', $A], '/admin/quests.php' => ['admin-quests.html', $A],
- '/admin/settings.php' => ['admin-settings.html', $A], '/admin/gov.php' => ['admin-gov.html', $A], '/admin/logs.php' => ['admin-logs.html', $A],
+ '/admin/settings.php' => ['admin-settings.html', $A],
+ '/admin/partners.php' => ['admin-partners.html', $A], '/admin/partners.php?tab=list' => ['admin-partners-list.html', $A], '/admin/partners.php?st=all' => ['admin-partners-all.html', $A],
+ '/admin/partners.php?app=6' => ['admin-partner-app.html', $A], '/admin/partners.php?app=4' => ['admin-partner-app-4.html', $A], '/admin/partners.php?id=1' => ['admin-partner-1.html', $A], '/admin/partners.php?id=3' => ['admin-partner-3.html', $A],
+ '/admin/partner_settle.php' => ['admin-partner-settle.html', $A],
+ '/partner.php' => ['partner.html', $G], '/partner/login.php' => ['partner-login.html', $G],
+ '/partner/' => ['partner-home.html', $T], '/partner/customers.php' => ['partner-customers.html', $T], '/partner/customers.php?id=4' => ['partner-customer.html', $T],
+ '/partner/mails.php' => ['partner-mails.html', $T], '/partner/settlements.php' => ['partner-settlements.html', $T], '/partner/settlements.php?id=3' => ['partner-settlement.html', $T],
+ '/partner/branch.php' => ['partner-branch.html', $T], '/partner/agreement.php' => ['partner-agreement.html', $T], '/admin/gov.php' => ['admin-gov.html', $A], '/admin/logs.php' => ['admin-logs.html', $A],
 ];
 foreach (['branches', 'industries', 'services', 'affiliates', 'posts', 'faqs', 'reviews', 'guides'] as $t) {
     $P["/admin/crud.php?t=$t"] = ["admin-$t.html", $A]; $P["/admin/crud.php?t=$t&id=1"] = ["admin-$t-1.html", $A]; $P["/admin/crud.php?t=$t&new=1"] = ["admin-$t-new.html", $A];
@@ -49,6 +57,7 @@ foreach (['branches', 'industries', 'services', 'affiliates', 'posts', 'faqs', '
 // 쿼리 없는 경로 기본 매핑
 $byPath = [];
 foreach ($P as $k => $v) { $p = strtok($k, '?'); if (!isset($byPath[$p])) $byPath[$p] = $v[0]; }
+$byPath['/partner/index.php'] = 'partner-home.html'; $byPath['/reset.php'] = 'partner-login.html';
 $byPath['/mypage/index.php'] = 'mypage.html'; $byPath['/admin/index.php'] = 'admin.html'; $byPath['/contract/index.php'] = 'contract.html';
 $byPath['/contract/sign.php'] = 'mypage-contracts.html'; $byPath['/contract/pay.php'] = 'mypage-billing.html'; $byPath['/q.php'] = 'mypage-quotes.html';
 $byPath['/mypage/card.php'] = 'mypage-billing.html'; $byPath['/logout.php'] = 'index.html'; $byPath['/oauth/kakao.php'] = 'mypage.html'; $byPath['/oauth/naver.php'] = 'mypage.html';
@@ -61,8 +70,8 @@ $shim = '<script>(function(){var BASE=' . json_encode($BASE) . ';var IND=' . $in
  . 'return Promise.resolve(new Response(JSON.stringify(r),{headers:{"Content-Type":"application/json"}}));}return of.apply(this,arguments);};'
  . 'function toast(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0B1626;color:#fff;padding:14px 20px;border-radius:10px;z-index:9999;font:14px sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}'
  . 'document.addEventListener("submit",function(e){var f=e.target;if(f.hasAttribute("data-industry-check"))return;if(f.method&&f.method.toLowerCase()!=="post"&&!f.querySelector("[type=password]")){e.preventDefault();toast("데모 화면에서는 검색·필터가 동작하지 않습니다");return;}'
- . 'e.preventDefault();if(f.querySelector("[type=password]")){location.href=BASE+(location.pathname.indexOf("admin-login")>-1?"/admin.html":"/mypage.html");return;}'
- . 'var act=f.querySelector("input[name=act]");act=act?act.value:"";if(act==="ai_upload"){toast("데모: 실제 서버에서는 사진을 올리면 AI가 받는 고객을 찾아 아래 목록에 채워 넣어요");return;}if(act==="ai_confirm"){toast("데모: 실제 서버에서는 등록과 함께 고객에게 카톡 알림톡이 가고, 안 되면 문자로 대신 보내요");return;}'
+ . 'e.preventDefault();if(f.querySelector("[type=password]")){location.href=BASE+(location.pathname.indexOf("admin-login")>-1?"/admin.html":location.pathname.indexOf("partner-login")>-1?"/partner-home.html":"/mypage.html");return;}'
+ . 'var act=f.querySelector("input[name=act]");act=act?act.value:"";if(act==="ai_upload"){toast("데모: 실제 서버에서는 사진을 올리면 AI가 받는 고객을 찾아 아래 목록에 채워 넣어요");return;}if(act==="approve"){toast("데모: 실제 서버에서는 지사 계정·지점이 만들어지고 비밀번호 설정 링크가 카톡·메일로 나가요");return;}if(act==="confirm"||act==="confirm_all"){toast("데모: 실제 서버에서는 정산이 확정되고 지사에 알림톡이 가요");return;}if(act==="transfer"){toast("데모: 지급 완료 처리 + 지사에 이체 완료 알림");return;}if(act==="sign"){toast("데모: 서명하면 지점이 바로 사이트에 공개돼요");return;}if(location.pathname.indexOf("/partner.html")>-1){toast("데모: 실제 서버에서는 신청이 접수되고 본사·신청자에게 알림이 가요");return;}if(act==="ai_confirm"){toast("데모: 실제 서버에서는 등록과 함께 고객에게 카톡 알림톡이 가고, 안 되면 문자로 대신 보내요");return;}'
  . 'if(f.id==="wzf"){toast("데모: 실제 서버에서는 결제 → 전자서명으로 이어집니다");setTimeout(function(){location.href=BASE+"/mypage-contracts.html";},1800);return;}toast("데모 화면입니다. 실제 서버에서 저장됩니다");},true);})();</script>';
 
 $fix = function ($html) use ($byPath, $P, $BASE) {
@@ -89,6 +98,7 @@ foreach ($P as $path => [$file, $jar]) {
     $h = $fix($h);
     $h = preg_replace('#https?://(127\.0\.0\.1:\d+|localhost(:\d+)?|[a-z0-9-]+\.app\.github\.dev)#', 'https://whaleguard.github.io' . $BASE, $h);
     if ($file === 'admin-login.html') $h = str_replace('<h1>관리자 로그인</h1>', '<h1>관리자 로그인</h1><p style="background:#FBF0DC;padding:10px;border-radius:8px;font-size:14px">데모: 아이디 admin / 비밀번호 1234 (아무 값이나 입력해도 들어갑니다)</p>', $h);
+    if ($file === 'partner-login.html') $h = str_replace('<h1>지사 로그인</h1>', '<h1>지사 로그인</h1><p style="background:#FBF0DC;padding:10px;border-radius:8px;font-size:14px">데모: 아무 값이나 입력하면 지사 화면으로 들어갑니다</p>', $h);
     if ($file === 'login.html') $h = str_replace('<h1>로그인</h1>', '<h1>로그인</h1><p style="background:#FBF0DC;padding:10px;border-radius:8px;font-size:14px">데모: 아무 값이나 입력하면 마이페이지로 들어갑니다</p>', $h);
     $h = preg_replace('#</body>#', $shim . '</body>', $h, 1);
     $h = preg_replace('#(<body[^>]*>)#', '$1' . $banner, $h, 1);
