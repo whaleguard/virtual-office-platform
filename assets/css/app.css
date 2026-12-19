@@ -769,3 +769,14 @@ body.home3 .foot{margin-top:0}
   .h3-voices{grid-template-columns:1fr}.h3-voices .ceo{grid-template-columns:84px 1fr}
   .h3-cta h2{font-size:23px}
 }
+
+/* 지사 모집 */
+.pt-why{padding-bottom:64px!important}
+.pt-why-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pt-why-grid>div{background:var(--bg2);border-radius:var(--r);padding:24px}
+.pt-why-grid b{font-size:18px}.pt-why-grid p{margin:8px 0 0;color:var(--ink2);line-height:1.7}
+.pt-steps{list-style:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin:32px 0 0;padding:0;border-top:2px solid var(--ink)}
+.pt-steps li{padding:14px 12px 0 0;counter-increment:pts}
+.pt-steps li b{display:block;font-size:16px}.pt-steps li b::before{content:counter(pts) ". ";color:var(--blue)}
+.pt-steps li span{font-size:14px;color:var(--sub)}
+@media (max-width:820px){.pt-why-grid{grid-template-columns:1fr}.pt-steps{grid-template-columns:1fr 1fr}}
