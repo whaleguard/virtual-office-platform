@@ -39,7 +39,7 @@ $P = [
  '/contract/doc.php?id=1' => ['contract-doc.html', $U], '/cart.php' => ['cart.html', $U],
  '/admin/login.php' => ['admin-login.html', $G],
  '/admin/' => ['admin.html', $A], '/admin/contracts.php' => ['admin-contracts.html', $A], '/admin/contracts.php?id=1' => ['admin-contract-1.html', $A], '/admin/payments.php' => ['admin-payments.html', $A],
- '/admin/mails.php' => ['admin-mails.html', $A], '/admin/mails.php?tab=ai' => ['admin-mails.html', $A], '/admin/mails.php?tab=reg' => ['admin-mails-one.html', $A], '/admin/mails.php?tab=req' => ['admin-mails-req.html', $A], '/admin/mails.php?tab=reg&contract=1' => ['admin-mails-reg.html', $A],
+ '/admin/mails.php' => ['admin-mails.html', $A], '/admin/mails.php?tab=ai' => ['admin-mails.html', $A], '/admin/mails.php?tab=reg' => ['admin-mails-one.html', $A], '/admin/mails.php?tab=req' => ['admin-mails-req.html', $A], '/admin/mails.php?tab=box' => ['admin-mails-box.html', $A], '/admin/mails.php?tab=reg&contract=1' => ['admin-mails-reg.html', $A],
  '/admin/inspections.php' => ['admin-inspections.html', $A], '/admin/orders.php' => ['admin-orders.html', $A], '/admin/inquiries.php' => ['admin-inquiries.html', $A],
  '/admin/members.php' => ['admin-members.html', $A], '/admin/members.php?id=2' => ['admin-member-2.html', $A], '/admin/referrals.php' => ['admin-referrals.html', $A], '/admin/quests.php' => ['admin-quests.html', $A],
  '/admin/settings.php' => ['admin-settings.html', $A],
