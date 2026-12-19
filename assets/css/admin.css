@@ -78,3 +78,23 @@ body.ad{background:var(--bg2)}
 @media (max-width:860px){.ai-up-in{grid-template-columns:1fr}.ai-row{grid-template-columns:90px 1fr}.ai-ph{width:90px;height:70px}.ai-fields{grid-column:1 / -1}}
 .ai-drop .ai-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
 .ai-drop{position:relative}
+
+/* 지사(가맹) 화면 */
+.pt-hq{background:#FFF4E5;color:#7A4300;font-size:13px;text-align:center;padding:8px 12px}
+.pt-hq a{text-decoration:underline;margin-left:4px}
+.pt-name{font-weight:700;font-size:15px;display:flex;gap:8px;align-items:center;margin-right:auto;margin-left:20px}
+.pt-dl{display:grid;grid-template-columns:110px 1fr;gap:10px 14px;margin:14px 0;font-size:14px}
+.pt-dl dt{color:var(--sub)}.pt-dl dd{margin:0}
+.pt-inline{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.pt-inline .inp{height:34px;min-height:0;padding:4px 8px;font-size:13px;width:auto}
+.pt-doc-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;background:var(--bg2);border-radius:14px;padding:16px;font-size:14px}
+.pt-doc-meta span{display:block;color:var(--sub);font-size:12px;margin-bottom:2px}
+.pt-doc-body{margin:20px 0 0;padding-left:22px;line-height:1.8;font-size:15px}
+.pt-doc-body li{margin-bottom:8px}
+.pt-signed{margin-top:20px;background:#E5F7EC;color:#028A3F;border-radius:12px;padding:12px 16px;font-size:14px;font-weight:600}
+.pt-sign{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}
+.pt-bill{max-width:560px}
+.pt-bill-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.pt-bill-row.total{border-bottom:0;font-size:18px;padding-top:14px}.pt-bill-row.total b{color:var(--blue)}
+@media (max-width:720px){.pt-name{display:none}.pt-dl{grid-template-columns:90px 1fr}}
+@media print{.ad-top,.pt-hq,.ad-actions,.pt-sign,.flash{display:none!important}.ad-main{padding:0}.panel{box-shadow:none}}

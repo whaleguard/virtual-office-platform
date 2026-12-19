@@ -8,13 +8,15 @@ function ad_head(string $title, string $active): array
         'inq' => (int) val('SELECT COUNT(*) FROM inquiries WHERE status = "new"'),
         'quest' => (int) val('SELECT COUNT(*) FROM quests WHERE status = "pending"'),
         'svc' => (int) val('SELECT COUNT(*) FROM service_orders WHERE status = "paid"'),
+        'papp' => (int) val('SELECT COUNT(*) FROM partner_applications WHERE status IN ("new","reviewing")'),
+        'pset' => (int) val('SELECT COUNT(*) FROM partner_settlements WHERE status = "confirmed"'),
     ];
     ?><!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 관리자 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=7"><link rel="stylesheet" href="/assets/css/admin.css?v=5">
+<link rel="stylesheet" href="/assets/css/app.css?v=7"><link rel="stylesheet" href="/assets/css/admin.css?v=6">
 </head><body class="ad">
 <?php
     $tabs = [
@@ -26,6 +28,9 @@ function ad_head(string $title, string $active): array
         'care' => ['우편물·고객 응대', [
             ['/admin/mails.php', '우편물', 'mails', $cnt['mails']], ['/admin/inspections.php', '실사 예약', 'insp', $cnt['insp']],
             ['/admin/inquiries.php', '문의', 'inq', $cnt['inq']], ['/admin/logs.php', '알림 발송 기록', 'logs'],
+        ]],
+        'partner' => ['지사', [
+            ['/admin/partners.php', '가입 신청·지사', 'partners', $cnt['papp']], ['/admin/partner_settle.php', '지사 정산', 'psettle', $cnt['pset']],
         ]],
         'site' => ['사이트 운영', [
             ['/admin/settings.php', '사이트 설정', 'settings'], ['/admin/crud.php?t=branches', '지점', 'branches'], ['/admin/crud.php?t=industries', '업종', 'industries'],

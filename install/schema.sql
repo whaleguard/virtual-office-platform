@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(60) NOT NULL DEFAULT '',
   phone VARCHAR(30) NOT NULL DEFAULT '',
   marketing_agree TINYINT(1) NOT NULL DEFAULT 0,
-  role ENUM('user','admin','staff') NOT NULL DEFAULT 'user',
+  role ENUM('user','admin','staff','partner') NOT NULL DEFAULT 'user',
+  partner_id INT UNSIGNED NULL,
   ref_code VARCHAR(16) NOT NULL UNIQUE,
   referred_by INT UNSIGNED NULL,
   referred_at DATETIME NULL,
@@ -30,6 +31,7 @@ CREATE TABLE IF NOT EXISTS branches (
   lat DECIMAL(10,7) NULL,
   lng DECIMAL(10,7) NULL,
   is_direct TINYINT(1) NOT NULL DEFAULT 0,
+  partner_id INT UNSIGNED NULL,
   has_meeting_room TINYINT(1) NOT NULL DEFAULT 0,
   price_personal_year INT UNSIGNED NOT NULL DEFAULT 240000,
   price_corp_year INT UNSIGNED NOT NULL DEFAULT 396000,
@@ -373,4 +375,88 @@ CREATE TABLE IF NOT EXISTS mail_scans (
   mail_id INT UNSIGNED NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 지사(가맹) : 가입 신청 → 승인 → 지사 계약 서명 → 지점 공개 → 월 정산
+CREATE TABLE IF NOT EXISTS partner_applications (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  company_name VARCHAR(100) NOT NULL,
+  ceo_name VARCHAR(60) NOT NULL,
+  biz_no VARCHAR(20) NOT NULL DEFAULT '',
+  phone VARCHAR(30) NOT NULL,
+  email VARCHAR(190) NOT NULL,
+  region VARCHAR(10) NOT NULL,
+  space_address VARCHAR(200) NOT NULL,
+  space_detail VARCHAR(100) NOT NULL DEFAULT '',
+  space_type ENUM('owned','lease','sublease') NOT NULL DEFAULT 'lease',
+  room_count INT UNSIGNED NOT NULL DEFAULT 0,
+  has_meeting_room TINYINT(1) NOT NULL DEFAULT 0,
+  biz_file VARCHAR(255) NULL,
+  lease_file VARCHAR(255) NULL,
+  message TEXT NULL,
+  status ENUM('new','reviewing','approved','rejected') NOT NULL DEFAULT 'new',
+  admin_memo VARCHAR(500) NOT NULL DEFAULT '',
+  reject_reason VARCHAR(255) NOT NULL DEFAULT '',
+  partner_id INT UNSIGNED NULL,
+  reviewed_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS partners (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  code VARCHAR(10) NOT NULL UNIQUE,
+  company_name VARCHAR(100) NOT NULL,
+  ceo_name VARCHAR(60) NOT NULL,
+  biz_no VARCHAR(20) NOT NULL DEFAULT '',
+  phone VARCHAR(30) NOT NULL DEFAULT '',
+  email VARCHAR(190) NOT NULL DEFAULT '',
+  fee_rate DECIMAL(5,2) NOT NULL DEFAULT 30.00,
+  start_date DATE NULL,
+  end_date DATE NULL,
+  status ENUM('pending_sign','active','suspended','ended') NOT NULL DEFAULT 'pending_sign',
+  signed_at DATETIME NULL,
+  sign_name VARCHAR(60) NULL,
+  sign_ip VARCHAR(45) NULL,
+  sign_hash CHAR(64) NULL,
+  bank VARCHAR(40) NOT NULL DEFAULT '',
+  holder VARCHAR(60) NOT NULL DEFAULT '',
+  account_masked VARCHAR(40) NOT NULL DEFAULT '',
+  account_enc VARCHAR(255) NULL,
+  memo VARCHAR(500) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS partner_settlements (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  partner_id INT UNSIGNED NOT NULL,
+  month CHAR(7) NOT NULL,
+  pay_count INT UNSIGNED NOT NULL DEFAULT 0,
+  gross INT NOT NULL DEFAULT 0,
+  pg_fee INT NOT NULL DEFAULT 0,
+  hq_fee INT NOT NULL DEFAULT 0,
+  adjust INT NOT NULL DEFAULT 0,
+  adjust_note VARCHAR(255) NOT NULL DEFAULT '',
+  payout INT NOT NULL DEFAULT 0,
+  fee_rate DECIMAL(5,2) NOT NULL DEFAULT 0,
+  pg_rate DECIMAL(5,2) NOT NULL DEFAULT 0,
+  status ENUM('draft','confirmed','transferred') NOT NULL DEFAULT 'draft',
+  invoice_received TINYINT(1) NOT NULL DEFAULT 0,
+  confirmed_at DATETIME NULL,
+  transferred_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_partner_month (partner_id, month)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS partner_settlement_items (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  settlement_id INT UNSIGNED NOT NULL,
+  payment_id INT UNSIGNED NOT NULL UNIQUE,
+  contract_id INT UNSIGNED NOT NULL,
+  branch_id INT UNSIGNED NOT NULL,
+  amount INT NOT NULL,
+  pg_fee INT NOT NULL,
+  hq_fee INT NOT NULL,
+  payout INT NOT NULL,
+  KEY idx_settlement (settlement_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

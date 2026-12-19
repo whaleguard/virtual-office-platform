@@ -93,3 +93,6 @@ INSERT INTO guides (month, title, body) VALUES
 INSERT INTO posts (type, title, slug, summary, body) VALUES
 ('blog', '비상주사무실이란? 개념부터 계약까지 한 번에', 'what-is-virtual-office', '비상주사무실의 개념, 장점, 계약 절차를 정리했습니다.', '비상주사무실은 사무실에 출근하지 않고 사업자등록에 필요한 주소와 우편물 수령만 이용하는 서비스입니다.\n\n## 이런 분께 맞아요\n- 집 주소 노출이 싫은 온라인 판매자\n- 재택·외근 위주의 1인 사업자\n- 법인 설립을 앞둔 대표\n\n## 계약 절차\n지점 선택 → 결제 → 전자계약 → 사업자등록 신청 순으로 진행됩니다.'),
 ('template', '임대차계약서 사본 제출 안내문', 'lease-copy-guide', '세무서 제출용 안내문 서식', '사업자등록 신청 시 임대차계약서 사본을 함께 제출합니다. 마이페이지 > 내 계약에서 계약서를 내려받으세요.');
+
+INSERT IGNORE INTO settings (k, v) VALUES
+('partner_default_fee', '30'), ('partner_pg_rate', '3.0'), ('partner_confirm_day', '5'), ('partner_pay_day', '10'), ('partner_auto_confirm', '1'), ('partner_notify_phone', '');

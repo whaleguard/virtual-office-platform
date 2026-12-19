@@ -12,7 +12,7 @@ if ($r && is_post()) {
         update('users', ['password_hash' => password_hash((string) input('password'), PASSWORD_DEFAULT)], 'id = ?', [$r['user_id']]);
         q('DELETE FROM password_resets WHERE user_id = ?', [$r['user_id']]);
         flash('비밀번호를 바꿨어요. 새 비밀번호로 로그인하세요.');
-        redirect('/login.php');
+        redirect(val('SELECT role FROM users WHERE id = ?', [$r['user_id']]) === 'partner' ? '/partner/login.php' : '/login.php');
     }
 }
 page_head('비밀번호 재설정');
