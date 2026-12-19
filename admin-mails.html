@@ -22,14 +22,14 @@
 </header>
 <main class="mp-main ad-main" id="main">
 <h1>우편물</h1>
-<div class="tabs"><a class="on" href="/virtual-office-platform/admin-mails.html">사진으로 한 번에 등록 (4)</a><a class="" href="/virtual-office-platform/admin-mails-one.html">한 건씩 등록</a><a class="" href="/virtual-office-platform/admin-mails-req.html">고객 요청 (0)</a></div>
+<div class="tabs"><a class="on" href="/virtual-office-platform/admin-mails.html">사진으로 한 번에 등록 (5)</a><a class="" href="/virtual-office-platform/admin-mails-one.html">한 건씩 등록</a><a class="" href="/virtual-office-platform/admin-mails-box.html">보관함 (계약 종료·미분류) (1)</a><a class="" href="/virtual-office-platform/admin-mails-req.html">고객 요청 (0)</a></div>
 <section class="panel ai-up">
   <div class="ai-up-in">
     <div>
       <h2>우편물 사진을 한 번에 올리세요</h2>
-      <p class="muted">봉투 앞면(받는 사람이 보이게)을 찍어 여러 장 올리면, AI가 받는 고객을 찾아 둡니다. 확인 후 <b>등록</b>을 누르면 고객에게 카카오 알림톡이 가고, 알림톡이 안 되면 문자로 대신 보내요.</p>
+      <p class="muted">봉투 앞면(받는 사람이 보이게)을 찍어 여러 장 올리면, 글자 인식(OCR)으로 호수·상호를 읽어 받는 고객을 찾아 둡니다. 못 찾은 것만 AI가 한 번 더 보고, 그래도 못 찾으면 미분류로 남겨요. 확인 후 <b>등록</b>을 누르면 고객에게 카카오 알림톡이 가고, 알림톡이 안 되면 문자로 대신 보내요.</p>
           </div>
-    <form method="post" enctype="multipart/form-data" class="ai-drop"><input type="hidden" name="_csrf" value="bdd04029c54169a991670d65198c41e1"><input type="hidden" name="act" value="ai_upload">
+    <form method="post" enctype="multipart/form-data" class="ai-drop"><input type="hidden" name="_csrf" value="724c04c4f2bedad6d885f258e1616e7d"><input type="hidden" name="act" value="ai_upload">
       <label for="photos" class="ai-drop-box"><b>사진 선택 · 촬영</b><small>여러 장 한 번에 (최대 30장)</small></label>
       <input id="photos" class="ai-file" type="file" name="photos[]" accept="image/*" multiple required onchange="var l=this.previousElementSibling.querySelector('small');if(l)l.textContent=this.files.length?this.files.length+'장 선택됨':'여러 장 한 번에 (최대 30장)'">
       <button class="btn btn-gold btn-block">올리기</button>
@@ -37,83 +37,106 @@
   </div>
 </section>
 <section class="panel">
-  <h2>확인하고 알림 보내기 <small class="muted">(4건)</small></h2>
-    <form method="post" id="ai-form"><input type="hidden" name="_csrf" value="bdd04029c54169a991670d65198c41e1"><input type="hidden" name="act" value="ai_confirm">
+  <h2>확인하고 알림 보내기 <small class="muted">(5건)</small></h2>
+    <form method="post" id="ai-form"><input type="hidden" name="_csrf" value="724c04c4f2bedad6d885f258e1616e7d"><input type="hidden" name="act" value="ai_confirm">
   <div class="ai-list">
-      <div class="ai-row" data-scan="1">
-      <a href="/virtual-office-platform/public_uploads/uploads/mails/demo/m1.jpg" target="_blank" rel="noopener"><img class="ai-ph" src="/virtual-office-platform/public_uploads/uploads/mails/demo/m1.jpg" alt="우편물 사진 1"></a>
+      <div class="ai-row" data-scan="10">
+      <a href="/virtual-office-platform/public_uploads/uploads/mails/202612/b52d440dc2603d16cefc.jpg" target="_blank" rel="noopener"><img class="ai-ph" src="/virtual-office-platform/public_uploads/uploads/mails/202612/b52d440dc2603d16cefc.jpg" alt="우편물 사진 10"></a>
       <div class="ai-read">
         <div class="ai-st"><span class="badge badge-green">일치</span></div>
         <div class="ai-rcpt">받는 사람: <b>부산 동구 중앙대로221번길 43, 5층 BS-0102호 바다디자인(주) 이서연 귀하</b></div>
-        <div class="ai-note muted">호수 BS-0102와 상호·대표자명이 모두 일치해요. 등기 도장이 있어요.</div>
+        <div class="ai-note muted">글자 인식으로 찾음: 호수·상호·대표자명 일치</div>
       </div>
       <div class="ai-fields">
-        <select class="inp" name="scan[1][contract_id]" aria-label="받는 고객"><option value="">받는 고객 선택</option><option value="1">부산 서면점 BS-0101 · 초량상회</option><option value="2" selected>부산 서면점 BS-0102 · 바다디자인(주)</option><option value="3">부산 서면점 BS-0103 · 정우소프트</option><option value="4">부산 서면점 BS-0104 · 해담푸드</option><option value="5">부산 서면점 BS-0105 · 온결마케팅</option></select>
-        <div class="row2"><input class="inp" name="scan[1][sender]" value="부산진세무서" placeholder="발신처" aria-label="발신처"><select class="inp" name="scan[1][mail_type]" aria-label="종류"><option value="normal">일반</option><option value="registered" selected>등기</option><option value="parcel">택배</option></select></div>
+        <select class="inp" name="scan[10][contract_id]" aria-label="받는 고객"><option value="">받는 고객 선택 (미분류)</option><optgroup label="계약중"><option value="1">부산 서면점 BS-0101 · 초량상회</option><option value="2" selected>부산 서면점 BS-0102 · 바다디자인(주)</option><option value="3">부산 서면점 BS-0103 · 정우소프트</option><option value="4">부산 서면점 BS-0104 · 해담푸드</option></optgroup><optgroup label="계약 종료"><option value="5">부산 서면점 BS-0105 · 온결마케팅</option></optgroup></select>
+        <div class="row2"><input class="inp" name="scan[10][sender]" value="부산진세무서" placeholder="발신처" aria-label="발신처"><select class="inp" name="scan[10][mail_type]" aria-label="종류"><option value="normal">일반</option><option value="registered" selected>등기</option><option value="parcel">택배</option></select></div>
         <div class="ai-do">
-          <label class="radio"><input type="radio" name="scan[1][do]" value="send" checked> 등록</label>
-          <label class="radio"><input type="radio" name="scan[1][do]" value="hold"> 보류</label>
-          <label class="radio"><input type="radio" name="scan[1][do]" value="skip"> 삭제</label>
-          <label class="chk"><input type="checkbox" name="scan[1][notify]" value="1" checked> 알림</label>
+          <label class="radio"><input type="radio" name="scan[10][do]" value="send" checked> 등록·알림</label>
+          <label class="radio"><input type="radio" name="scan[10][do]" value="hold"> 보류</label>
+          <label class="radio"><input type="radio" name="scan[10][do]" value="archive"> 보관함</label>
+          <label class="radio"><input type="radio" name="scan[10][do]" value="skip"> 삭제</label>
+          <label class="chk"><input type="checkbox" name="scan[10][notify]" value="1" checked> 알림</label>
         </div>
       </div>
     </div>
-      <div class="ai-row" data-scan="2">
-      <a href="/virtual-office-platform/public_uploads/uploads/mails/demo/m2.jpg" target="_blank" rel="noopener"><img class="ai-ph" src="/virtual-office-platform/public_uploads/uploads/mails/demo/m2.jpg" alt="우편물 사진 2"></a>
+      <div class="ai-row" data-scan="11">
+      <a href="/virtual-office-platform/public_uploads/uploads/mails/202612/0805c6fbb9ee2efd8192.jpg" target="_blank" rel="noopener"><img class="ai-ph" src="/virtual-office-platform/public_uploads/uploads/mails/202612/0805c6fbb9ee2efd8192.jpg" alt="우편물 사진 11"></a>
       <div class="ai-read">
         <div class="ai-st"><span class="badge badge-green">일치</span></div>
-        <div class="ai-rcpt">받는 사람: <b>BS-0101 초량상회 김민수 님</b></div>
-        <div class="ai-note muted">호수 BS-0101, 상호 초량상회가 일치해요.</div>
+        <div class="ai-rcpt">받는 사람: <b>부산 동구 중앙대로221번길 43 BS-0101 초량상회 김민수 님</b></div>
+        <div class="ai-note muted">글자 인식으로 찾음: 호수·상호·대표자명 일치</div>
       </div>
       <div class="ai-fields">
-        <select class="inp" name="scan[2][contract_id]" aria-label="받는 고객"><option value="">받는 고객 선택</option><option value="1" selected>부산 서면점 BS-0101 · 초량상회</option><option value="2">부산 서면점 BS-0102 · 바다디자인(주)</option><option value="3">부산 서면점 BS-0103 · 정우소프트</option><option value="4">부산 서면점 BS-0104 · 해담푸드</option><option value="5">부산 서면점 BS-0105 · 온결마케팅</option></select>
-        <div class="row2"><input class="inp" name="scan[2][sender]" value="국민건강보험공단" placeholder="발신처" aria-label="발신처"><select class="inp" name="scan[2][mail_type]" aria-label="종류"><option value="normal" selected>일반</option><option value="registered">등기</option><option value="parcel">택배</option></select></div>
+        <select class="inp" name="scan[11][contract_id]" aria-label="받는 고객"><option value="">받는 고객 선택 (미분류)</option><optgroup label="계약중"><option value="1" selected>부산 서면점 BS-0101 · 초량상회</option><option value="2">부산 서면점 BS-0102 · 바다디자인(주)</option><option value="3">부산 서면점 BS-0103 · 정우소프트</option><option value="4">부산 서면점 BS-0104 · 해담푸드</option></optgroup><optgroup label="계약 종료"><option value="5">부산 서면점 BS-0105 · 온결마케팅</option></optgroup></select>
+        <div class="row2"><input class="inp" name="scan[11][sender]" value="국민건강보험공단" placeholder="발신처" aria-label="발신처"><select class="inp" name="scan[11][mail_type]" aria-label="종류"><option value="normal" selected>일반</option><option value="registered">등기</option><option value="parcel">택배</option></select></div>
         <div class="ai-do">
-          <label class="radio"><input type="radio" name="scan[2][do]" value="send" checked> 등록</label>
-          <label class="radio"><input type="radio" name="scan[2][do]" value="hold"> 보류</label>
-          <label class="radio"><input type="radio" name="scan[2][do]" value="skip"> 삭제</label>
-          <label class="chk"><input type="checkbox" name="scan[2][notify]" value="1" checked> 알림</label>
+          <label class="radio"><input type="radio" name="scan[11][do]" value="send" checked> 등록·알림</label>
+          <label class="radio"><input type="radio" name="scan[11][do]" value="hold"> 보류</label>
+          <label class="radio"><input type="radio" name="scan[11][do]" value="archive"> 보관함</label>
+          <label class="radio"><input type="radio" name="scan[11][do]" value="skip"> 삭제</label>
+          <label class="chk"><input type="checkbox" name="scan[11][notify]" value="1" checked> 알림</label>
         </div>
       </div>
     </div>
-      <div class="ai-row" data-scan="3">
-      <a href="/virtual-office-platform/public_uploads/uploads/mails/demo/m3.jpg" target="_blank" rel="noopener"><img class="ai-ph" src="/virtual-office-platform/public_uploads/uploads/mails/demo/m3.jpg" alt="우편물 사진 3"></a>
+      <div class="ai-row" data-scan="12">
+      <a href="/virtual-office-platform/public_uploads/uploads/mails/202612/9d8473c3ee24dc38f506.jpg" target="_blank" rel="noopener"><img class="ai-ph" src="/virtual-office-platform/public_uploads/uploads/mails/202612/9d8473c3ee24dc38f506.jpg" alt="우편물 사진 12"></a>
       <div class="ai-read">
         <div class="ai-st"><span class="badge badge-green">일치</span></div>
-        <div class="ai-rcpt">받는 사람: <b>BS-0104 해담푸드 대표 최해담</b></div>
-        <div class="ai-note muted">택배 운송장. 호수 BS-0104와 상호가 일치해요.</div>
+        <div class="ai-rcpt">받는 사람: <b>부산 동구 중앙대로221번길 43, 5층 (BS-0104) 해담푸드 대표 최해담</b></div>
+        <div class="ai-note muted">글자 인식으로 찾음: 호수·상호·대표자명 일치</div>
       </div>
       <div class="ai-fields">
-        <select class="inp" name="scan[3][contract_id]" aria-label="받는 고객"><option value="">받는 고객 선택</option><option value="1">부산 서면점 BS-0101 · 초량상회</option><option value="2">부산 서면점 BS-0102 · 바다디자인(주)</option><option value="3">부산 서면점 BS-0103 · 정우소프트</option><option value="4" selected>부산 서면점 BS-0104 · 해담푸드</option><option value="5">부산 서면점 BS-0105 · 온결마케팅</option></select>
-        <div class="row2"><input class="inp" name="scan[3][sender]" value="쿠팡 마켓플레이스" placeholder="발신처" aria-label="발신처"><select class="inp" name="scan[3][mail_type]" aria-label="종류"><option value="normal">일반</option><option value="registered">등기</option><option value="parcel" selected>택배</option></select></div>
+        <select class="inp" name="scan[12][contract_id]" aria-label="받는 고객"><option value="">받는 고객 선택 (미분류)</option><optgroup label="계약중"><option value="1">부산 서면점 BS-0101 · 초량상회</option><option value="2">부산 서면점 BS-0102 · 바다디자인(주)</option><option value="3">부산 서면점 BS-0103 · 정우소프트</option><option value="4" selected>부산 서면점 BS-0104 · 해담푸드</option></optgroup><optgroup label="계약 종료"><option value="5">부산 서면점 BS-0105 · 온결마케팅</option></optgroup></select>
+        <div class="row2"><input class="inp" name="scan[12][sender]" value="쿠팡 마켓플레이스" placeholder="발신처" aria-label="발신처"><select class="inp" name="scan[12][mail_type]" aria-label="종류"><option value="normal">일반</option><option value="registered">등기</option><option value="parcel" selected>택배</option></select></div>
         <div class="ai-do">
-          <label class="radio"><input type="radio" name="scan[3][do]" value="send" checked> 등록</label>
-          <label class="radio"><input type="radio" name="scan[3][do]" value="hold"> 보류</label>
-          <label class="radio"><input type="radio" name="scan[3][do]" value="skip"> 삭제</label>
-          <label class="chk"><input type="checkbox" name="scan[3][notify]" value="1" checked> 알림</label>
+          <label class="radio"><input type="radio" name="scan[12][do]" value="send" checked> 등록·알림</label>
+          <label class="radio"><input type="radio" name="scan[12][do]" value="hold"> 보류</label>
+          <label class="radio"><input type="radio" name="scan[12][do]" value="archive"> 보관함</label>
+          <label class="radio"><input type="radio" name="scan[12][do]" value="skip"> 삭제</label>
+          <label class="chk"><input type="checkbox" name="scan[12][notify]" value="1" checked> 알림</label>
         </div>
       </div>
     </div>
-      <div class="ai-row" data-scan="4">
-      <a href="/virtual-office-platform/public_uploads/uploads/mails/demo/m4.jpg" target="_blank" rel="noopener"><img class="ai-ph" src="/virtual-office-platform/public_uploads/uploads/mails/demo/m4.jpg" alt="우편물 사진 4"></a>
+      <div class="ai-row" data-scan="13">
+      <a href="/virtual-office-platform/public_uploads/uploads/mails/202612/1fb1fed4ae75a16e6a4d.jpg" target="_blank" rel="noopener"><img class="ai-ph" src="/virtual-office-platform/public_uploads/uploads/mails/202612/1fb1fed4ae75a16e6a4d.jpg" alt="우편물 사진 13"></a>
       <div class="ai-read">
-        <div class="ai-st"><span class="badge badge-red">못 찾음</span></div>
+        <div class="ai-st"><span class="badge badge-red">미분류</span></div>
         <div class="ai-rcpt">받는 사람: <b>주식회사 한빛물산 귀중</b></div>
-        <div class="ai-note muted">호수가 없고 &quot;한빛물산&quot;은 계약 고객 목록에 없어요. 직접 확인해 주세요.</div>
+        <div class="ai-note muted">미분류: 글자 인식과 AI 모두 받는 고객을 못 찾았어요. 직접 골라 주세요.</div>
       </div>
       <div class="ai-fields">
-        <select class="inp" name="scan[4][contract_id]" aria-label="받는 고객"><option value="">받는 고객 선택</option><option value="1">부산 서면점 BS-0101 · 초량상회</option><option value="2">부산 서면점 BS-0102 · 바다디자인(주)</option><option value="3">부산 서면점 BS-0103 · 정우소프트</option><option value="4">부산 서면점 BS-0104 · 해담푸드</option><option value="5">부산 서면점 BS-0105 · 온결마케팅</option></select>
-        <div class="row2"><input class="inp" name="scan[4][sender]" value="하나카드" placeholder="발신처" aria-label="발신처"><select class="inp" name="scan[4][mail_type]" aria-label="종류"><option value="normal" selected>일반</option><option value="registered">등기</option><option value="parcel">택배</option></select></div>
+        <select class="inp" name="scan[13][contract_id]" aria-label="받는 고객"><option value="">받는 고객 선택 (미분류)</option><optgroup label="계약중"><option value="1">부산 서면점 BS-0101 · 초량상회</option><option value="2">부산 서면점 BS-0102 · 바다디자인(주)</option><option value="3">부산 서면점 BS-0103 · 정우소프트</option><option value="4">부산 서면점 BS-0104 · 해담푸드</option></optgroup><optgroup label="계약 종료"><option value="5">부산 서면점 BS-0105 · 온결마케팅</option></optgroup></select>
+        <div class="row2"><input class="inp" name="scan[13][sender]" value="하나카드" placeholder="발신처" aria-label="발신처"><select class="inp" name="scan[13][mail_type]" aria-label="종류"><option value="normal" selected>일반</option><option value="registered">등기</option><option value="parcel">택배</option></select></div>
         <div class="ai-do">
-          <label class="radio"><input type="radio" name="scan[4][do]" value="send"> 등록</label>
-          <label class="radio"><input type="radio" name="scan[4][do]" value="hold" checked> 보류</label>
-          <label class="radio"><input type="radio" name="scan[4][do]" value="skip"> 삭제</label>
-          <label class="chk"><input type="checkbox" name="scan[4][notify]" value="1" checked> 알림</label>
+          <label class="radio"><input type="radio" name="scan[13][do]" value="send"> 등록·알림</label>
+          <label class="radio"><input type="radio" name="scan[13][do]" value="hold" checked> 보류</label>
+          <label class="radio"><input type="radio" name="scan[13][do]" value="archive"> 보관함</label>
+          <label class="radio"><input type="radio" name="scan[13][do]" value="skip"> 삭제</label>
+          <label class="chk"><input type="checkbox" name="scan[13][notify]" value="1" checked> 알림</label>
+        </div>
+      </div>
+    </div>
+      <div class="ai-row" data-scan="14">
+      <a href="/virtual-office-platform/public_uploads/uploads/mails/202612/bfae5c52bc00e6ade77d.jpg" target="_blank" rel="noopener"><img class="ai-ph" src="/virtual-office-platform/public_uploads/uploads/mails/202612/bfae5c52bc00e6ade77d.jpg" alt="우편물 사진 14"></a>
+      <div class="ai-read">
+        <div class="ai-st"><span class="badge badge-amber">계약 종료</span> <span class="badge badge-green">일치</span></div>
+        <div class="ai-rcpt">받는 사람: <b>부산 동구 중앙대로221번길 43, 5층 BS-0105 온결마케팅 정온결 대표님</b></div>
+        <div class="ai-note muted">계약 종료 업체예요 (2026-11-30). 알림 없이 보관함으로 보내요. 글자 인식으로 찾음: 호수·상호·대표자명 일치</div>
+      </div>
+      <div class="ai-fields">
+        <select class="inp" name="scan[14][contract_id]" aria-label="받는 고객"><option value="">받는 고객 선택 (미분류)</option><optgroup label="계약중"><option value="1">부산 서면점 BS-0101 · 초량상회</option><option value="2">부산 서면점 BS-0102 · 바다디자인(주)</option><option value="3">부산 서면점 BS-0103 · 정우소프트</option><option value="4">부산 서면점 BS-0104 · 해담푸드</option></optgroup><optgroup label="계약 종료"><option value="5" selected>부산 서면점 BS-0105 · 온결마케팅</option></optgroup></select>
+        <div class="row2"><input class="inp" name="scan[14][sender]" value="부산광역시 동구청" placeholder="발신처" aria-label="발신처"><select class="inp" name="scan[14][mail_type]" aria-label="종류"><option value="normal" selected>일반</option><option value="registered">등기</option><option value="parcel">택배</option></select></div>
+        <div class="ai-do">
+          <label class="radio"><input type="radio" name="scan[14][do]" value="send"> 등록·알림</label>
+          <label class="radio"><input type="radio" name="scan[14][do]" value="hold"> 보류</label>
+          <label class="radio"><input type="radio" name="scan[14][do]" value="archive" checked> 보관함</label>
+          <label class="radio"><input type="radio" name="scan[14][do]" value="skip"> 삭제</label>
+          <label class="chk"><input type="checkbox" name="scan[14][notify]" value="1" checked> 알림</label>
         </div>
       </div>
     </div>
     </div>
-  <div class="ai-foot"><span class="muted">등록을 고른 건만 고객에게 알림이 가요. 보류는 그대로 남아요.</span><button class="btn btn-gold">선택한 우편물 등록하고 알림 보내기</button></div>
+  <div class="ai-foot"><span class="muted">등록·알림을 고른 건만 고객에게 알림이 가요. 계약 종료 업체는 알림 없이 보관함으로 가요. 보류는 이 목록에 그대로 남아요.</span><button class="btn btn-gold">선택한 우편물 등록하고 알림 보내기</button></div>
   </form>
   <script>
   (function(){
@@ -126,14 +149,14 @@
       fd.append('act','ai_read'); fd.append('id',id); if (tok) fd.append('_csrf', tok.value);
       fetch(location.pathname, {method:'POST', body:fd, credentials:'same-origin'}).then(function(x){return x.json();}).then(function(j){
         var st = r.querySelector('.ai-st'), sel = r.querySelector('select[name$="[contract_id]"]');
-        if (!j.ok) { st.innerHTML = '<span class="badge badge-red">못 읽음</span>'; r.querySelector('.ai-note').textContent = 'AI가 읽지 못했어요. 직접 골라 주세요.'; return; }
-        var lv = j.contract_id ? (j.confidence === 'high' ? ['badge-green','일치'] : ['badge-amber','확인 필요']) : ['badge-red','못 찾음'];
+        var lv = j.contract_id ? (j.confidence === 'high' ? ['badge-green','일치'] : ['badge-amber','확인 필요']) : ['badge-red','미분류'];
         st.innerHTML = '<span class="badge '+lv[0]+'">'+lv[1]+'</span>';
         var rc = r.querySelector('.ai-rcpt'); rc.textContent = ''; if (j.recipient) { rc.append('받는 사람: '); var b = document.createElement('b'); b.textContent = j.recipient; rc.append(b); }
         r.querySelector('.ai-note').textContent = j.note || '';
-        if (j.contract_id) { sel.value = String(j.contract_id); r.querySelector('input[value=send]').checked = true; }
+        if (j.ended) st.innerHTML = '<span class="badge badge-amber">계약 종료</span> ' + st.innerHTML;
+        if (j.contract_id) { sel.value = String(j.contract_id); r.querySelector(j.ended ? 'input[value=archive]' : 'input[value=send]').checked = true; }
         r.querySelector('input[name$="[sender]"]').value = j.sender || '';
-        r.querySelector('select[name$="[mail_type]"]').value = j.mail_type;
+        r.querySelector('select[name$="[mail_type]"]').value = j.mail_type || 'normal';
       }).catch(function(){}).then(next);
     }
     next();
@@ -142,6 +165,6 @@
   </section>
 <section class="panel"><h2>최근 등록 </h2>
   <div class="tbl-wrap" style="margin-top:12px"><table class="tbl"><thead><tr><th>사진</th><th>지점·호수</th><th>고객</th><th>발신인</th><th>종류</th><th>읽음</th><th>알림</th><th>등록</th></tr></thead><tbody>
-  <tr><td><img class="mailthumb" src="/virtual-office-platform/public_uploads/uploads/mails/demo/m1.jpg" alt=""></td><td>부산 서면점 BS-0102</td><td>바다디자인(주) 이서연</td><td>부산지방국세청</td><td>등기</td><td>-</td><td>발송</td><td>12.18 00:39</td></tr>  </tbody></table></div>
+  <tr><td><img class="mailthumb" src="/virtual-office-platform/public_uploads/uploads/mails/202612/9d8473c3ee24dc38f506.jpg" alt=""></td><td>부산 서면점 BS-0104</td><td>해담푸드 최해담</td><td>쿠팡 마켓플레이스</td><td>택배</td><td>-</td><td>발송</td><td>12.19 15:19</td></tr><tr><td><img class="mailthumb" src="/virtual-office-platform/public_uploads/uploads/mails/202612/0805c6fbb9ee2efd8192.jpg" alt=""></td><td>부산 서면점 BS-0101</td><td>초량상회 김민수</td><td>국민건강보험공단</td><td>일반</td><td>-</td><td>발송</td><td>12.19 15:19</td></tr><tr><td><img class="mailthumb" src="/virtual-office-platform/public_uploads/uploads/mails/202612/b52d440dc2603d16cefc.jpg" alt=""></td><td>부산 서면점 BS-0102</td><td>바다디자인(주) 이서연</td><td>부산진세무서</td><td>등기</td><td>-</td><td>발송</td><td>12.19 15:19</td></tr>  </tbody></table></div>
 </section>
 </main><script src="/virtual-office-platform/assets/js/app.js?v=1" defer></script><script>(function(){var BASE="\/virtual-office-platform";var IND=[{"name":"통신판매업","keywords":"쇼핑몰,스마트스토어,통신판매,전자상거래,온라인판매,쿠팡,오픈마켓,SNS,인스타,구매대행","level":"ok","example":"온라인 쇼핑몰, 스마트스토어, SNS 마켓","note":""},{"name":"정보통신업","keywords":"소프트웨어,개발,IT,앱,웹,프로그램,SaaS,플랫폼,호스팅,게임","level":"ok","example":"소프트웨어 개발, 앱·웹 개발, 호스팅","note":""},{"name":"전문·과학·기술 서비스업","keywords":"컨설팅,디자인,마케팅,광고,브랜딩,기획,리서치,번역","level":"ok","example":"경영 컨설팅, 디자인, 마케팅, 광고대행","note":""},{"name":"교육 서비스업","keywords":"교육,강의,온라인강의,튜터,코칭,콘텐츠","level":"ok","example":"온라인 강의, 교육 콘텐츠 제작","note":"오프라인 학원은 불가"},{"name":"출판·영상·콘텐츠","keywords":"유튜브,영상,크리에이터,출판,전자책,콘텐츠,MCN,음원","level":"ok","example":"유튜브, 영상 제작, 전자책 출판","note":""},{"name":"도소매업","keywords":"도매,소매,유통,무역,수입,수출,벤더","level":"check","example":"유통, 무역, 도매","note":"보관창고가 필요한 경우 확인 필요"},{"name":"식품 관련","keywords":"식품,건강기능식품,건기식,가공식품,축산물","level":"check","example":"건강기능식품·가공식품 판매","note":"영업신고 요건에 따라 확인 필요"},{"name":"화장품 관련","keywords":"화장품,코스메틱,뷰티","level":"check","example":"화장품 책임판매업","note":"책임판매업 등록 요건 확인 필요"},{"name":"의료기기 관련","keywords":"의료기기","level":"check","example":"의료기기 판매업","note":"판매업 신고 요건 확인 필요"},{"name":"제조업","keywords":"제조,OEM,ODM,생산","level":"check","example":"OEM 위탁 제조","note":"공장 없이 위탁 생산만 가능"},{"name":"부동산업","keywords":"부동산,임대","level":"check","example":"부동산 임대(중개 제외)","note":"중개업은 불가"},{"name":"음식점업","keywords":"음식점,식당,카페,배달,주점,베이커리","level":"no","example":"식당, 카페, 배달 전문점","note":"영업 공간이 필요한 업종"},{"name":"미용업","keywords":"미용,헤어,네일,피부,속눈썹,왁싱","level":"no","example":"헤어, 네일, 피부관리","note":"영업 공간이 필요한 업종"},{"name":"숙박업","keywords":"숙박,호텔,모텔,게스트하우스,펜션","level":"no","example":"호텔, 게스트하우스, 에어비앤비","note":"영업 공간이 필요한 업종"},{"name":"의료기관","keywords":"병원,의원,한의원,치과,약국","level":"no","example":"병원, 의원, 한의원","note":"영업 공간이 필요한 업종"},{"name":"학원·교습소","keywords":"학원,교습소,공부방","level":"no","example":"오프라인 학원, 교습소","note":"시설 기준이 필요한 업종"}];var of=window.fetch;window.fetch=function(u,o){if(String(u).indexOf("api/industry.php")>-1){var q=decodeURIComponent((String(u).split("q=")[1]||"")).trim(),best=null,sc=0;IND.forEach(function(i){var s=0;if(i.name.indexOf(q)>-1||q.indexOf(i.name)>-1)s=3;(i.keywords||"").split(",").forEach(function(k){k=k.trim();if(k&&(q.indexOf(k)>-1||k.indexOf(q)>-1))s=Math.max(s,k.length>=2?2:1);});if(s>sc){sc=s;best=i;}});var r=!q?{level:"none",title:"업종명을 입력해 주세요."}:!best?{level:"none",title:"목록에서 찾지 못했어요.",message:"업종 상담을 남겨 주시면 계약 전에 확인해 드립니다."}:{level:best.level,title:{ok:"바로 계약 가능한 업종이에요.",check:"계약 전 확인이 필요해요.",no:"비상주 주소로는 어려운 업종이에요."}[best.level],message:"["+best.name+"] "+(best.level=="ok"?best.example:(best.note||best.example))};return Promise.resolve(new Response(JSON.stringify(r),{headers:{"Content-Type":"application/json"}}));}return of.apply(this,arguments);};function toast(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0B1626;color:#fff;padding:14px 20px;border-radius:10px;z-index:9999;font:14px sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}document.addEventListener("submit",function(e){var f=e.target;if(f.hasAttribute("data-industry-check"))return;if(f.method&&f.method.toLowerCase()!=="post"&&!f.querySelector("[type=password]")){e.preventDefault();toast("데모 화면에서는 검색·필터가 동작하지 않습니다");return;}e.preventDefault();if(f.querySelector("[type=password]")){location.href=BASE+(location.pathname.indexOf("admin-login")>-1?"/admin.html":"/mypage.html");return;}var act=f.querySelector("input[name=act]");act=act?act.value:"";if(act==="ai_upload"){toast("데모: 실제 서버에서는 사진을 올리면 AI가 받는 고객을 찾아 아래 목록에 채워 넣어요");return;}if(act==="ai_confirm"){toast("데모: 실제 서버에서는 등록과 함께 고객에게 카톡 알림톡이 가고, 안 되면 문자로 대신 보내요");return;}if(f.id==="wzf"){toast("데모: 실제 서버에서는 결제 → 전자서명으로 이어집니다");setTimeout(function(){location.href=BASE+"/mypage-contracts.html";},1800);return;}toast("데모 화면입니다. 실제 서버에서 저장됩니다");},true);})();</script></body></html>
