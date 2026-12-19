@@ -4,3 +4,4 @@
 !/storage/.htaccess
 /public_uploads/uploads/
 .DS_Store
+/vendor/

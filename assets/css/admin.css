@@ -55,3 +55,26 @@ body.ad{background:var(--bg2)}
   .ad-main{padding:20px 16px}
 }
 @media print{.ad-top{display:none!important}}
+
+/* 우편물 사진 AI 등록 */
+.ai-up-in{display:grid;grid-template-columns:1fr 320px;gap:28px;align-items:center}
+.ai-up h2{font-size:20px}
+.ai-up p{margin:8px 0 0;line-height:1.6}
+.ai-off{background:#FFF4E5;color:#8A4B00;border-radius:10px;padding:10px 14px;font-size:14px}
+.ai-drop{display:flex;flex-direction:column;gap:10px}
+.ai-drop-box{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #BFD3C7;border-radius:14px;padding:22px;background:#F6FAF7;cursor:pointer;color:var(--blue)}
+.ai-drop-box small{color:var(--sub)}
+.ai-drop input[type=file]{font-size:13px}
+.ai-list{display:flex;flex-direction:column;margin-top:14px;border-top:1px solid var(--line)}
+.ai-row{display:grid;grid-template-columns:120px 1fr 1.25fr;gap:18px;padding:16px 0;border-bottom:1px solid var(--line);align-items:start}
+.ai-ph{width:120px;height:90px;object-fit:cover;border-radius:10px;background:var(--bg3);display:block}
+.ai-rcpt{margin-top:8px;font-size:14px}
+.ai-note{margin-top:4px;font-size:13px;line-height:1.5}
+.ai-fields{display:flex;flex-direction:column;gap:8px}
+.ai-fields .row2{display:grid;grid-template-columns:1fr 110px;gap:8px}
+.ai-do{display:flex;gap:14px;flex-wrap:wrap;align-items:center;font-size:14px}
+.ai-do .radio{display:inline-flex;gap:5px;align-items:center;cursor:pointer}
+.ai-foot{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:16px;flex-wrap:wrap}
+@media (max-width:860px){.ai-up-in{grid-template-columns:1fr}.ai-row{grid-template-columns:90px 1fr}.ai-ph{width:90px;height:70px}.ai-fields{grid-column:1 / -1}}
+.ai-drop .ai-file{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.ai-drop{position:relative}

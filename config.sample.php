@@ -25,6 +25,12 @@ return [
         'secret_key' => 'test_sk_XXXXXXXXXXXXXXXXXXXX',
     ],
     // 카카오 알림톡 (솔라피) — 비워두면 storage/logs/alimtalk.log 에 기록만 함
+    // 우편물 사진 AI 판독 (Claude API). 키가 비어 있으면 AI 없이 직접 고르는 방식으로 동작합니다.
+    // 서버에 vendor/ 폴더가 있어야 합니다: composer install 후 vendor 폴더째 업로드.
+    'anthropic' => [
+        'api_key' => '',              // console.anthropic.com 에서 발급 (sk-ant-...)
+        'model'   => 'claude-opus-5-5',
+    ],
     'solapi' => [
         'api_key'    => '',
         'api_secret' => '',

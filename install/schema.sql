@@ -359,3 +359,18 @@ CREATE TABLE IF NOT EXISTS cart_items (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 SET FOREIGN_KEY_CHECKS = 1;
+
+CREATE TABLE IF NOT EXISTS mail_scans (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  photo VARCHAR(255) NOT NULL,
+  status ENUM('pending','registered','skipped') NOT NULL DEFAULT 'pending',
+  contract_id INT UNSIGNED NULL,
+  sender VARCHAR(120) NOT NULL DEFAULT '',
+  mail_type ENUM('normal','registered','parcel') NOT NULL DEFAULT 'normal',
+  ai_recipient VARCHAR(160) NOT NULL DEFAULT '',
+  ai_confidence ENUM('high','medium','low','none') NOT NULL DEFAULT 'none',
+  ai_note VARCHAR(255) NOT NULL DEFAULT '',
+  mail_id INT UNSIGNED NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

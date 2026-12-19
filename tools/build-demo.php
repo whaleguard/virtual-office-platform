@@ -38,7 +38,7 @@ $P = [
  '/contract/doc.php?id=1' => ['contract-doc.html', $U], '/cart.php' => ['cart.html', $U],
  '/admin/login.php' => ['admin-login.html', $G],
  '/admin/' => ['admin.html', $A], '/admin/contracts.php' => ['admin-contracts.html', $A], '/admin/contracts.php?id=1' => ['admin-contract-1.html', $A], '/admin/payments.php' => ['admin-payments.html', $A],
- '/admin/mails.php' => ['admin-mails.html', $A], '/admin/mails.php?tab=reg' => ['admin-mails.html', $A], '/admin/mails.php?tab=req' => ['admin-mails-req.html', $A], '/admin/mails.php?tab=reg&contract=1' => ['admin-mails-reg.html', $A],
+ '/admin/mails.php' => ['admin-mails.html', $A], '/admin/mails.php?tab=ai' => ['admin-mails.html', $A], '/admin/mails.php?tab=reg' => ['admin-mails-one.html', $A], '/admin/mails.php?tab=req' => ['admin-mails-req.html', $A], '/admin/mails.php?tab=reg&contract=1' => ['admin-mails-reg.html', $A],
  '/admin/inspections.php' => ['admin-inspections.html', $A], '/admin/orders.php' => ['admin-orders.html', $A], '/admin/inquiries.php' => ['admin-inquiries.html', $A],
  '/admin/members.php' => ['admin-members.html', $A], '/admin/members.php?id=2' => ['admin-member-2.html', $A], '/admin/referrals.php' => ['admin-referrals.html', $A], '/admin/quests.php' => ['admin-quests.html', $A],
  '/admin/settings.php' => ['admin-settings.html', $A], '/admin/gov.php' => ['admin-gov.html', $A], '/admin/logs.php' => ['admin-logs.html', $A],
@@ -62,6 +62,7 @@ $shim = '<script>(function(){var BASE=' . json_encode($BASE) . ';var IND=' . $in
  . 'function toast(t){var d=document.createElement("div");d.textContent=t;d.style.cssText="position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#0B1626;color:#fff;padding:14px 20px;border-radius:10px;z-index:9999;font:14px sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.3)";document.body.appendChild(d);setTimeout(function(){d.remove();},2600);}'
  . 'document.addEventListener("submit",function(e){var f=e.target;if(f.hasAttribute("data-industry-check"))return;if(f.method&&f.method.toLowerCase()!=="post"&&!f.querySelector("[type=password]")){e.preventDefault();toast("데모 화면에서는 검색·필터가 동작하지 않습니다");return;}'
  . 'e.preventDefault();if(f.querySelector("[type=password]")){location.href=BASE+(location.pathname.indexOf("admin-login")>-1?"/admin.html":"/mypage.html");return;}'
+ . 'var act=f.querySelector("input[name=act]");act=act?act.value:"";if(act==="ai_upload"){toast("데모: 실제 서버에서는 사진을 올리면 AI가 받는 고객을 찾아 아래 목록에 채워 넣어요");return;}if(act==="ai_confirm"){toast("데모: 실제 서버에서는 등록과 함께 고객에게 카톡 알림톡이 가고, 안 되면 문자로 대신 보내요");return;}'
  . 'if(f.id==="wzf"){toast("데모: 실제 서버에서는 결제 → 전자서명으로 이어집니다");setTimeout(function(){location.href=BASE+"/mypage-contracts.html";},1800);return;}toast("데모 화면입니다. 실제 서버에서 저장됩니다");},true);})();</script>';
 
 $fix = function ($html) use ($byPath, $P, $BASE) {
