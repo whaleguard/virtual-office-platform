@@ -22,7 +22,7 @@ function ai_mail_table(): void
     db()->exec("CREATE TABLE IF NOT EXISTS mail_scans (
       id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
       photo VARCHAR(255) NOT NULL,
-      status ENUM('pending','registered','skipped') NOT NULL DEFAULT 'pending',
+      status ENUM('pending','registered','skipped','archived') NOT NULL DEFAULT 'pending',
       contract_id INT UNSIGNED NULL,
       sender VARCHAR(120) NOT NULL DEFAULT '',
       mail_type ENUM('normal','registered','parcel') NOT NULL DEFAULT 'normal',
@@ -30,9 +30,15 @@ function ai_mail_table(): void
       ai_confidence ENUM('high','medium','low','none') NOT NULL DEFAULT 'none',
       ai_note VARCHAR(255) NOT NULL DEFAULT '',
       mail_id INT UNSIGNED NULL,
+      archive_state VARCHAR(20) NOT NULL DEFAULT '',
+      handled_at DATETIME NULL,
       created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       KEY idx_status (status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
+    // 이전 버전 테이블 보강
+    if (!val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mail_scans' AND COLUMN_NAME = 'archive_state'")) {
+        db()->exec("ALTER TABLE mail_scans MODIFY status ENUM('pending','registered','skipped','archived') NOT NULL DEFAULT 'pending', ADD archive_state VARCHAR(20) NOT NULL DEFAULT '' AFTER mail_id, ADD handled_at DATETIME NULL AFTER archive_state");
+    }
 }
 
 /** 사진을 긴 변 1600px JPEG로 줄여 base64로 돌려줍니다 (GD 없으면 원본). */
@@ -145,4 +151,113 @@ function mail_register_and_notify(array $c, string $photo, string $sender, strin
         update('mails', ['notified_at' => date('Y-m-d H:i:s')], 'id = ?', [$mid]);
     }
     return $mid;
+}
+
+/* ===== 1단계: 글자 인식(OCR, 구글 Cloud Vision) + 호수·상호 규칙 매칭 ===== */
+
+function ocr_ready(): bool
+{
+    return setting('mail_ocr', 'google') === 'google' && trim(setting('google_vision_key')) !== '';
+}
+
+/** 봉투 사진의 글자 전체를 읽어 문자열로 돌려줍니다. 실패하면 null. */
+function ocr_read_text(string $photoPath): ?string
+{
+    if (!ocr_ready()) return null;
+    [, $data] = ai_mail_image(ROOT . $photoPath);
+    $base = rtrim((string) (getenv('VISION_BASE_URL') ?: 'https://vision.googleapis.com'), '/');
+    $res = http_json('POST', $base . '/v1/images:annotate?key=' . rawurlencode(trim(setting('google_vision_key'))), ['requests' => [[
+        'image' => ['content' => $data],
+        'features' => [['type' => 'DOCUMENT_TEXT_DETECTION']],
+        'imageContext' => ['languageHints' => ['ko']],
+    ]]], [], 30);
+    $text = $res['json']['responses'][0]['fullTextAnnotation']['text'] ?? null;
+    if ($res['status'] !== 200 || !is_string($text)) {
+        log_to('ai_mail.log', 'OCR ' . $res['status'] . ' ' . substr($res['raw'], 0, 200));
+        return null;
+    }
+    return $text;
+}
+
+function ocr_norm(string $s): string
+{
+    $s = str_replace(['주식회사', '(주)', '㈜', '(유)', '유한회사', '귀하', '귀중', '님', '대표'], '', $s);
+    return mb_strtolower(preg_replace('/[^\p{L}\p{N}]+/u', '', $s));
+}
+
+/**
+ * OCR 글자에서 받는 고객을 규칙으로 찾습니다.
+ * 점수: 호수 +3, 상호 +2, 대표자명 +1. 1등이 2등보다 높고 2점 이상일 때만 매칭.
+ */
+function ocr_match(string $text, array $contracts): array
+{
+    $flat = ocr_norm($text);
+    $digits = preg_replace('/\D+/', ' ', $text);
+    $best = null; $bestScore = 0; $second = 0; $why = [];
+    foreach ($contracts as $c) {
+        $score = 0; $w = [];
+        $room = ocr_norm($c['room_no']);
+        $roomNum = ltrim(preg_replace('/\D+/', '', $c['room_no']), '0');
+        if ($room !== '' && str_contains($flat, $room)) { $score += 3; $w[] = '호수'; }
+        elseif ($roomNum !== '' && preg_match('/(^|\s)0*' . preg_quote($roomNum, '/') . '(\s|$)/', $digits) && mb_strlen($roomNum) >= 3) { $score += 2; $w[] = '호수 번호'; }
+        $co = ocr_norm((string) $c['company_name']);
+        if (mb_strlen($co) >= 2 && str_contains($flat, $co)) { $score += 2; $w[] = '상호'; }
+        $ceo = ocr_norm((string) $c['ceo_name']);
+        if (mb_strlen($ceo) >= 2 && str_contains($flat, $ceo)) { $score += 1; $w[] = '대표자명'; }
+        if ($score > $bestScore) { $second = $bestScore; $bestScore = $score; $best = $c; $why = $w; }
+        elseif ($score > $second) { $second = $score; }
+    }
+    $ok = $best && $bestScore >= 2 && $bestScore > $second;
+    return [
+        'contract_id' => $ok ? (int) $best['id'] : 0,
+        'confidence' => !$ok ? 'none' : ($bestScore >= 4 ? 'high' : 'medium'),
+        'note' => $ok ? '글자 인식으로 찾음: ' . implode('·', $why) . ' 일치' : '',
+    ];
+}
+
+/** OCR 글자에서 발신처·종류·받는 사람 줄을 대략 뽑습니다. */
+function ocr_fields(string $text): array
+{
+    $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', $text)), 'strlen'));
+    $sender = ''; $rcpt = '';
+    foreach ($lines as $i => $l) {
+        if ($sender === '' && preg_match('/보내는\s*(사람|분|곳)|발신/u', $l)) {
+            $rest = trim(preg_replace('/.*(보내는\s*(사람|분|곳)|발신(인|처)?)\s*[:：]?/u', '', $l));
+            $sender = $rest !== '' ? $rest : ($lines[$i + 1] ?? '');
+        }
+        if ($rcpt === '' && preg_match('/받는\s*(사람|분|곳)|수신/u', $l)) {
+            $rest = trim(preg_replace('/.*(받는\s*(사람|분|곳)|수신(인|처)?)\s*[:：]?/u', '', $l));
+            $rcpt = trim($rest . ' ' . implode(' ', array_slice($lines, $i + 1, 2)));
+        }
+    }
+    $type = preg_match('/등\s*기/u', $text) ? 'registered' : (preg_match('/택배|운송장|송장/u', $text) ? 'parcel' : 'normal');
+    return ['sender' => mb_substr($sender, 0, 120), 'recipient' => mb_substr($rcpt, 0, 160), 'mail_type' => $type];
+}
+
+/**
+ * 판독 순서: ① 글자 인식(OCR)+규칙 → ② 못 찾으면 AI(설정에서 켠 경우) → ③ 그래도 못 찾으면 미분류.
+ * 반환 형식은 ai_read_envelope 와 같고 'engine' (ocr|ai|none) 이 추가됩니다.
+ */
+function mail_scan_read(string $photoPath, array $contracts): array
+{
+    $fields = ['sender' => '', 'recipient' => '', 'mail_type' => 'normal'];
+    $text = ocr_read_text($photoPath);
+    if ($text !== null) {
+        $fields = ocr_fields($text);
+        $m = ocr_match($text, $contracts);
+        if ($m['contract_id']) return $fields + $m + ['engine' => 'ocr'];
+    }
+    if (setting('mail_ai_fallback', '1') === '1' && ai_mail_ready()) {
+        $r = ai_read_envelope($photoPath, $contracts);
+        if ($r && $r['contract_id']) { $r['note'] = 'AI로 찾음: ' . $r['note']; return $r + ['engine' => 'ai']; }
+        if ($r) { $fields = ['sender' => $r['sender'] ?: $fields['sender'], 'recipient' => $r['recipient'] ?: $fields['recipient'], 'mail_type' => $r['mail_type']]; }
+    }
+    $why = $text === null && !ocr_ready() ? '글자 인식(OCR)이 꺼져 있어요.' : '글자 인식으로 받는 고객을 못 찾았어요.';
+    if (setting('mail_ai_fallback', '1') === '1' && ai_mail_ready()) $why = '글자 인식과 AI 모두 받는 고객을 못 찾았어요.';
+    return $fields + ['contract_id' => 0, 'confidence' => 'none', 'note' => '미분류: ' . $why . ' 직접 골라 주세요.', 'engine' => 'none'];
+}
+
+function mail_scan_ready(): bool
+{
+    return ocr_ready() || (setting('mail_ai_fallback', '1') === '1' && ai_mail_ready());
 }
