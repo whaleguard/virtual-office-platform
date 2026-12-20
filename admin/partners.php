@@ -32,7 +32,7 @@ if (is_post()) {
                 $st = in_array(input('status'), ['pending_sign', 'active', 'suspended', 'ended'], true) ? input('status') : $p['status'];
                 if ($st === 'active' && !$p['signed_at']) $st = 'pending_sign';
                 update('partners', ['fee_rate' => (float) input('fee_rate'), 'start_date' => input('start_date') ?: null, 'end_date' => input('end_date') ?: null, 'status' => $st, 'memo' => (string) input('memo'), 'phone' => (string) input('phone')], 'id = ?', [$id]);
-                if ($st !== $p['status']) q('UPDATE branches SET active = ? WHERE partner_id = ?', [$st === 'active' ? 1 : 0, $id]);
+                if ($st !== $p['status']) foreach (rows('SELECT id FROM branches WHERE partner_id = ?', [$id]) as $b) branch_sync_active((int) $b['id']);
                 flash('저장했어요.' . ($st !== $p['status'] ? ' 지점 노출도 ' . ($st === 'active' ? '켰어요.' : '껐어요.') : '') . ((float) input('fee_rate') !== (float) $p['fee_rate'] ? ' 바뀐 수수료는 집계 중인 정산부터 적용돼요.' : ''));
             }
             redirect('/admin/partners.php?id=' . $id);

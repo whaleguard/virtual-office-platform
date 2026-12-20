@@ -9,8 +9,9 @@ CREATE TABLE IF NOT EXISTS users (
   name VARCHAR(60) NOT NULL DEFAULT '',
   phone VARCHAR(30) NOT NULL DEFAULT '',
   marketing_agree TINYINT(1) NOT NULL DEFAULT 0,
-  role ENUM('user','admin','staff','partner') NOT NULL DEFAULT 'user',
+  role ENUM('user','admin','staff','partner','landlord') NOT NULL DEFAULT 'user',
   partner_id INT UNSIGNED NULL,
+  landlord_id INT UNSIGNED NULL,
   ref_code VARCHAR(16) NOT NULL UNIQUE,
   referred_by INT UNSIGNED NULL,
   referred_at DATETIME NULL,
@@ -32,6 +33,8 @@ CREATE TABLE IF NOT EXISTS branches (
   lng DECIMAL(10,7) NULL,
   is_direct TINYINT(1) NOT NULL DEFAULT 0,
   partner_id INT UNSIGNED NULL,
+  landlord_id INT UNSIGNED NULL,
+  capacity INT UNSIGNED NULL,
   has_meeting_room TINYINT(1) NOT NULL DEFAULT 0,
   price_personal_year INT UNSIGNED NOT NULL DEFAULT 240000,
   price_corp_year INT UNSIGNED NOT NULL DEFAULT 396000,
@@ -461,4 +464,49 @@ CREATE TABLE IF NOT EXISTS partner_settlement_items (
   hq_fee INT NOT NULL,
   payout INT NOT NULL,
   KEY idx_settlement (settlement_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 건물주 : 주소지 사용 승낙서 전자서명(지점별) · 건물주 화면 · 월 정산
+CREATE TABLE IF NOT EXISTS landlords (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name VARCHAR(60) NOT NULL,
+  company_name VARCHAR(100) NOT NULL DEFAULT '',
+  biz_no VARCHAR(20) NOT NULL DEFAULT '',
+  phone VARCHAR(30) NOT NULL DEFAULT '',
+  email VARCHAR(190) NOT NULL DEFAULT '',
+  share_type ENUM('none','percent','fixed') NOT NULL DEFAULT 'percent',
+  share_value INT UNSIGNED NOT NULL DEFAULT 0,
+  status ENUM('active','ended') NOT NULL DEFAULT 'active',
+  bank VARCHAR(40) NOT NULL DEFAULT '',
+  holder VARCHAR(60) NOT NULL DEFAULT '',
+  account_masked VARCHAR(40) NOT NULL DEFAULT '',
+  account_enc VARCHAR(255) NULL,
+  memo VARCHAR(500) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS landlord_consents (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  landlord_id INT UNSIGNED NOT NULL,
+  branch_id INT UNSIGNED NOT NULL,
+  signed_at DATETIME NOT NULL,
+  sign_name VARCHAR(60) NOT NULL,
+  sign_ip VARCHAR(45) NOT NULL DEFAULT '',
+  sign_hash CHAR(64) NOT NULL,
+  UNIQUE KEY uq_lb (landlord_id, branch_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS landlord_settlements (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  landlord_id INT UNSIGNED NOT NULL,
+  month CHAR(7) NOT NULL,
+  pay_count INT UNSIGNED NOT NULL DEFAULT 0,
+  gross INT NOT NULL DEFAULT 0,
+  share INT NOT NULL DEFAULT 0,
+  basis VARCHAR(60) NOT NULL DEFAULT '',
+  status ENUM('draft','confirmed','transferred') NOT NULL DEFAULT 'draft',
+  confirmed_at DATETIME NULL,
+  transferred_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_landlord_month (landlord_id, month)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

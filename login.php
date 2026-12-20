@@ -14,7 +14,7 @@ if (is_post()) {
         if ($u && $u['password_hash'] && password_verify((string) input('password'), $u['password_hash'])) {
             unset($_SESSION[$key]);
             login_user((int) $u['id']);
-            redirect($u['role'] === 'partner' && $next === '/mypage/' ? '/partner/' : $next);
+            redirect($next === '/mypage/' ? (['partner' => '/partner/', 'landlord' => '/owner/'][$u['role']] ?? $next) : $next);
         }
         $_SESSION[$key] = ($_SESSION[$key] ?? 0) + 1;
         $err = '이메일 또는 비밀번호가 맞지 않아요.';
