@@ -9,7 +9,12 @@ if (is_post()) {
     if (input('act') === 'sign' && $p['status'] === 'pending_sign' && !$isHq) {
         $name = trim((string) input('sign_name'));
         if ($name !== $p['ceo_name'] || !input('agree')) flash('대표자 이름(' . $p['ceo_name'] . ')을 정확히 적고 동의에 체크해 주세요.', 'err');
-        else { partner_sign($p, $name); flash('서명이 끝났어요. 지점이 사이트에 공개됐습니다.'); redirect('/partner/'); }
+        else {
+            partner_sign($p, $name);
+            $hidden = (int) val('SELECT COUNT(*) FROM branches WHERE partner_id = ? AND active = 0', [$p['id']]);
+            flash($hidden ? '서명이 끝났어요. 건물주 주소지 사용 승낙서 서명이 끝나면 지점이 사이트에 공개돼요.' : '서명이 끝났어요. 지점이 사이트에 공개됐습니다.');
+            redirect('/partner/');
+        }
     }
     if (input('act') === 'account') {
         $acct = preg_replace('/\D/', '', (string) input('account'));

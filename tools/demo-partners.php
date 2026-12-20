@@ -61,4 +61,21 @@ insert('mails', ['contract_id' => $c2, 'user_id' => $u2, 'branch_id' => $b1, 'se
 insert('mails', ['contract_id' => $c3, 'user_id' => $u3, 'branch_id' => $b1, 'sender' => '국민건강보험공단', 'mail_type' => 'normal', 'is_read' => 1, 'created_at' => date('Y-m-d H:i:s', strtotime('-3 days'))]);
 insert('inspections', ['user_id' => $u3, 'contract_id' => $c3, 'visit_date' => date('Y-m-d', strtotime('+3 days')), 'visit_time' => '14:00', 'tax_office' => '부산진세무서', 'officer' => '김주무관', 'memo' => '사업장 현황 확인', 'status' => 'requested']);
 insert('inspections', ['user_id' => $u1, 'contract_id' => $c1, 'visit_date' => date('Y-m-d', strtotime('+6 days')), 'visit_time' => '10:30', 'tax_office' => '초량세무서', 'officer' => '', 'memo' => '', 'status' => 'confirmed']);
-echo "partners $p1 $p2 $p3\n";
+
+// 건물주: 초량점(지사) + 서면점·해운대점(직영)
+$bs = (int) val('SELECT id FROM branches WHERE room_prefix = "BS"'); $bh = (int) val('SELECT id FROM branches WHERE room_prefix = "HU"');
+foreach ([[$bs,'BS',$m2.'-08 10:00:00','year','corp'],[$bs,'BS',$m1.'-14 15:00:00','year','personal'],[$bs,'BS',$m1.'-22 11:30:00','month','personal'],[$bs,'BS',$m0.'-04 09:40:00','year','corp'],[$bs,'BS',$m0.'-11 16:20:00','year','personal'],[$bh,'HU',$m1.'-06 13:00:00','year','corp'],[$bh,'HU',$m0.'-09 10:30:00','month','corp']] as $i => $pl)
+    $mk($pl[0], $pl[1], [['한빛무역','조한빛'],['소담공방','문소담'],['','배하율'],['그린로지스','홍그린'],['나래출판','송나래'],['아라마린','류아라'],['단비랩','노단비']][$i], $pl[2], $pl[3], $pl[4]);
+require_once dirname(__DIR__) . '/inc/landlord.php';
+[$lid] = landlord_create(['name' => '김정호', 'company_name' => '정호빌딩(주)', 'biz_no' => '601-81-24680', 'phone' => '01046461212', 'email' => 'owner@goodps.co.kr', 'share_type' => 'percent', 'share_value' => 10], [$b1, $bs, $bh]);
+update('users', ['password_hash' => password_hash('Owner2026!', PASSWORD_DEFAULT)], 'email = ?', ['owner@goodps.co.kr']);
+update('landlords', ['bank' => '부산은행', 'holder' => '정호빌딩(주)', 'account_masked' => '********3355', 'account_enc' => encrypt_str('1130023355')], 'id = ?', [$lid]);
+q('UPDATE branches SET capacity = 30 WHERE id = ?', [$b1]); q('UPDATE branches SET capacity = 50 WHERE id = ?', [$bs]); q('UPDATE branches SET capacity = 40 WHERE id = ?', [$bh]);
+$L = row('SELECT * FROM landlords WHERE id = ?', [$lid]);
+landlord_sign($L, $b1, '김정호'); landlord_sign($L, $bs, '김정호');
+q('UPDATE landlord_consents SET signed_at = ? WHERE landlord_id = ?', [$m2 . '-01 10:00:00', $lid]);
+landlord_settle_build($m2); foreach (rows('SELECT id FROM landlord_settlements WHERE month = ?', [$m2]) as $s) landlord_settle_confirm((int) $s['id']);
+q('UPDATE landlord_settlements SET status = "transferred", transferred_at = ? WHERE month = ?', [$m1 . '-10 14:00:00', $m2]);
+landlord_settle_build($m1); foreach (rows('SELECT id FROM landlord_settlements WHERE month = ?', [$m1]) as $s) landlord_settle_confirm((int) $s['id']);
+landlord_settle_build($m0);
+echo "partners $p1 $p2 $p3 landlord $lid\n";

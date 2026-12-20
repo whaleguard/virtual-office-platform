@@ -50,6 +50,10 @@ return [
             'partner_settle'   => '',  // 지사: 정산서 확정 · 지급 예정
             'partner_paid'     => '',  // 지사: 지급 완료
             'partner_expiring' => '',  // 본사: 지사 계약 만료 30일 전
+            'landlord_invite'  => '',  // 건물주: 비밀번호 설정 링크
+            'landlord_signed'  => '',  // 본사: 건물주 승낙서 서명
+            'landlord_settle'  => '',  // 건물주: 정산금 확정
+            'landlord_paid'    => '',  // 건물주: 지급 완료
         ],
     ],
     // 소셜 로그인

@@ -82,7 +82,7 @@ function page_foot(array $opt = []): void
       <div><h4>오피스</h4><a href="/virtual-office.php">비상주사무실</a><a href="/shared-office.php">공유오피스</a><a href="/industry.php">업종 신청 사례</a><a href="/pricing.php">오피스 가격</a></div>
       <div><h4>사업자 서비스</h4><a href="/services.php?c=corp_setup">법인설립</a><a href="/services.php?c=bookkeeping">세무기장</a><a href="/services.php?c=trademark">상표 등록</a><a href="/services.php">전체 보기</a></div>
       <div><h4>리소스</h4><a href="/blog.php">블로그</a><a href="/blog.php?type=resource">자료실</a><a href="/blog.php?type=template">서류 템플릿</a><a href="/faq.php">자주 묻는 질문</a></div>
-      <div><h4>회사</h4><a href="/partner.php">지사 모집</a><a href="/inquiry.php?type=partnership">제휴 문의</a><a href="/partner/login.php">지사 로그인</a><a href="/terms.php">이용약관</a><a href="/privacy.php">개인정보처리방침</a><a href="/terms.php#policy">운영정책</a></div>
+      <div><h4>회사</h4><a href="/partner.php">지사 모집</a><a href="/inquiry.php?type=partnership">제휴 문의</a><a href="/partner/login.php">지사 로그인</a><a href="/owner/login.php">건물주 로그인</a><a href="/terms.php">이용약관</a><a href="/privacy.php">개인정보처리방침</a><a href="/terms.php#policy">운영정책</a></div>
     </div>
   </div>
   <div class="wrap foot-copy">© <?= date('Y') ?> <?= e(brand()) ?>. All rights reserved.</div>

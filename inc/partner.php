@@ -9,6 +9,8 @@
  *     확정일(기본 5일)에 자동 확정 + 지사에 알림 → 본사가 이체 후 지급 완료 처리
  */
 
+require_once __DIR__ . '/landlord.php';
+
 function partner_pg_rate(): float { return (float) setting('partner_pg_rate', '3.0'); }
 
 function partner_status_label(string $s): string
@@ -104,7 +106,7 @@ function partner_sign(array $p, string $name): void
 {
     $hash = hash('sha256', partner_agreement_text($p) . '|' . $name . '|' . date('c'));
     update('partners', ['status' => 'active', 'signed_at' => date('Y-m-d H:i:s'), 'sign_name' => $name, 'sign_ip' => client_ip(), 'sign_hash' => $hash], 'id = ?', [$p['id']]);
-    q('UPDATE branches SET active = 1 WHERE partner_id = ?', [$p['id']]);
+    foreach (rows('SELECT id FROM branches WHERE partner_id = ?', [$p['id']]) as $b) branch_sync_active((int) $b['id']); // 건물주 승낙서까지 있어야 공개
     if ($hqPhone = setting('partner_notify_phone')) alimtalk('partner_signed', $hqPhone, ['지사명' => $p['company_name']], null, "[지사] {$p['company_name']} 계약서 서명 완료 · 지점이 사이트에 공개됐어요.");
 }
 
@@ -167,7 +169,7 @@ function pt_head(string $title, string $active, array $p): void
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 지사 관리 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=9"><link rel="stylesheet" href="/assets/css/admin.css?v=6">
+<link rel="stylesheet" href="/assets/css/app.css?v=9"><link rel="stylesheet" href="/assets/css/admin.css?v=7">
 </head><body class="ad pt">
 <?php if ($isHq): ?><div class="pt-hq">본사에서 <b><?= e($p['company_name']) ?></b> 지사 화면을 보고 있어요 · <a href="/admin/partners.php?id=<?= (int) $p['id'] ?>">본사 관리자로 돌아가기</a></div><?php endif; ?>
 <header class="ad-top">

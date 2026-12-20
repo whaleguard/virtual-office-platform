@@ -16,7 +16,7 @@ function ad_head(string $title, string $active): array
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 관리자 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=7"><link rel="stylesheet" href="/assets/css/admin.css?v=6">
+<link rel="stylesheet" href="/assets/css/app.css?v=7"><link rel="stylesheet" href="/assets/css/admin.css?v=7">
 </head><body class="ad">
 <?php
     $tabs = [
@@ -29,8 +29,8 @@ function ad_head(string $title, string $active): array
             ['/admin/mails.php', '우편물', 'mails', $cnt['mails']], ['/admin/inspections.php', '실사 예약', 'insp', $cnt['insp']],
             ['/admin/inquiries.php', '문의', 'inq', $cnt['inq']], ['/admin/logs.php', '알림 발송 기록', 'logs'],
         ]],
-        'partner' => ['지사', [
-            ['/admin/partners.php', '가입 신청·지사', 'partners', $cnt['papp']], ['/admin/partner_settle.php', '지사 정산', 'psettle', $cnt['pset']],
+        'partner' => ['지사·건물주', [
+            ['/admin/partners.php', '가입 신청·지사', 'partners', $cnt['papp']], ['/admin/partner_settle.php', '지사 정산', 'psettle', $cnt['pset']], ['/admin/landlords.php', '건물주', 'landlords'],
         ]],
         'site' => ['사이트 운영', [
             ['/admin/settings.php', '사이트 설정', 'settings'], ['/admin/crud.php?t=branches', '지점', 'branches'], ['/admin/crud.php?t=industries', '업종', 'industries'],

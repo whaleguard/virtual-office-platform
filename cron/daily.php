@@ -37,12 +37,14 @@ q('DELETE FROM gov_items WHERE end_date < DATE_SUB(CURDATE(), INTERVAL 30 DAY)')
 //    확정일: 지난달 집계중 정산 자동 확정 + 지사 알림톡 (사이트 설정에서 끌 수 있음)
 $lastMonth = date('Y-m', strtotime(date('Y-m-01') . ' -1 month'));
 $out[] = 'partner settle (this month): ' . partner_settle_build(date('Y-m'));
+$out[] = 'landlord settle (this month): ' . landlord_settle_build(date('Y-m'));
 $confirmDay = max(1, min(28, (int) setting('partner_confirm_day', '5')));
-if ((int) date('j') <= $confirmDay) $out[] = 'partner settle (last month): ' . partner_settle_build($lastMonth);
+if ((int) date('j') <= $confirmDay) { $out[] = 'partner settle (last month): ' . partner_settle_build($lastMonth); $out[] = 'landlord settle (last month): ' . landlord_settle_build($lastMonth); }
 if ((int) date('j') >= $confirmDay && setting('partner_auto_confirm', '1') === '1') {
     $n = 0;
     foreach (rows('SELECT id FROM partner_settlements WHERE status = "draft" AND month <= ?', [$lastMonth]) as $s) $n += partner_settle_confirm((int) $s['id']) ? 1 : 0;
-    $out[] = 'partner settle confirmed: ' . $n;
+    foreach (rows('SELECT id FROM landlord_settlements WHERE status = "draft" AND month <= ?', [$lastMonth]) as $s) $n += landlord_settle_confirm((int) $s['id']) ? 1 : 0;
+    $out[] = 'partner/landlord settle confirmed: ' . $n;
 }
 // 지사 계약 만료 30일 전 본사에 알림
 foreach (rows('SELECT * FROM partners WHERE status = "active" AND end_date = DATE_ADD(CURDATE(), INTERVAL 30 DAY)') as $p) {
