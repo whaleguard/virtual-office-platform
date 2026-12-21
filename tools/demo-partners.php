@@ -71,9 +71,20 @@ require_once dirname(__DIR__) . '/inc/landlord.php';
 update('users', ['password_hash' => password_hash('Owner2026!', PASSWORD_DEFAULT)], 'email = ?', ['owner@goodps.co.kr']);
 update('landlords', ['bank' => '부산은행', 'holder' => '정호빌딩(주)', 'account_masked' => '********3355', 'account_enc' => encrypt_str('1130023355')], 'id = ?', [$lid]);
 q('UPDATE branches SET capacity = 30 WHERE id = ?', [$b1]); q('UPDATE branches SET capacity = 50 WHERE id = ?', [$bs]); q('UPDATE branches SET capacity = 40 WHERE id = ?', [$bh]);
-$L = row('SELECT * FROM landlords WHERE id = ?', [$lid]);
-landlord_sign($L, $b1, '김정호'); landlord_sign($L, $bs, '김정호');
-q('UPDATE landlord_consents SET signed_at = ? WHERE landlord_id = ?', [$m2 . '-01 10:00:00', $lid]);
+// 고객별 건물주 서명: 지난 계약은 서명 완료, 이번 달 계약 일부는 대기
+$sig = 'data:image/png;base64,' . base64_encode(file_get_contents(dirname(__DIR__) . '/assets/img/gps-symbol.svg'));
+foreach (rows('SELECT c.id, c.created_at FROM contracts c WHERE c.branch_id IN (?,?,?) ORDER BY c.id', [$b1, $bs, $bh]) as $i => $c) {
+    insert('landlord_tenant_signs', ['contract_id' => $c['id'], 'landlord_id' => $lid, 'branch_id' => (int) val('SELECT branch_id FROM contracts WHERE id = ?', [$c['id']]), 'token_hash' => hash('sha256', 'demo' . $c['id']), 'created_at' => $c['created_at'], 'notified_at' => $c['created_at']]);
+    if (substr($c['created_at'], 0, 7) !== $m0 || $i % 3 === 0) q('UPDATE landlord_tenant_signs SET status = "signed", signed_at = DATE_ADD(created_at, INTERVAL 5 HOUR), sign_name = "김정호", sign_image = ?, sign_ip = "127.0.0.1", sign_hash = SHA2(CONCAT("demo", contract_id), 256) WHERE contract_id = ?', [$sig, $c['id']]);
+}
+// 건물주가 올린 우편물 사진
+foreach ([['registered', 'CR-004', '부산지방국세청', 'high'], ['registered', 'BS-014', '국민연금공단', 'high'], ['pending', null, '', 'none']] as $k => $m) {
+    $cid = $m[1] ? (int) val('SELECT id FROM contracts WHERE room_no = ?', [$m[1]]) : null;
+    insert('mail_scans', ['photo' => '/assets/img/gps-mail.jpg', 'status' => $m[0], 'contract_id' => $cid, 'sender' => $m[2], 'ai_confidence' => $m[3], 'ai_note' => '건물주 사진 · ' . ($cid ? '글자 인식으로 찾음: 호수·상호 일치' : '미분류: 글자 인식으로 받는 고객을 못 찾았어요.'), 'landlord_id' => $lid, 'created_at' => date('Y-m-d H:i:s', strtotime('-' . ($k * 5 + 1) . ' hours'))]);
+}
+// 직접 가입한 건물주 (공간 승인 대기)
+landlord_signup(['name' => '이수민', 'company_name' => '', 'biz_no' => '', 'phone' => '01078781234', 'email' => 'sumin@example.com', 'password' => 'Owner2026!', 'ref_code' => 'CR'],
+    ['region' => '부산', 'name' => '', 'address' => '부산 동구 중앙대로 214', 'address_detail' => '5층 501호', 'capacity' => 20, 'has_meeting_room' => true, 'description' => '부산역 도보 5분. 1층 무인 택배함 있어요.', 'image' => '/assets/img/gps-office.jpg']);
 landlord_settle_build($m2); foreach (rows('SELECT id FROM landlord_settlements WHERE month = ?', [$m2]) as $s) landlord_settle_confirm((int) $s['id']);
 q('UPDATE landlord_settlements SET status = "transferred", transferred_at = ? WHERE month = ?', [$m1 . '-10 14:00:00', $m2]);
 landlord_settle_build($m1); foreach (rows('SELECT id FROM landlord_settlements WHERE month = ?', [$m1]) as $s) landlord_settle_confirm((int) $s['id']);

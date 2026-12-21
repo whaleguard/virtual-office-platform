@@ -35,6 +35,9 @@ CREATE TABLE IF NOT EXISTS branches (
   partner_id INT UNSIGNED NULL,
   landlord_id INT UNSIGNED NULL,
   capacity INT UNSIGNED NULL,
+  review_status ENUM('approved','pending','rejected') NOT NULL DEFAULT 'approved',
+  review_note VARCHAR(255) NOT NULL DEFAULT '',
+  ownership_file VARCHAR(255) NULL,
   has_meeting_room TINYINT(1) NOT NULL DEFAULT 0,
   price_personal_year INT UNSIGNED NOT NULL DEFAULT 240000,
   price_corp_year INT UNSIGNED NOT NULL DEFAULT 396000,
@@ -378,6 +381,7 @@ CREATE TABLE IF NOT EXISTS mail_scans (
   mail_id INT UNSIGNED NULL,
   archive_state VARCHAR(20) NOT NULL DEFAULT '',
   handled_at DATETIME NULL,
+  landlord_id INT UNSIGNED NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_status (status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -476,7 +480,8 @@ CREATE TABLE IF NOT EXISTS landlords (
   email VARCHAR(190) NOT NULL DEFAULT '',
   share_type ENUM('none','percent','fixed') NOT NULL DEFAULT 'percent',
   share_value INT UNSIGNED NOT NULL DEFAULT 0,
-  status ENUM('active','ended') NOT NULL DEFAULT 'active',
+  status ENUM('pending','active','ended') NOT NULL DEFAULT 'active',
+  referrer_partner_id INT UNSIGNED NULL,
   bank VARCHAR(40) NOT NULL DEFAULT '',
   holder VARCHAR(60) NOT NULL DEFAULT '',
   account_masked VARCHAR(40) NOT NULL DEFAULT '',
@@ -485,15 +490,23 @@ CREATE TABLE IF NOT EXISTS landlords (
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
-CREATE TABLE IF NOT EXISTS landlord_consents (
+-- 고객 계약마다 건물주 주소지 사용 승낙 서명 (서명 링크는 토큰, 로그인 없이 열림)
+CREATE TABLE IF NOT EXISTS landlord_tenant_signs (
   id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  contract_id INT UNSIGNED NOT NULL UNIQUE,
   landlord_id INT UNSIGNED NOT NULL,
   branch_id INT UNSIGNED NOT NULL,
-  signed_at DATETIME NOT NULL,
-  sign_name VARCHAR(60) NOT NULL,
-  sign_ip VARCHAR(45) NOT NULL DEFAULT '',
-  sign_hash CHAR(64) NOT NULL,
-  UNIQUE KEY uq_lb (landlord_id, branch_id)
+  token_hash CHAR(64) NOT NULL,
+  status ENUM('pending','signed') NOT NULL DEFAULT 'pending',
+  signed_at DATETIME NULL,
+  sign_name VARCHAR(60) NULL,
+  sign_image MEDIUMTEXT NULL,
+  sign_ip VARCHAR(45) NULL,
+  sign_hash CHAR(64) NULL,
+  notified_at DATETIME NULL,
+  reminded_at DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_landlord (landlord_id, status)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
 CREATE TABLE IF NOT EXISTS landlord_settlements (

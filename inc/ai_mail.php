@@ -32,12 +32,16 @@ function ai_mail_table(): void
       mail_id INT UNSIGNED NULL,
       archive_state VARCHAR(20) NOT NULL DEFAULT '',
       handled_at DATETIME NULL,
+      landlord_id INT UNSIGNED NULL,
       created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
       KEY idx_status (status)
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4");
     // 이전 버전 테이블 보강
     if (!val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mail_scans' AND COLUMN_NAME = 'archive_state'")) {
         db()->exec("ALTER TABLE mail_scans MODIFY status ENUM('pending','registered','skipped','archived') NOT NULL DEFAULT 'pending', ADD archive_state VARCHAR(20) NOT NULL DEFAULT '' AFTER mail_id, ADD handled_at DATETIME NULL AFTER archive_state");
+    }
+    if (!val("SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'mail_scans' AND COLUMN_NAME = 'landlord_id'")) {
+        db()->exec("ALTER TABLE mail_scans ADD landlord_id INT UNSIGNED NULL AFTER handled_at"); // 건물주가 올린 사진
     }
 }
 

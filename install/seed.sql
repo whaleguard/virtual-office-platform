@@ -95,4 +95,4 @@ INSERT INTO posts (type, title, slug, summary, body) VALUES
 ('template', '임대차계약서 사본 제출 안내문', 'lease-copy-guide', '세무서 제출용 안내문 서식', '사업자등록 신청 시 임대차계약서 사본을 함께 제출합니다. 마이페이지 > 내 계약에서 계약서를 내려받으세요.');
 
 INSERT IGNORE INTO settings (k, v) VALUES
-('partner_default_fee', '30'), ('partner_pg_rate', '3.0'), ('partner_confirm_day', '5'), ('partner_pay_day', '10'), ('partner_auto_confirm', '1'), ('partner_notify_phone', '');
+('landlord_default_share', '10'), ('partner_default_fee', '30'), ('partner_pg_rate', '3.0'), ('partner_confirm_day', '5'), ('partner_pay_day', '10'), ('partner_auto_confirm', '1'), ('partner_notify_phone', '');

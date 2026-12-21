@@ -98,6 +98,9 @@ function activate_contract(int $contractId, string $signName, string $signImage)
     if ($u['phone']) {
         alimtalk('contract_done', $u['phone'], ['고객명' => $u['name'], '지점명' => $b['name'], '호수' => $c['room_no'], '계약기간' => "$start ~ $end"], (int) $u['id']);
     }
+    // 건물주가 있는 지점이면 건물주에게 이 고객의 주소지 사용 승낙서 서명 링크 발송
+    require_once __DIR__ . '/landlord.php';
+    landlord_request_sign($contractId);
 }
 
 /** 정기결제(월간) 갱신 — cron 에서 호출 */

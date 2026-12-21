@@ -2,4 +2,4 @@
 ALTER TABLE users MODIFY role ENUM('user','admin','staff','partner','landlord') NOT NULL DEFAULT 'user';
 ALTER TABLE users ADD COLUMN landlord_id INT UNSIGNED NULL AFTER partner_id;
 ALTER TABLE branches ADD COLUMN landlord_id INT UNSIGNED NULL AFTER partner_id, ADD COLUMN capacity INT UNSIGNED NULL AFTER landlord_id;
--- 이어서 schema.sql 맨 아래 landlords · landlord_consents · landlord_settlements 의 CREATE TABLE 문을 실행하세요.
+-- 이어서 schema.sql 맨 아래 landlords · landlord_tenant_signs · landlord_settlements 의 CREATE TABLE 문을 실행하세요.

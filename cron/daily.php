@@ -46,6 +46,8 @@ if ((int) date('j') >= $confirmDay && setting('partner_auto_confirm', '1') === '
     foreach (rows('SELECT id FROM landlord_settlements WHERE status = "draft" AND month <= ?', [$lastMonth]) as $s) $n += landlord_settle_confirm((int) $s['id']) ? 1 : 0;
     $out[] = 'partner/landlord settle confirmed: ' . $n;
 }
+// 건물주 서명 대기 2일 넘은 계약은 링크 다시 보내기 (3일 간격, 최대 3번)
+foreach (rows('SELECT contract_id FROM landlord_tenant_signs WHERE status = "pending" AND created_at < DATE_SUB(NOW(), INTERVAL 2 DAY) AND (reminded_at IS NULL OR reminded_at < DATE_SUB(NOW(), INTERVAL 3 DAY)) AND created_at > DATE_SUB(NOW(), INTERVAL 11 DAY)') as $r) landlord_request_sign((int) $r['contract_id'], true);
 // 지사 계약 만료 30일 전 본사에 알림
 foreach (rows('SELECT * FROM partners WHERE status = "active" AND end_date = DATE_ADD(CURDATE(), INTERVAL 30 DAY)') as $p) {
     if ($hq = setting('partner_notify_phone')) alimtalk('partner_expiring', $hq, ['지사명' => $p['company_name'], '만료일' => $p['end_date']], null, "[지사] {$p['company_name']} 계약이 {$p['end_date']}에 끝나요. 해지 의사가 없으면 1년 자동 연장됩니다.");

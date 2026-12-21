@@ -50,6 +50,7 @@ if ($id) {
     ad_head('계약 ' . $c['doc_no'], 'contracts');
     ?>
     <div class="mp-head"><h1>계약 <?= e($c['doc_no']) ?> <?= badge($c['status']) ?></h1><div class="ad-actions"><?php if (in_array($c['status'], ['active', 'ended'], true)): ?><a class="btn btn-sm btn-line" target="_blank" href="/contract/doc.php?id=<?= $id ?>">계약서</a><?php endif; ?><a class="btn btn-sm btn-line" href="/admin/mails.php?contract=<?= $id ?>">우편물 (<?= $mails ?>)</a><a class="btn btn-sm btn-line" href="/admin/contracts.php">목록</a></div></div>
+    <?php $ls = row('SELECT s.*, l.name lname FROM landlord_tenant_signs s JOIN landlords l ON l.id = s.landlord_id WHERE s.contract_id = ?', [$id]); if ($ls): ?><p class="hint" style="margin:-8px 0 12px">건물주(<a class="link-u" href="/admin/landlords.php?id=<?= (int) $ls['landlord_id'] ?>"><?= e($ls['lname']) ?></a>) 주소지 사용 승낙: <?= $ls['status'] === 'signed' ? '<b>' . date_kr($ls['signed_at'], 'Y.m.d H:i') . ' 서명 완료</b>' : '<b>서명 대기</b> (' . date_kr($ls['created_at'], 'm.d') . ' 요청)' ?></p><?php endif; ?>
     <div class="cols">
       <section class="panel" style="margin-top:0"><h2>계약 정보</h2>
         <form method="post" class="ad-form" style="margin-top:12px"><?= csrf_field() ?><input type="hidden" name="act" value="save"><input type="hidden" name="id" value="<?= $id ?>">

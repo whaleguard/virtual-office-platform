@@ -50,8 +50,12 @@ return [
             'partner_settle'   => '',  // 지사: 정산서 확정 · 지급 예정
             'partner_paid'     => '',  // 지사: 지급 완료
             'partner_expiring' => '',  // 본사: 지사 계약 만료 30일 전
-            'landlord_invite'  => '',  // 건물주: 비밀번호 설정 링크
-            'landlord_signed'  => '',  // 본사: 건물주 승낙서 서명
+            'landlord_invite'  => '',  // 건물주: 비밀번호 설정 링크 (본사가 대신 등록한 경우)
+            'landlord_joined'  => '',  // 건물주: 가입·공간 등록 접수
+            'landlord_space_new' => '',  // 본사: 새 공간 등록 신청
+            'landlord_approved'  => '',  // 건물주: 공간 승인·공개
+            'landlord_rejected'  => '',  // 건물주: 공간 반려
+            'landlord_sign_request' => '',  // 건물주: 새 고객 주소지 사용 승낙 서명 링크
             'landlord_settle'  => '',  // 건물주: 정산금 확정
             'landlord_paid'    => '',  // 건물주: 지급 완료
         ],

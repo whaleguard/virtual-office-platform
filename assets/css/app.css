@@ -780,3 +780,5 @@ body.home3 .foot{margin-top:0}
 .pt-steps li b{display:block;font-size:16px}.pt-steps li b::before{content:counter(pts) ". ";color:var(--blue)}
 .pt-steps li span{font-size:14px;color:var(--sub)}
 @media (max-width:820px){.pt-why-grid{grid-template-columns:1fr}.pt-steps{grid-template-columns:1fr 1fr}}
+.pt-form-h{font-size:16px;font-weight:700;margin:8px 0 12px;padding-top:8px}
+.pt-form-h+.row2,.pt-form-h+.field{margin-top:0}
