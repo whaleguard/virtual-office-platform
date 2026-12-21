@@ -102,3 +102,9 @@ body.ad{background:var(--bg2)}
 .lo-bar span{display:block;height:100%;background:var(--blue)}
 .lo-sum td{background:var(--bg2)}
 .lo-pick{max-height:220px;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:6px 12px;background:#fff}
+.lo-file{position:relative;overflow:hidden;cursor:pointer}
+.lo-file input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.lo-scans{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin-top:12px}
+.lo-scan{display:flex;gap:10px;align-items:center;background:var(--bg2);border-radius:12px;padding:8px}
+.lo-scan img{width:64px;height:64px;object-fit:cover;border-radius:8px;flex:none}
+.lo-scan div{display:flex;flex-direction:column;gap:3px;font-size:13px;min-width:0}
