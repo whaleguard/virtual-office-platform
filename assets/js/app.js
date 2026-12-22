@@ -32,6 +32,16 @@
     $$('.chip', form).forEach(function (c) { c.addEventListener('click', function () { inp.value = c.textContent; run(c.textContent); }); });
   });
 
+  // 첫 화면 설명 영상: 멈춤·재생 버튼, '동작 줄이기'를 켠 기기에서는 자동 재생 안 함
+  $$('[data-film]').forEach(function (f) {
+    var v = $('video', f), b = $('button', f);
+    function sync() { f.classList.toggle('paused', v.paused); b.setAttribute('aria-label', v.paused ? '영상 재생' : '영상 멈추기'); }
+    ['play', 'pause'].forEach(function (n) { v.addEventListener(n, sync); });
+    b.addEventListener('click', function () { if (v.paused) v.play().catch(sync); else v.pause(); });
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.autoplay = false; v.pause(); }
+    sync();
+  });
+
   // 요금제 월간/연간 토글
   $$('[data-price-toggle]').forEach(function (wrap) {
     var btns = $$('button', wrap);
