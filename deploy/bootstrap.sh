@@ -7,7 +7,8 @@ umask 022
 export DEBIAN_FRONTEND=noninteractive
 command -v git >/dev/null || { apt-get -o DPkg::Lock::Timeout=600 update && apt-get -o DPkg::Lock::Timeout=600 install -y git ca-certificates; }
 rm -rf /root/goodps-setup
-git clone -q --depth 1 "${REPO_URL:-https://github.com/whaleguard/virtual-office-platform.git}" /root/goodps-setup
+# SETUP_REF: 아직 main 에 합치지 않은 설치 도구를 쓸 때의 브랜치. 사이트 코드는 항상 main 에서 받습니다
+git clone -q --depth 1 --branch "${SETUP_REF:-main}" "${REPO_URL:-https://github.com/whaleguard/virtual-office-platform.git}" /root/goodps-setup
 export ADMIN_EMAIL="${ADMIN_EMAIL:-admin@goodps.co.kr}" WANT_DOMAIN="${WANT_DOMAIN-goodps.co.kr}"
 LOG=/var/log/goodps-setup.log; touch $LOG; chmod 600 $LOG
 setsid nohup bash /root/goodps-setup/deploy/setup.sh >> $LOG 2>&1 < /dev/null &
