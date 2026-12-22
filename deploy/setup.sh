@@ -15,12 +15,35 @@ for v in "$REPO_URL" "$BRANCH" "$ADMIN_EMAIL" "$WANT_DOMAIN"; do
   [[ $v =~ ^[A-Za-z0-9@:/._+-]*$ ]] || { echo "쓸 수 없는 글자가 있습니다: $v"; exit 1; }
 done
 
+# 업체가 미리 깔아 준 웹서버·DB(카페24 "OS+APM 설치")는 설정이 겹칩니다.
+# RESET_APM=1 이면 기존 자료를 /root/apm-backup-* 로 옮긴 뒤 제거하고 새로 설치합니다.
+if [ ! -d /var/www/goodps ]; then
+  APM=$(dpkg-query -W -f='${db:Status-Status} ${Package}\n' 2>/dev/null | awk '$1=="installed"{print $2}' | grep -E '^(apache2|libapache2-mod-|nginx|mysql-(server|client|common)|mariadb-(server|client|common)|php[0-9.]*(-|$)|libmysqlclient)' || true)
+  OTHER=$(ss -Hltnp 2>/dev/null | awk '$4 ~ /:(80|443|3306)$/' || true)
+  if [ -n "$APM$OTHER" ]; then
+    echo "이미 설치된 웹서버·DB 가 있습니다: $(echo $APM)"; echo "$OTHER"
+    echo "데이터베이스: $(ls -d /var/lib/mysql/*/ 2>/dev/null | xargs -r -n1 basename | xargs)"
+    echo "웹 폴더: $(ls -A /var/www /var/www/html 2>/dev/null | xargs)"
+    [ "${RESET_APM:-}" = 1 ] || { echo '새로 받은 서버이고 위 내용을 지워도 되면 RESET_APM=1 을 붙여 다시 실행하세요.'; exit 1; }
+    [ -n "$APM" ] || { echo '패키지로 설치된 것이 아니라서 자동으로 제거할 수 없습니다. OS 만 설치로 다시 설치하세요.'; exit 1; }
+    OLD=/root/apm-backup-$(date +%Y%m%d-%H%M%S); install -d -m 700 "$OLD"
+    for svc in apache2 nginx mysql mariadb; do systemctl stop $svc 2>/dev/null || true; done
+    for d in /var/lib/mysql /etc/mysql /etc/apache2 /etc/php /var/www; do [ ! -e $d ] || cp -a $d "$OLD/$(echo $d | tr / _)"; done
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get -y -o DPkg::Lock::Timeout=600 purge $APM
+    rm -rf /var/lib/mysql /etc/mysql /etc/apache2 /etc/php
+    LEFT=$(ss -Hltnp 2>/dev/null | awk '$4 ~ /:(80|443|3306)$/' || true)
+    [ -z "$LEFT" ] || { echo "아직 포트를 쓰는 프로그램이 있습니다: $LEFT"; exit 1; }
+    echo "기존 자료는 $OLD 에 보관했습니다."
+  fi
+fi
+
 echo '== 1. 프로그램 설치'
 export DEBIAN_FRONTEND=noninteractive
 APT='apt-get -y -o DPkg::Lock::Timeout=600'
 $APT update
 $APT install apache2 mariadb-server php8.3-fpm php8.3-mysql php8.3-curl php8.3-mbstring php8.3-gd php8.3-xml php8.3-zip \
-  composer git curl unzip openssl openssh-client cron certbot ufw unattended-upgrades
+  composer git curl unzip openssl openssh-client cron certbot ufw fail2ban unattended-upgrades
 ln -sfn /usr/share/zoneinfo/Asia/Seoul /etc/localtime; echo Asia/Seoul > /etc/timezone
 
 if [ "$(awk '/MemTotal/{print $2}' /proc/meminfo)" -lt 3000000 ] && [ -z "$(swapon --noheadings 2>/dev/null)" ]; then
@@ -86,7 +109,16 @@ printf '#!/bin/sh\nsystemctl reload apache2\n' > /etc/letsencrypt/renewal-hooks/
 chmod 755 /etc/letsencrypt/renewal-hooks/deploy/goodps
 
 echo '== 6. 방화벽'
-ufw allow 22/tcp >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
+# SSH 포트가 22 가 아닌 업체도 있어, 지금 쓰는 포트를 찾아 모두 열어 둡니다 (접속이 끊기지 않게)
+ssh_ports() {
+  sshd -T 2>/dev/null | awk '$1=="port"{print $2}' || true
+  ss -Hltnp 2>/dev/null | awk '/"sshd"/{print $4}' | sed 's/.*://' || true
+  systemctl show ssh.socket -p Listen --value 2>/dev/null | sed -n 's/^.*:\([0-9]*\) (Stream).*/\1/p' || true
+  echo "${SSH_CONNECTION:-}" | awk 'NF==4{print $4}'
+}
+SSH_PORTS=$(ssh_ports | grep -E '^[0-9]+$' | sort -un || true)
+for p in ${SSH_PORTS:-22}; do ufw allow "$p/tcp" >/dev/null; echo "SSH 포트 허용: $p"; done
+ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null
 ufw --force enable
 
 echo '== 7. 사이트 첫 설치'
@@ -128,7 +160,7 @@ cat > /etc/logrotate.d/goodps <<'C'
 }
 C
 systemctl daemon-reload
-systemctl enable --now cron goodps-deploy.timer
+systemctl enable --now cron fail2ban goodps-deploy.timer
 
 echo
 echo '설치가 끝났습니다. 관리자 비밀번호 보기: cat /root/goodps-admin.txt'

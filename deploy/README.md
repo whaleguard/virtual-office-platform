@@ -4,6 +4,21 @@ GitHub `main` 에 코드가 올라오면 서버가 2분 안에 스스로 받아 
 
 ## 서버 만들기 (처음 한 번)
 
+### 카페24 (이지업 서버호스팅 등)
+
+1. 신청할 때 **Ubuntu 24.04**, 설치사항 **OS만 설치**를 고릅니다. 보안설정은 사용해도 됩니다.
+   이미 "OS+APM" 으로 받은 새 서버라면 두 번째 줄을 `RESET_APM=1 bash /root/bootstrap.sh` 로 실행합니다. 기존 웹서버·DB 는 `/root/apm-backup-*` 에 보관하고 제거합니다.
+2. 서버에 root 로 접속해 아래 두 줄을 실행합니다. 접속이 끊겨도 설치는 계속됩니다.
+
+```bash
+curl -fsSLo /root/bootstrap.sh https://raw.githubusercontent.com/whaleguard/virtual-office-platform/main/deploy/bootstrap.sh
+bash /root/bootstrap.sh
+```
+
+3. 끝나면 아래 Vultr 4번부터와 같습니다. 카페24 는 백업이 고객 책임이므로 업로드 사진까지 별도로 백업해야 합니다.
+
+### Vultr
+
 1. Vultr › Compute › Instances › Create Instance: Shared CPU, 위치 Seoul, RAM 2GB 이상, **Ubuntu 24.04 x64**.
 2. Additional Features 에서 Automatic Backups 는 켜 두고, **Cloud-Init User Data** 를 켜서 [`cloud-init.sh`](cloud-init.sh) 내용을 그대로 붙여넣습니다.
 3. Deploy 를 누르고 10분쯤 뒤 `http://서버IP/` 를 엽니다. 설치 기록은 서버의 `/var/log/goodps-setup.log`.
