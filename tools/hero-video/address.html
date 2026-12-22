@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko"><meta charset="utf-8"><title>집 주소 비교 영상 장면</title>
+<link rel="stylesheet" href="common.css">
+<style>
+#st{width:800px;height:600px}
+.hd{left:48px;top:36px;width:740px;height:92px}.hd b{font-size:60px;line-height:92px}
+#c{left:48px;top:148px;width:704px;height:404px}
+#c .t{left:40px;top:28px;font-size:32px;font-weight:800}
+#c .r{left:40px;width:624px;height:64px;font-size:32px;line-height:64px}
+#c .r span{left:0;color:var(--sub)}#c .r b{left:120px;font-weight:600}
+#c hr{left:40px;width:624px;margin:0;border:0;border-top:2px solid var(--line)}
+#c .l{left:40px;top:244px;font-size:28px;color:var(--sub)}
+.tag{left:180px;top:240px;height:44px;line-height:44px;padding:0 16px;border-radius:10px;font-size:25px;font-weight:700}
+#w{left:0;top:290px;width:704px;height:90px;overflow:hidden}
+#w b{left:40px;top:8px;font-size:40px;font-weight:800;line-height:64px}
+svg{left:0;top:0;overflow:visible}
+</style>
+<div id="st">
+ <div class="hd"><b>쇼핑몰에 우리 집 주소가?</b><b>이제 사무실 주소만 보여요</b></div>
+ <div id="c" class="card"><div class="t">판매자 정보</div><hr style="top:86px">
+  <div class="r" style="top:96px"><span>상호</span><b>하루상점</b></div><div class="r" style="top:152px"><span>대표</span><b>김하루</b></div><hr style="top:224px">
+  <div class="l">사업장 주소</div>
+  <div class="tag" style="background:#F8E9E4;color:var(--red)">우리 집</div><div class="tag" style="background:var(--bg);color:var(--g)">사무실</div>
+  <div id="w"><b>부산 해운대구 ○○아파트 1203호</b><b style="color:var(--g)">부산 동구 중앙대로221번길 43</b></div>
+  <svg width="704" height="404" fill="none" stroke-linecap="round" stroke-width="5">
+   <path id="ring" pathLength="1" stroke="var(--red)" d="M78 306C190 276 520 274 640 300c62 16 44 62-60 76-150 18-430 16-520-6-66-20-46-58 40-70"/>
+   <path id="cut" pathLength="1" stroke="var(--red)" d="M36 334c180-8 380-2 596-10"/>
+   <path id="und" pathLength="1" stroke="var(--g)" d="M42 372c150-8 330-10 516-4"/>
+  </svg></div>
+</div>
+<script src="common.js"></script>
+<script>
+const DUR=9.6,hd=document.querySelectorAll('.hd b'),tg=document.querySelectorAll('.tag'),ad=document.querySelectorAll('#w b');
+function render(t){
+  t=((t%DUR)+DUR)%DUR;
+  const s=pi(t,3.9,.6),e=pi(t,DUR-.6,.6);         // s: 집→사무실, e: 처음으로
+  const y=(k,h)=>[t>5?(1-e)*h:-k*h,(1-k)*h-e*h];
+  y(s,92).forEach((v,i)=>{tr(hd[i],`translateY(${v}px)`)});
+  y(s,90).forEach((v,i)=>{tr(ad[i],`translateY(${v}px)`)});
+  op(tg[0],t>5?e:1-s);op(tg[1],t>5?1-e:s);
+  draw($('ring'),pi(t,.7,1));if(t>3.2)op($('ring'),1-pi(t,3.2,.35));
+  draw($('cut'),pi(t,3.3,.4));if(t>3.9)op($('cut'),1-pi(t,3.9,.25));
+  draw($('und'),pi(t,4.8,.6));if(t>6)op($('und'),1-pi(t,DUR-.8,.3));
+}
+play();
+</script></html>

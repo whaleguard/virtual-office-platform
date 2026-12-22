@@ -1,0 +1,9 @@
+@font-face{font-family:P;font-weight:45 920;src:url(PretendardVariable.ttf)}
+:root{--g:#174C3C;--ink:#172A24;--sub:#66756E;--line:#DCE5DF;--bg:#E9F1EC;--red:#B4472F}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);font-family:P,'Pretendard Variable',Pretendard,sans-serif;color:var(--ink);letter-spacing:-.03em;word-break:keep-all}
+#st{position:relative;overflow:hidden;background:var(--bg)}
+#st *{position:absolute;white-space:nowrap}
+.hd{overflow:hidden}.hd b{left:0;top:0;font-weight:800;letter-spacing:-.05em;color:var(--g)}
+.card{background:#fff;border-radius:24px}
+.bt{background:var(--g);color:#fff;font-weight:700;border-radius:14px;text-align:center}

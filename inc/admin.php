@@ -17,7 +17,7 @@ function ad_head(string $title, string $active): array
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 관리자 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=13"><link rel="stylesheet" href="/assets/css/admin.css?v=10">
+<link rel="stylesheet" href="/assets/css/app.css?v=14"><link rel="stylesheet" href="/assets/css/admin.css?v=10">
 </head><body class="ad">
 <?php
     $tabs = [
@@ -68,7 +68,7 @@ function ad_head(string $title, string $active): array
 
 function ad_foot(): void
 {
-    echo '</main><script src="/assets/js/app.js?v=1" defer></script></body></html>';
+    echo '</main><script src="/assets/js/app.js?v=3" defer></script></body></html>';
 }
 
 function ad_sel(string $name, array $opts, $cur, string $attrs = ''): string
