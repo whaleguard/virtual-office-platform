@@ -35,6 +35,12 @@ function contract_html(array $c, array $b): string
   <div style="text-align:center">을 서명: <b><?= e($c['sign_name']) ?></b><?php if ($c['sign_image']): ?><img src="<?= e($c['sign_image']) ?>" alt="서명" style="height:70px;display:inline-block;vertical-align:middle;margin-left:8px"><?php endif; ?></div>
 </div>
 <?php endif; ?>
+<?php $ls = row('SELECT s.*, l.name lname FROM landlord_tenant_signs s JOIN landlords l ON l.id = s.landlord_id WHERE s.contract_id = ?', [$c['id']]); if ($ls): ?>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-top:12px;flex-wrap:wrap;border-top:1px dashed #D5D9DE;padding-top:12px">
+  <div style="font-size:12px;color:#5B6473">건물 소유자 주소지 사용 승낙<?= $ls['status'] === 'signed' ? ' · ' . e($ls['signed_at']) . ' · 해시 ' . e(substr((string) $ls['sign_hash'], 0, 16)) . '…' : ' · 서명 대기 중' ?></div>
+  <?php if ($ls['status'] === 'signed'): ?><div style="text-align:center">건물주 서명: <b><?= e($ls['sign_name']) ?></b><?php if ($ls['sign_image']): ?><img src="<?= e($ls['sign_image']) ?>" alt="건물주 서명" style="height:56px;display:inline-block;vertical-align:middle;margin-left:8px"><?php endif; ?></div><?php endif; ?>
+</div>
+<?php endif; ?>
 <?php
     return (string) ob_get_clean();
 }
