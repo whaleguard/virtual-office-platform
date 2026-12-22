@@ -54,7 +54,7 @@ build() {
     local v; v=/var/lib/goodps/vendor-$(cat "$REL/composer.json" "$REL/composer.lock" | sha256sum | cut -c1-16)
     if [ ! -f "$v/.ok" ]; then
       rm -rf "$v"; as_repo mkdir "$v" && install -m 644 "$REL/composer.json" "$REL/composer.lock" "$v/" \
-        && as_repo timeout 600 composer install -q -d "$v" --no-dev --no-scripts --no-plugins --no-interaction --prefer-dist --optimize-autoloader && touch "$v/.ok" \
+        && as_repo timeout 600 $PHP /usr/bin/composer install -q -d "$v" --no-dev --no-scripts --no-plugins --no-interaction --prefer-dist --optimize-autoloader && touch "$v/.ok" \
         || { rm -rf "$v"; fail 'composer 라이브러리 설치'; return 1; }
       ls -dt /var/lib/goodps/vendor-* | tail -n +4 | xargs -r rm -rf
     fi

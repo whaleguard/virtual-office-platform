@@ -43,7 +43,7 @@ echo '== 1. 프로그램 설치'
 export DEBIAN_FRONTEND=noninteractive
 APT='apt-get -y -o DPkg::Lock::Timeout=600'
 $APT update
-$APT install apache2 mariadb-server php8.3-fpm php8.3-mysql php8.3-curl php8.3-mbstring php8.3-gd php8.3-xml php8.3-zip \
+$APT install apache2 mariadb-server php8.3-fpm php8.3-mysql php8.3-curl php8.3-mbstring php8.3-gd php8.3-xml php8.3-zip php8.3-intl \
   composer git curl unzip openssl openssh-client cron certbot ufw fail2ban unattended-upgrades
 ln -sfn /usr/share/zoneinfo/Asia/Seoul /etc/localtime; echo Asia/Seoul > /etc/timezone
 
