@@ -4,15 +4,43 @@ GitHub `main` 에 코드가 올라오면 서버가 2분 안에 스스로 받아 
 
 ## 서버 만들기 (처음 한 번)
 
+### 카페24 (이지업 서버호스팅 등)
+
+1. 신청할 때 **Ubuntu 24.04**, 설치사항 **OS만 설치**를 고릅니다. 보안설정은 사용해도 됩니다.
+   이미 "OS+APM" 으로 받은 새 서버라면 두 번째 줄을 `RESET_APM=1 bash /root/bootstrap.sh` 로 실행합니다. 기존 웹서버·DB 는 `/root/apm-backup-*` 에 보관하고 제거합니다.
+2. 서버에 root 로 접속해 아래 두 줄을 실행합니다. 접속이 끊겨도 설치는 계속됩니다.
+
+```bash
+curl -fsSLo /root/bootstrap.sh https://raw.githubusercontent.com/whaleguard/virtual-office-platform/main/deploy/bootstrap.sh
+bash /root/bootstrap.sh
+```
+
+3. 끝나면 아래 Vultr 4번부터와 같습니다. 카페24 는 백업이 고객 책임이므로 업로드 사진까지 별도로 백업해야 합니다.
+
+### Vultr
+
 1. Vultr › Compute › Instances › Create Instance: Shared CPU, 위치 Seoul, RAM 2GB 이상, **Ubuntu 24.04 x64**.
 2. Additional Features 에서 Automatic Backups 는 켜 두고, **Cloud-Init User Data** 를 켜서 [`cloud-init.sh`](cloud-init.sh) 내용을 그대로 붙여넣습니다.
 3. Deploy 를 누르고 10분쯤 뒤 `http://서버IP/` 를 엽니다. 설치 기록은 서버의 `/var/log/goodps-setup.log`.
 4. 관리자 비밀번호는 서버 콘솔에서 `cat /root/goodps-admin.txt` 로 봅니다.
 5. 도메인 DNS 의 A 레코드(`@`, `www`)를 서버 IP 로 바꾸면 https 가 자동으로 적용됩니다.
    https 가 되기 전에는 실제 고객 정보를 넣지 마세요.
-6. 결제·알림톡 등 API 키는 `/var/www/goodps/shared/config.php` 에 넣습니다. 이 파일은 GitHub 에 올라가지 않고 새 버전을 설치해도 유지됩니다.
+6. 결제·알림톡 등 API 키는 `/srv/rooms/room01/shared/config.php` 에 넣습니다. 이 파일은 GitHub 에 올라가지 않고 새 버전을 설치해도 유지됩니다.
 
-## 설치 순서
+## 방 10개
+
+서버 한 대를 `room01`~`room10` 으로 나눕니다. 방마다 리눅스 계정, 폴더(`/srv/rooms/방이름`), PHP 프로세스, 데이터베이스가 따로 있어서 한 사이트가 해킹돼도 다른 방의 파일과 DB 는 읽지 못합니다. CPU·메모리는 함께 씁니다.
+
+- `room01` 은 굿파트너스페이스입니다. 아래 자동 설치와 되돌리기는 이 방에만 적용됩니다.
+- 나머지 방은 `www` 폴더에 PHP·HTML 파일을 넣고 도메인을 연결하면 됩니다. 도메인이 서버를 가리키면 https 가 자동 적용됩니다.
+
+| 명령 | 하는 일 |
+| --- | --- |
+| `rooms list` | 방, 도메인, 용량 |
+| `rooms info room02` | 폴더와 DB 정보 |
+| `rooms domain room02 example.com` | 도메인 연결 |
+
+## 설치 순서 (room01)
 
 | 단계 | 실패하면 |
 | --- | --- |
