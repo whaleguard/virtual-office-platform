@@ -28,8 +28,10 @@ $T = [
         'type' => ['분류', 'select', ['blog' => '블로그', 'resource' => '자료실', 'template' => '서류 템플릿', 'notice' => '공지']], 'title' => ['제목', 'text'], 'slug' => ['슬러그 (URL, 영문-숫자)', 'text'],
         'summary' => ['요약 (검색 설명)', 'text'], 'body' => ['본문 (## 제목, - 목록, **굵게**)', 'textarea'], 'thumb' => ['썸네일', 'image'], 'attachment' => ['첨부파일 (PDF/이미지)', 'file'], 'published' => ['공개', 'check'],
     ]],
-    'faqs' => ['title' => 'FAQ', 'order' => 'sort, id', 'list' => ['q' => '질문', 'featured' => '메인 노출'], 'search' => ['q', 'a'], 'fields' => [
-        'q' => ['질문', 'text'], 'a' => ['답변', 'textarea'], 'featured' => ['메인 상단 노출', 'check'], 'sort' => ['정렬', 'number'],
+    'faqs' => ['title' => 'FAQ', 'order' => 'sort, id', 'list' => ['q' => '질문', 'keywords' => '챗봇이 찾을 단어', 'featured' => '챗봇 첫 화면'], 'search' => ['q', 'a'], 'fields' => [
+        'q' => ['질문', 'text'], 'a' => ['답변', 'textarea'],
+        'keywords' => ['챗봇이 찾을 단어 (쉼표 구분, 두 글자 이상. 예: 해지,취소,환불)', 'textarea'], 'link_label' => ['답변 아래 버튼 이름 (비우면 없음)', 'text'], 'link_url' => ['버튼 주소 (예: /pricing.php)', 'text'],
+        'featured' => ['챗봇 첫 화면에 노출', 'check'], 'sort' => ['정렬', 'number'],
     ]],
     'reviews' => ['title' => '고객 후기', 'order' => 'sort, id', 'list' => ['company' => '회사', 'person' => '이름', 'body' => '후기', 'active' => '노출'], 'search' => ['company', 'body'], 'fields' => [
         'company' => ['회사명', 'text'], 'person' => ['이름/직함', 'text'], 'industry' => ['업종', 'text'], 'body' => ['후기', 'textarea'], 'photo' => ['사진', 'image'], 'sort' => ['정렬', 'number'], 'active' => ['노출', 'check'],
@@ -77,6 +79,7 @@ ad_head($cfg['title'], $t);
 if ($id || input('new')) {
     $r = $id ? row("SELECT * FROM `$t` WHERE id = ?", [$id]) : [];
     if ($id && !$r) redirect("/admin/crud.php?t=$t");
+    if (!$id && $t === 'faqs') $r = ['q' => (string) input('ask'), 'featured' => 0]; // 챗봇 질문에서 '답 만들기'
     ?>
     <div class="mp-head"><h1><?= e($cfg['title']) ?> <?= $id ? '수정' : '추가' ?></h1><a class="btn btn-sm btn-line" href="?t=<?= $t ?>">목록</a></div>
     <form method="post" enctype="multipart/form-data" class="panel ad-form" style="margin-top:0"><?= csrf_field() ?><input type="hidden" name="t" value="<?= $t ?>"><input type="hidden" name="id" value="<?= $id ?>">

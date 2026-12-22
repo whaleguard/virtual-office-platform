@@ -16,6 +16,51 @@
     a.addEventListener('click', function (e) { if (window.ChannelIO) { e.preventDefault(); window.ChannelIO('showMessenger'); } });
   });
 
+  // 자주 묻는 질문 챗봇
+  var bot = $('#bot');
+  if (bot) (function () {
+    var log = $('.bot-log', bot), form = $('.bot-f', bot), inp = $('input', form), opener = null, started = false, busy = false;
+    function el(tag, cls, text) { var n = document.createElement(tag); n.className = cls; if (text) n.textContent = text; return n; }
+    function add(n) { log.appendChild(n); log.scrollTop = log.scrollHeight; return n; }
+    function show(d) {
+      var m = add(el('div', 'bot-a')); m.appendChild(el('p', '', d.text));
+      if ((d.links || []).length) {
+        var ls = m.appendChild(el('div', 'bot-links'));
+        d.links.forEach(function (l) { var a = el('a', '', l.label); a.href = l.url; if (/^https?:/.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; } ls.appendChild(a); });
+      }
+      if ((d.chips || []).length) {
+        var cs = add(el('div', 'bot-chips'));
+        d.chips.forEach(function (c) { var b = el('button', '', c.label); b.type = 'button'; b.addEventListener('click', function () { ask({ id: c.id }, c.label); }); cs.appendChild(b); });
+      }
+      // 긴 답도 첫 줄부터 보이게
+      log.scrollTop = m.offsetTop - 60;
+    }
+    function ask(data, label) {
+      if (busy) return;
+      busy = true;
+      if (label) add(el('div', 'bot-q', label));
+      var wait = add(el('div', 'bot-a bot-wait', '답을 찾고 있어요'));
+      fetch('/api/chat.php', { method: 'POST', body: new URLSearchParams(data) }).then(function (r) { return r.json(); }).then(function (d) {
+        if (!d.text) throw 0;
+        wait.remove(); show(d);
+      }).catch(function () {
+        wait.remove(); show({ text: '지금은 답을 불러오지 못했어요. 잠시 후 다시 물어보시거나 문의를 남겨 주세요.', links: [{ label: '문의 남기기', url: '/inquiry.php?type=general' }] });
+      }).then(function () { busy = false; });
+    }
+    function close() { bot.hidden = true; document.body.classList.remove('bot-on'); if (opener) opener.focus(); }
+    $$('[data-bot-open]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        opener = b; bot.hidden = false; document.body.classList.add('bot-on');
+        if (!started) { started = true; ask({}); }
+        // 휴대폰에서는 자판이 추천 질문을 가리지 않게 입력칸을 자동으로 누르지 않음
+        if (window.matchMedia('(min-width:721px)').matches) inp.focus(); else $('.bot-x', bot).focus();
+      });
+    });
+    $('[data-bot-close]', bot).addEventListener('click', close);
+    bot.addEventListener('keydown', function (e) { if (e.key === 'Escape') close(); });
+    form.addEventListener('submit', function (e) { e.preventDefault(); var q = inp.value.trim(); if (!q || busy) return; inp.value = ''; ask({ q: q }, q); });
+  })();
+
   // 업종 확인 위젯
   $$('[data-industry-check]').forEach(function (form) {
     var inp = $('input', form), out = $('.check-result', form);
