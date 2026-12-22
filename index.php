@@ -45,7 +45,7 @@ page_head('', '', ['body_class' => 'home2 home3']);
       <span class="h3-tag">부산 동구 초량</span>
       <h1>집 주소는 집 주소로.<br><span class="hl">사업자 주소는 <?= e(preg_replace('/^.*\((.+)\).*$/u', '$1', setting('company_name')) ?: 'GPS') ?>로.<?= $uline ?></span></h1>
       <p class="h3-price">월 <?= number_format($pyM) ?>원부터 시작하세요.</p>
-      <p class="h3-sub">사업자등록에 필요한 주소부터 계약서,<br>우편물 관리까지. 필요한 것만 간편하게.</p>
+      <p class="h3-sub">사업자등록에 필요한 주소부터 계약서, <br>우편물 관리까지. 필요한 것만 간편하게.</p>
       <form class="h2-check h3-check" data-industry-check>
         <label class="lbl" for="biz-q">내 업종도 등록되나요?</label>
         <div class="h3-search">
@@ -56,21 +56,10 @@ page_head('', '', ['body_class' => 'home2 home3']);
         <div class="check-result" role="status" aria-live="polite"></div>
       </form>
     </div>
-    <div class="h3-mock" aria-hidden="true">
-      <div class="m-doc">
-        <div class="m-bar"><img src="/assets/img/gps-logo.svg" alt="" height="16"><span>내 계약</span></div>
-        <div class="m-done"><span class="ck"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></span><div><b>계약서 발급 완료</b><small>임대차계약서를 확인하고 저장하세요.</small></div></div>
-        <div class="m-table">
-          <b>비상주사무실 임대차계약서</b>
-          <dl><dt>임대인</dt><dd><?= e(brand()) ?></dd><dt>사업장 주소</dt><dd>선택 지점 주소</dd><dt>계약 기간</dt><dd>계약 정보 확인</dd></dl>
-        </div>
-        <div class="m-btn">계약서 다운로드</div>
-      </div>
-      <div class="m-phone">
-        <div class="ph-top"><span>10:30</span><i></i></div>
-        <div class="ph-title">카카오 알림톡</div>
-        <div class="ph-msg"><div class="ph-from"><img src="/assets/img/gps-symbol.svg" alt="" width="22" height="22">GPS</div><b>우편물이 도착했어요</b><p>고객님의 사업장으로<br>우편물이 도착했습니다.<br>내용을 확인해 주세요.</p><span>우편물 확인하기</span></div>
-      </div>
+    <div class="h3-film" data-film>
+      <video src="/assets/video/hero-guide.mp4?v=1" poster="/assets/video/hero-guide.jpg?v=1" width="1600" height="1280" autoplay muted loop playsinline preload="auto" aria-describedby="film-desc"></video>
+      <button type="button" class="film-btn" aria-label="영상 멈추기"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="i-play" d="M7 4v16l13-8z"/></svg></button>
+      <p class="sr-only" id="film-desc">이용 방법 영상입니다. 업종을 확인하고, 주소를 고르고, 결제한 뒤 서명하면 임대차계약서가 바로 나옵니다. 우편물이 도착하면 카카오 알림톡으로 알려 드립니다.</p>
     </div>
   </div>
 </section>
