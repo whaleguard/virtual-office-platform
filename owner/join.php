@@ -13,6 +13,7 @@ if (is_post()) {
     if (!preg_match('/^0\d{8,10}$/', preg_replace('/\D/', '', $d['phone']))) $errors[] = '연락처를 정확히 입력해 주세요. 새 고객 서명 링크가 이 번호로 가요.';
     if (!filter_var($d['email'], FILTER_VALIDATE_EMAIL)) $errors[] = '이메일을 정확히 입력해 주세요.';
     if (mb_strlen($d['password']) < 8) $errors[] = '비밀번호는 8자 이상으로 정해 주세요.';
+    if (!input('terms')) $errors[] = '제휴 파트너 이용약관에 동의해 주세요.';
     if (!input('agree')) $errors[] = '개인정보 수집·이용에 동의해 주세요.';
     if (input('website') !== '') $errors[] = '잘못된 요청입니다.';
     $space = $errors ? null : owner_space_input();
@@ -20,13 +21,14 @@ if (is_post()) {
     if (!$errors && $space) {
         try {
             [$lid, $uid] = landlord_signup($d, $space);
+            landlord_terms_agree((int) $lid);
             login_user($uid);
             flash('가입했어요. 공간을 확인하고 2영업일 안에 승인해 드릴게요. 승인되면 카톡으로 알려드려요.');
             redirect('/owner/');
         } catch (Throwable $e) { $errors[] = $e->getMessage(); }
     }
 }
-$share = (int) setting('landlord_default_share', '10');
+$share = (int) setting('landlord_default_share', '50');
 page_head('건물주 공간 등록', '건물의 빈 공간을 비상주사무실 주소지로 등록하세요. 손님 모집과 계약은 본사가 합니다.');
 ?>
 <section class="page-hero"><div class="wrap"><h1>건물주 공간 등록</h1><p>건물에 남는 공간이 있다면 비상주사무실 주소지로 등록해 보세요. 손님 모집, 계약, 결제는 본사가 하고 건물주님은 서명과 우편물 사진만 챙기시면 돼요.</p></div></section>
@@ -34,7 +36,7 @@ page_head('건물주 공간 등록', '건물의 빈 공간을 비상주사무실
   <div class="pt-why-grid">
     <div><b>건물주님이 하실 일</b><p>새 고객이 계약하면 카톡으로 오는 링크를 눌러 서명. 우편물이 오면 휴대폰으로 사진 찍어 올리기.</p></div>
     <div><b>본사가 하는 일</b><p>홈페이지에 공간 노출, 고객 모집·상담, 온라인 계약과 결제, 우편물 알림, 갱신과 만료 안내까지.</p></div>
-    <div><b>정산</b><p>매달 고객 결제액의 <?= $share ?>%(협의 가능)를 본사가 건물주님 계좌로 바로 보내드려요. 건물주 화면에서 지점별 손님 수와 금액을 언제든 볼 수 있어요.</p></div>
+    <div><b>정산</b><p>매달 고객 결제액에서 환불과 카드 수수료를 뺀 금액의 <?= $share ?>%를 본사가 건물주님 계좌로 보내드려요. 이번 달 매출은 다다음 달 <?= (int) setting('landlord_pay_day', '5') ?>일에 들어가요(30일 환불 기간 때문). 지점별 손님 수와 금액은 건물주 화면에서 언제든 볼 수 있어요.</p></div>
   </div>
   <ol class="pt-steps">
     <li><b>가입·공간 등록</b><span>아래 양식 작성</span></li>
@@ -67,6 +69,7 @@ page_head('건물주 공간 등록', '건물의 빈 공간을 비상주사무실
     <h3 class="pt-form-h">공간 정보</h3>
     <?= owner_space_fields() ?>
     <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <label class="chk"><input type="checkbox" name="terms" value="1"<?= input('terms') ? ' checked' : '' ?>> <a class="link-u" href="/owner/terms.php" target="_blank" rel="noopener">제휴 파트너 이용약관</a>을 읽었고 동의합니다. 가입 신청 후 본사가 승인하면 효력이 생겨요(약관 제5조).</label>
     <label class="chk"><input type="checkbox" name="agree" value="1"> 공간 확인과 정산을 위한 개인정보(이름·연락처·이메일·사업자 정보) 수집·이용에 동의합니다.</label>
     <button class="btn btn-navy btn-block" style="margin-top:12px">가입하고 공간 등록</button>
   </form>

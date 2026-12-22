@@ -67,7 +67,8 @@ $bs = (int) val('SELECT id FROM branches WHERE room_prefix = "BS"'); $bh = (int)
 foreach ([[$bs,'BS',$m2.'-08 10:00:00','year','corp'],[$bs,'BS',$m1.'-14 15:00:00','year','personal'],[$bs,'BS',$m1.'-22 11:30:00','month','personal'],[$bs,'BS',$m0.'-04 09:40:00','year','corp'],[$bs,'BS',$m0.'-11 16:20:00','year','personal'],[$bh,'HU',$m1.'-06 13:00:00','year','corp'],[$bh,'HU',$m0.'-09 10:30:00','month','corp']] as $i => $pl)
     $mk($pl[0], $pl[1], [['한빛무역','조한빛'],['소담공방','문소담'],['','배하율'],['그린로지스','홍그린'],['나래출판','송나래'],['아라마린','류아라'],['단비랩','노단비']][$i], $pl[2], $pl[3], $pl[4]);
 require_once dirname(__DIR__) . '/inc/landlord.php';
-[$lid] = landlord_create(['name' => '김정호', 'company_name' => '정호빌딩(주)', 'biz_no' => '601-81-24680', 'phone' => '01046461212', 'email' => 'owner@goodps.co.kr', 'share_type' => 'percent', 'share_value' => 10], [$b1, $bs, $bh]);
+[$lid] = landlord_create(['name' => '김정호', 'company_name' => '정호빌딩(주)', 'biz_no' => '601-81-24680', 'phone' => '01046461212', 'email' => 'owner@goodps.co.kr', 'share_type' => 'percent', 'share_value' => 50], [$b1, $bs, $bh]);
+landlord_terms_agree($lid); q('UPDATE landlords SET terms_agreed_at = ? WHERE id = ?', [$m2 . '-02 10:12:00', $lid]);
 update('users', ['password_hash' => password_hash('Owner2026!', PASSWORD_DEFAULT)], 'email = ?', ['owner@goodps.co.kr']);
 update('landlords', ['bank' => '부산은행', 'holder' => '정호빌딩(주)', 'account_masked' => '********3355', 'account_enc' => encrypt_str('1130023355')], 'id = ?', [$lid]);
 q('UPDATE branches SET capacity = 30 WHERE id = ?', [$b1]); q('UPDATE branches SET capacity = 50 WHERE id = ?', [$bs]); q('UPDATE branches SET capacity = 40 WHERE id = ?', [$bh]);
@@ -83,10 +84,17 @@ foreach ([['registered', 'CR-004', '부산지방국세청', 'high'], ['registere
     insert('mail_scans', ['photo' => '/assets/img/gps-mail.jpg', 'status' => $m[0], 'contract_id' => $cid, 'sender' => $m[2], 'ai_confidence' => $m[3], 'ai_note' => '건물주 사진 · ' . ($cid ? '글자 인식으로 찾음: 호수·상호 일치' : '미분류: 글자 인식으로 받는 고객을 못 찾았어요.'), 'landlord_id' => $lid, 'created_at' => date('Y-m-d H:i:s', strtotime('-' . ($k * 5 + 1) . ' hours'))]);
 }
 // 직접 가입한 건물주 (공간 승인 대기)
-landlord_signup(['name' => '이수민', 'company_name' => '', 'biz_no' => '', 'phone' => '01078781234', 'email' => 'sumin@example.com', 'password' => 'Owner2026!', 'ref_code' => 'CR'],
+[$lid2] = landlord_signup(['name' => '이수민', 'company_name' => '', 'biz_no' => '', 'phone' => '01078781234', 'email' => 'sumin@example.com', 'password' => 'Owner2026!', 'ref_code' => 'CR'],
     ['region' => '부산', 'name' => '', 'address' => '부산 동구 중앙대로 214', 'address_detail' => '5층 501호', 'capacity' => 20, 'has_meeting_room' => true, 'description' => '부산역 도보 5분. 1층 무인 택배함 있어요.', 'image' => '/assets/img/gps-office.jpg']);
+landlord_terms_agree((int) $lid2);
+// 약관 제9조: 결제액 − 환불 − PG 실비의 50%, 익익월 5일 지급. 11월 결제 1건 환불, 10월은 지급 후 환불 1건(→ 11월 정산에서 공제)
+$lb = landlord_branch_ids($lid);
+$rf = val('SELECT pm.id FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id IN (' . implode(',', $lb) . ') AND pm.status = "done" AND pm.paid_at LIKE ? ORDER BY pm.amount LIMIT 1', [$m1 . '%']);
+if ($rf) update('payments', ['status' => 'refunded'], 'id = ?', [$rf]);
 landlord_settle_build($m2); foreach (rows('SELECT id FROM landlord_settlements WHERE month = ?', [$m2]) as $s) landlord_settle_confirm((int) $s['id']);
-q('UPDATE landlord_settlements SET status = "transferred", transferred_at = ? WHERE month = ?', [$m1 . '-10 14:00:00', $m2]);
-landlord_settle_build($m1); foreach (rows('SELECT id FROM landlord_settlements WHERE month = ?', [$m1]) as $s) landlord_settle_confirm((int) $s['id']);
+q('UPDATE landlord_settlements SET status = "transferred", transferred_at = CONCAT(pay_date, " 14:00:00") WHERE month = ?', [$m2]);
+$late = val('SELECT pm.id FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id IN (' . implode(',', $lb) . ') AND pm.status = "done" AND pm.paid_at LIKE ? ORDER BY pm.amount LIMIT 1', [$m2 . '%']);
+if ($late) update('payments', ['status' => 'refunded'], 'id = ?', [$late]);
+landlord_settle_build($m1);
 landlord_settle_build($m0);
 echo "partners $p1 $p2 $p3 landlord $lid\n";

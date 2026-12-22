@@ -6,10 +6,11 @@ $month = preg_match('/^\d{4}-\d{2}$/', (string) input('m')) && input('m') <= dat
 $st = landlord_branch_stats((int) $l['id'], $month);
 $pendingSign = array_column(rows('SELECT branch_id, COUNT(*) n FROM landlord_tenant_signs WHERE landlord_id = ? AND status = "pending" GROUP BY branch_id', [$l['id']]), 'n', 'branch_id');
 $review = rows('SELECT * FROM branches WHERE landlord_id = ? AND review_status <> "approved"', [$l['id']]);
-$tot = ['tenants' => 0, 'new_n' => 0, 'gross' => 0, 'cap' => 0];
-foreach ($st as $b) { $tot['tenants'] += $b['tenants']; $tot['new_n'] += $b['new_n']; $tot['gross'] += $b['gross']; $tot['cap'] += (int) $b['capacity']; }
+$tot = ['tenants' => 0, 'new_n' => 0, 'gross' => 0, 'refund' => 0, 'cap' => 0];
+foreach ($st as $b) { $tot['tenants'] += $b['tenants']; $tot['new_n'] += $b['new_n']; $tot['gross'] += $b['gross']; $tot['refund'] += $b['refund']; $tot['cap'] += (int) $b['capacity']; }
 $s = row('SELECT * FROM landlord_settlements WHERE landlord_id = ? AND month = ?', [$l['id'], $month]);
-$share = $s ? (int) $s['share'] : landlord_share_amount($l, $tot['gross'], count($st));
+$share = $s ? (int) $s['share'] : landlord_share_amount($l, $tot['gross'], count($st), $tot['refund']);
+$payDate = $s && $s['pay_date'] ? $s['pay_date'] : landlord_pay_date($month);
 $mLabel = (int) substr($month, 5) . '월';
 $isNow = $month === date('Y-m');
 $bid = (int) input('b');
@@ -26,8 +27,8 @@ lo_head('입점 현황', 'home', $l);
 <?php if ($ps = array_sum($pendingSign)): ?><div class="flash flash-err" style="margin:0 0 16px">새 고객 <?= (int) $ps ?>명의 주소지 사용 승낙서에 서명해 주세요. <a class="link-u" href="/owner/contracts.php">서명하러 가기</a></div><?php endif; ?>
 <div class="kpis">
   <div class="kpi"><div class="l"><?= $mLabel ?> <?= $isNow ? '현재' : '말' ?> 입점 업체</div><div class="v"><?= number_format($tot['tenants']) ?>곳</div><div class="s"><?= $tot['cap'] ? '수용 ' . $tot['cap'] . '곳 중 ' . round($tot['tenants'] / max(1, $tot['cap']) * 100) . '%' : count($st) . '개 지점' ?> · <?= $mLabel ?> 신규 <?= $tot['new_n'] ?></div></div>
-  <div class="kpi"><div class="l"><?= $mLabel ?> 결제 금액</div><div class="v"><?= won($tot['gross']) ?></div><div class="s">고객이 낸 이용료 합계 (VAT 포함)</div></div>
-  <div class="kpi"><div class="l"><?= $mLabel ?> 정산금</div><div class="v"><?= won($share) ?></div><div class="s"><?= e(landlord_share_label($l)) ?> · <?= $s ? strip_tags(badge($s['status'])) : ($isNow ? '매일 새로 집계' : '집계 전') ?></div></div>
+  <div class="kpi"><div class="l"><?= $mLabel ?> 결제 금액</div><div class="v"><?= won($tot['gross']) ?></div><div class="s">고객이 낸 이용료 합계 (VAT 포함)<?= $tot['refund'] ? ' · 환불 ' . won($tot['refund']) : '' ?></div></div>
+  <div class="kpi"><div class="l"><?= $mLabel ?> 정산금</div><div class="v"><?= won($share) ?></div><div class="s"><?= e(landlord_share_label($l)) ?> · <?= $s ? strip_tags(badge($s['status'])) : ($isNow ? '매일 새로 집계' : '집계 전') ?> · <?= date('n월 j일', strtotime($payDate)) ?> 지급</div></div>
 </div>
 <section class="panel"><div class="panel-head"><h2>지점별 현황 · <?= date('Y년 n월', strtotime($month . '-01')) ?></h2></div>
   <div class="tbl-wrap"><table class="tbl"><thead><tr><th>지점</th><th>입점 업체</th><th>입점률</th><th>신규</th><th>결제 건수</th><th>결제 금액</th><th>정산금</th><th>계약 서명</th></tr></thead><tbody>
@@ -37,7 +38,7 @@ lo_head('입점 현황', 'home', $l);
     <td><b><?= (int) $b['tenants'] ?></b>곳<?= $b['capacity'] ? ' <span class="muted">/ ' . (int) $b['capacity'] . '</span>' : '' ?></td>
     <td><?php if ($b['capacity']): $r = min(100, round($b['tenants'] / max(1, $b['capacity']) * 100)); ?><div class="lo-bar" role="img" aria-label="입점률 <?= $r ?>%"><span style="width:<?= $r ?>%"></span></div><small><?= $r ?>%</small><?php else: ?><span class="muted">-</span><?php endif; ?></td>
     <td><?= (int) $b['new_n'] ?></td><td><?= (int) $b['pay_n'] ?></td><td><?= won($b['gross']) ?></td>
-    <td><b><?= won(landlord_share_amount($l, (int) $b['gross'], 1)) ?></b></td>
+    <td><b><?= won(landlord_share_amount($l, (int) $b['gross'], 1, (int) $b['refund'])) ?></b></td>
     <td><?= $wait ? '<a class="badge badge-amber" href="/owner/contracts.php">' . $wait . '건 서명 필요</a>' : '<span class="badge badge-green">모두 완료</span>' ?></td>
   </tr><?php endforeach; ?>
   <?php if (count($st) > 1): ?><tr class="lo-sum"><td><b>합계</b></td><td><b><?= $tot['tenants'] ?></b>곳</td><td></td><td><?= $tot['new_n'] ?></td><td></td><td><b><?= won($tot['gross']) ?></b></td><td><b><?= won($share) ?></b></td><td></td></tr><?php endif; ?>

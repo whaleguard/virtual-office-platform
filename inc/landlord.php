@@ -13,7 +13,7 @@
 function landlord_share_label(array $l): string
 {
     return match ($l['share_type']) {
-        'percent' => '결제액의 ' . (int) $l['share_value'] . '%',
+        'percent' => '정산 대상 금액의 ' . (int) $l['share_value'] . '%',
         'fixed' => '지점당 월 ' . won($l['share_value']),
         default => '정산 없음',
     };
@@ -84,7 +84,7 @@ function landlord_signup(array $d, array $space): array
     db()->beginTransaction();
     try {
         $lid = insert('landlords', ['name' => $d['name'], 'company_name' => (string) $d['company_name'], 'biz_no' => (string) $d['biz_no'], 'phone' => $d['phone'], 'email' => $email,
-            'share_type' => 'percent', 'share_value' => (int) setting('landlord_default_share', '10'), 'status' => 'pending', 'referrer_partner_id' => $ref]);
+            'share_type' => 'percent', 'share_value' => (int) setting('landlord_default_share', '50'), 'status' => 'pending', 'referrer_partner_id' => $ref]);
         $uid = create_user(['email' => $email, 'name' => $d['name'], 'phone' => $d['phone'], 'password' => $d['password']]);
         update('users', ['role' => 'landlord', 'landlord_id' => $lid], 'id = ?', [$uid]);
         $bid = landlord_add_space($lid, $space);
@@ -196,6 +196,29 @@ function landlord_tenant_sign(array $s, string $name, string $img): void
     update('landlord_tenant_signs', ['status' => 'signed', 'signed_at' => date('Y-m-d H:i:s'), 'sign_name' => $name, 'sign_image' => $img, 'sign_ip' => client_ip(), 'sign_hash' => $hash], 'id = ?', [$s['id']]);
 }
 
+/* ===== 제휴 파트너 이용약관 ===== */
+
+function partner_terms_text(): string
+{
+    $t = trim((string) setting('partner_terms_body'));
+    return $t !== '' ? $t : (string) @file_get_contents(dirname(__DIR__) . '/install/partner_terms.md');
+}
+
+function partner_terms_version(): string
+{
+    return substr(hash('sha256', partner_terms_text()), 0, 12);
+}
+
+function landlord_terms_agree(int $lid): void
+{
+    update('landlords', ['terms_version' => partner_terms_version(), 'terms_agreed_at' => date('Y-m-d H:i:s'), 'terms_ip' => client_ip()], 'id = ?', [$lid]);
+}
+
+function landlord_terms_ok(array $l): bool
+{
+    return !empty($l['terms_agreed_at']) && $l['terms_version'] === partner_terms_version();
+}
+
 /* ===== 현황 · 정산 ===== */
 
 /** 지점별 현황 (월 기준): 입점(계약중) 업체 수, 그 달 신규, 그 달 결제 건수·금액 */
@@ -206,14 +229,51 @@ function landlord_branch_stats(int $lid, string $month): array
     return rows('SELECT b.id, b.name, b.capacity, b.address, b.address_detail, b.active, b.review_status,
         (SELECT COUNT(*) FROM contracts c WHERE c.branch_id = b.id AND c.status IN ("active","ended") AND c.start_date <= ? AND c.end_date >= ?) tenants,
         (SELECT COUNT(*) FROM contracts c WHERE c.branch_id = b.id AND c.status IN ("active","ended") AND c.start_date >= ? AND c.start_date < ?) new_n,
-        (SELECT COUNT(*) FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id = b.id AND pm.status = "done" AND pm.paid_at >= ? AND pm.paid_at < ?) pay_n,
-        (SELECT COALESCE(SUM(pm.amount),0) FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id = b.id AND pm.status = "done" AND pm.paid_at >= ? AND pm.paid_at < ?) gross
-        FROM branches b WHERE b.landlord_id = ? AND b.review_status = "approved" ORDER BY b.id', [$asOf, $asOf, $from, $to, $from, $to, $from, $to, $lid]);
+        (SELECT COUNT(*) FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id = b.id AND pm.status IN ("done","refunded") AND pm.paid_at >= ? AND pm.paid_at < ?) pay_n,
+        (SELECT COALESCE(SUM(pm.amount),0) FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id = b.id AND pm.status IN ("done","refunded") AND pm.paid_at >= ? AND pm.paid_at < ?) gross,
+        (SELECT COALESCE(SUM(pm.amount),0) FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id = b.id AND pm.status = "refunded" AND pm.paid_at >= ? AND pm.paid_at < ?) refund
+        FROM branches b WHERE b.landlord_id = ? AND b.review_status = "approved" ORDER BY b.id', [$asOf, $asOf, $from, $to, $from, $to, $from, $to, $from, $to, $lid]);
 }
 
-function landlord_share_amount(array $l, int $gross, int $branches): int
+/**
+ * 약관 제9조: 정산 대상 금액 = 결제액 − 환불액 − PG 실비, 건물주 몫 = 정산 대상 금액 × 비율(기본 50%).
+ * 고정액 방식은 지점당 월 고정액.
+ */
+function landlord_share_calc(array $l, int $gross, int $refund, int $branches): array
 {
-    return match ($l['share_type']) { 'percent' => (int) round($gross * (int) $l['share_value'] / 100), 'fixed' => (int) $l['share_value'] * $branches, default => 0 };
+    $paid = max(0, $gross - $refund);
+    $pg = (int) round($paid * (float) setting('partner_pg_rate', '3.0') / 100);
+    $net = $paid - $pg;
+    $share = match ($l['share_type']) { 'percent' => (int) round($net * (int) $l['share_value'] / 100), 'fixed' => (int) $l['share_value'] * $branches, default => 0 };
+    return ['refund' => $refund, 'pg_fee' => $pg, 'net' => $net, 'share' => $share];
+}
+
+function landlord_share_amount(array $l, int $gross, int $branches, int $refund = 0): int
+{
+    return landlord_share_calc($l, $gross, $refund, $branches)['share'];
+}
+
+/** 정산월 → 지급일 (익익월 N일, 주말이면 다음 월요일) */
+function landlord_pay_date(string $month): string
+{
+    $d = strtotime($month . '-01 +2 month') + ((int) setting('landlord_pay_day', '5') - 1) * 86400;
+    while ((int) date('N', $d) >= 6) $d += 86400;
+    return date('Y-m-d', $d);
+}
+
+/** 이미 확정·지급된 달에 뒤늦게 생긴 환불 → 다음 정산에서 공제할 금액 */
+function landlord_late_refunds(array $l, string $beforeMonth): array
+{
+    $adj = 0; $notes = [];
+    foreach (rows('SELECT * FROM landlord_settlements WHERE landlord_id = ? AND month < ? AND status IN ("confirmed","transferred")', [$l['id'], $beforeMonth]) as $old) {
+        $st = landlord_branch_stats((int) $l['id'], $old['month']);
+        $nowRefund = array_sum(array_map('intval', array_column($st, 'refund')));
+        $late = $nowRefund - (int) $old['refund'];
+        if ($late <= 0) continue;
+        $c = landlord_share_calc($l, $late, 0, 0);
+        if ($l['share_type'] === 'percent') { $adj -= $c['share']; $notes[] = $old['month'] . ' 환불 ' . won($late); }
+    }
+    return ['adjust' => $adj, 'note' => implode(', ', $notes)];
 }
 
 function landlord_settle_build(string $month, ?int $only = null): int
@@ -224,8 +284,15 @@ function landlord_settle_build(string $month, ?int $only = null): int
         if ($s && $s['status'] !== 'draft') continue;
         $st = landlord_branch_stats((int) $l['id'], $month);
         if (!$st && !$s) continue;
-        $g = array_sum(array_map('intval', array_column($st, 'gross'))); $pn = array_sum(array_map('intval', array_column($st, 'pay_n'))); $nb = count($st);
-        $d = ['pay_count' => $pn, 'gross' => $g, 'share' => landlord_share_amount($l, $g, $nb), 'basis' => landlord_share_label($l) . ($l['share_type'] === 'fixed' ? " × {$nb}곳" : '')];
+        $g = array_sum(array_map('intval', array_column($st, 'gross'))); $rf = array_sum(array_map('intval', array_column($st, 'refund')));
+        $pn = array_sum(array_map('intval', array_column($st, 'pay_n'))); $nb = count($st);
+        $c = landlord_share_calc($l, $g, $rf, $nb);
+        // 지급 뒤 생긴 환불은 가장 이른 미확정 달 정산에서 한 번만 공제
+        $earlier = (int) val('SELECT COUNT(*) FROM landlord_settlements WHERE landlord_id = ? AND month < ? AND status = "draft"', [$l['id'], $month]);
+        $late = $earlier ? ['adjust' => 0, 'note' => ''] : landlord_late_refunds($l, $month);
+        $d = ['pay_count' => $pn, 'gross' => $g, 'refund' => $rf, 'pg_fee' => $c['pg_fee'], 'net' => $c['net'], 'adjust' => $late['adjust'], 'adjust_note' => $late['note'],
+            'share' => max(0, $c['share'] + $late['adjust']), 'pay_date' => landlord_pay_date($month),
+            'basis' => landlord_share_label($l) . ($l['share_type'] === 'fixed' ? " × {$nb}곳" : '')];
         if ($s) update('landlord_settlements', $d, 'id = ?', [$s['id']]); else insert('landlord_settlements', $d + ['landlord_id' => $l['id'], 'month' => $month]);
         $n++;
     }
@@ -234,12 +301,29 @@ function landlord_settle_build(string $month, ?int $only = null): int
 
 function landlord_settle_confirm(int $sid): bool
 {
+    $s0 = row('SELECT landlord_id, month FROM landlord_settlements WHERE id = ? AND status = "draft"', [$sid]);
+    if (!$s0) return false;
+    landlord_settle_build($s0['month'], (int) $s0['landlord_id']);
     $s = row('SELECT s.*, l.name, l.phone FROM landlord_settlements s JOIN landlords l ON l.id = s.landlord_id WHERE s.id = ? AND s.status = "draft"', [$sid]);
     if (!$s) return false;
     update('landlord_settlements', ['status' => 'confirmed', 'confirmed_at' => date('Y-m-d H:i:s')], 'id = ?', [$sid]);
-    alimtalk('landlord_settle', $s['phone'], ['건물주명' => $s['name'], '정산월' => $s['month'], '정산금' => won($s['share'])], null,
-        "[" . brand() . "] {$s['name']}님, {$s['month']} 정산금 " . won($s['share']) . "이 확정됐어요. 다음 달 " . (int) setting('partner_pay_day', '10') . "일에 본사에서 바로 보내드려요.");
+    // 공제한 늦은 환불은 해당 달 기록에 반영해 두 번 빼지 않게
+    if ((int) $s['adjust'] !== 0) {
+        foreach (rows('SELECT * FROM landlord_settlements WHERE landlord_id = ? AND month < ? AND status IN ("confirmed","transferred")', [$s['landlord_id'], $s['month']]) as $old) {
+            $st = landlord_branch_stats((int) $s['landlord_id'], $old['month']);
+            update('landlord_settlements', ['refund' => array_sum(array_map('intval', array_column($st, 'refund')))], 'id = ?', [$old['id']]);
+        }
+    }
+    $pd = $s['pay_date'] ?: landlord_pay_date($s['month']);
+    alimtalk('landlord_settle', $s['phone'], ['건물주명' => $s['name'], '정산월' => $s['month'], '정산금' => won($s['share']), '지급일' => date('n월 j일', strtotime($pd))], null,
+        "[" . brand() . "] {$s['name']}님, {$s['month']} 정산금 " . won($s['share']) . "이 확정됐어요. " . date('n월 j일', strtotime($pd)) . "까지 본사에서 바로 보내드려요.");
     return true;
+}
+
+/** 정산 확정 대상: 환불 보장 30일이 지난 달 (익익월 1일부터) */
+function landlord_confirmable_month(): string
+{
+    return date('Y-m', strtotime(date('Y-m-01') . ' -2 month'));
 }
 
 /** 이름 가운데 가리기: 스튜디오하루 → 스튜**루 */
@@ -265,7 +349,7 @@ function lo_head(string $title, string $active, array $l): void
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 건물주 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=10"><link rel="stylesheet" href="/assets/css/admin.css?v=8">
+<link rel="stylesheet" href="/assets/css/app.css?v=10"><link rel="stylesheet" href="/assets/css/admin.css?v=9">
 </head><body class="ad pt">
 <?php if ($isHq): ?><div class="pt-hq">본사에서 <b><?= e($l['name']) ?></b> 건물주 화면을 보고 있어요 · <a href="/admin/landlords.php?id=<?= (int) $l['id'] ?>">본사 관리자로 돌아가기</a></div><?php endif; ?>
 <header class="ad-top">
@@ -280,6 +364,7 @@ function lo_head(string $title, string $active, array $l): void
 </header>
 <main class="mp-main ad-main" id="main">
 <?php if ($f = flash()): ?><div class="flash flash-<?= e($f['type']) ?>" style="margin:0 0 16px" role="status"><?= e($f['msg']) ?></div><?php endif; ?>
+<?php if (!landlord_terms_ok($l) && $active !== 'terms'): ?><div class="flash flash-err" style="margin:0 0 16px"><?= empty($l['terms_agreed_at']) ? '제휴 파트너 이용약관에 아직 동의하지 않으셨어요.' : '제휴 파트너 이용약관이 바뀌었어요.' ?> <a class="link-u" href="/owner/terms.php">약관 보고 동의하기</a></div><?php endif; ?>
 <?php
 }
 

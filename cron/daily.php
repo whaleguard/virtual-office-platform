@@ -37,14 +37,20 @@ q('DELETE FROM gov_items WHERE end_date < DATE_SUB(CURDATE(), INTERVAL 30 DAY)')
 //    확정일: 지난달 집계중 정산 자동 확정 + 지사 알림톡 (사이트 설정에서 끌 수 있음)
 $lastMonth = date('Y-m', strtotime(date('Y-m-01') . ' -1 month'));
 $out[] = 'partner settle (this month): ' . partner_settle_build(date('Y-m'));
-$out[] = 'landlord settle (this month): ' . landlord_settle_build(date('Y-m'));
 $confirmDay = max(1, min(28, (int) setting('partner_confirm_day', '5')));
-if ((int) date('j') <= $confirmDay) { $out[] = 'partner settle (last month): ' . partner_settle_build($lastMonth); $out[] = 'landlord settle (last month): ' . landlord_settle_build($lastMonth); }
+if ((int) date('j') <= $confirmDay) $out[] = 'partner settle (last month): ' . partner_settle_build($lastMonth);
 if ((int) date('j') >= $confirmDay && setting('partner_auto_confirm', '1') === '1') {
     $n = 0;
     foreach (rows('SELECT id FROM partner_settlements WHERE status = "draft" AND month <= ?', [$lastMonth]) as $s) $n += partner_settle_confirm((int) $s['id']) ? 1 : 0;
-    foreach (rows('SELECT id FROM landlord_settlements WHERE status = "draft" AND month <= ?', [$lastMonth]) as $s) $n += landlord_settle_confirm((int) $s['id']) ? 1 : 0;
-    $out[] = 'partner/landlord settle confirmed: ' . $n;
+    $out[] = 'partner settle confirmed: ' . $n;
+}
+// 건물주 정산 (약관 제9조): 이번 달·지난달은 매일 다시 집계(환불 반영), 30일 환불 기간이 지난 달은 익익월 1일에 확정 → 5일까지 지급
+$out[] = 'landlord settle (this/last month): ' . landlord_settle_build(date('Y-m')) . '/' . landlord_settle_build($lastMonth);
+if (setting('partner_auto_confirm', '1') === '1') {
+    $n = 0; $cm = landlord_confirmable_month();
+    landlord_settle_build($cm);
+    foreach (rows('SELECT id FROM landlord_settlements WHERE status = "draft" AND month <= ?', [$cm]) as $s) $n += landlord_settle_confirm((int) $s['id']) ? 1 : 0;
+    $out[] = 'landlord settle confirmed: ' . $n;
 }
 // 건물주 서명 대기 2일 넘은 계약은 링크 다시 보내기 (3일 간격, 최대 3번)
 foreach (rows('SELECT contract_id FROM landlord_tenant_signs WHERE status = "pending" AND created_at < DATE_SUB(NOW(), INTERVAL 2 DAY) AND (reminded_at IS NULL OR reminded_at < DATE_SUB(NOW(), INTERVAL 3 DAY)) AND created_at > DATE_SUB(NOW(), INTERVAL 11 DAY)') as $r) landlord_request_sign((int) $r['contract_id'], true);
