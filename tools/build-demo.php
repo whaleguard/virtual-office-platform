@@ -63,7 +63,7 @@ foreach ($P as $k => $v) { $p = strtok($k, '?'); if (!isset($byPath[$p])) $byPat
 $byPath['/partner/index.php'] = 'partner-home.html'; $byPath['/owner/index.php'] = 'owner-home.html'; $byPath['/reset.php'] = 'partner-login.html';
 $byPath['/mypage/index.php'] = 'mypage.html'; $byPath['/admin/index.php'] = 'admin.html'; $byPath['/contract/index.php'] = 'contract.html';
 $byPath['/contract/sign.php'] = 'mypage-contracts.html'; $byPath['/contract/pay.php'] = 'mypage-billing.html'; $byPath['/q.php'] = 'mypage-quotes.html';
-$byPath['/mypage/card.php'] = 'mypage-billing.html'; $byPath['/logout.php'] = 'index.html'; $byPath['/oauth/kakao.php'] = 'mypage.html'; $byPath['/oauth/naver.php'] = 'mypage.html';
+$byPath['/mypage/card.php'] = 'mypage-billing.html'; $byPath['/logout.php'] = 'index.html'; $byPath['/oauth/kakao.php'] = 'mypage.html'; $byPath['/oauth/naver.php'] = 'mypage.html'; $byPath['/oauth/google.php'] = 'mypage.html';
 
 $ind = file_get_contents($INDJSON);
 $banner = '<div style="background:#D4A24C;color:#0B1626;font:700 12px/28px sans-serif;text-align:center">데모 화면 · 입력·저장은 실제로 처리되지 않습니다</div>';

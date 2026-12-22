@@ -1,6 +1,6 @@
 <?php
 /** 지역 탭 + 카카오맵 + 지점 리스트. $mapRegions (region => branches[]), $mapFirst 필요 */
-$jsKey = cfg('kakao.js_key', '');
+$jsKey = api_key('kakao.js_key');
 $mapData = [];
 foreach ($mapRegions as $reg => $list) {
     foreach ($list as $b) {
@@ -14,7 +14,7 @@ foreach ($mapRegions as $reg => $list) {
   <?php endforeach; ?>
 </div>
 <div class="br-wrap">
-  <div class="br-map" id="br-map"><div class="br-map-ph"><?= $jsKey ? '지도를 불러오는 중…' : '카카오맵 JS 키를 설정하면 지도가 표시됩니다 (config.php › kakao.js_key)' ?></div></div>
+  <div class="br-map" id="br-map"><div class="br-map-ph"><?= $jsKey ? '지도를 불러오는 중…' : '지도를 준비하고 있어요' ?></div></div>
   <div class="br-list" id="br-list" aria-live="polite"></div>
 </div>
 <script>

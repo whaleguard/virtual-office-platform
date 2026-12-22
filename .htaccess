@@ -10,6 +10,7 @@ AddDefaultCharset UTF-8
   RewriteRule ^(inc|storage)(/|$) - [F,L]
   RewriteRule ^(config\.php|config\.sample\.php|README\.md|\.git) - [F,L]
   RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  RewriteRule ^robots\.txt$ robots.php [L]
   ErrorDocument 404 /404.php
 </IfModule>
 
