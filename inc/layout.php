@@ -110,7 +110,7 @@ function page_foot(array $opt = []): void
   <?php if ($fGo): ?><a class="fab-go" href="/contract/">2분 만에 계약하기</a><?php endif; ?>
 </div>
 <?php endif; ?>
-<script src="/assets/js/app.js?v=1" defer></script>
+<script src="/assets/js/app.js?v=2" defer></script>
 <?php if ($chKey): ?>
 <script>(function(){var w=window;if(w.ChannelIO)return;var ch=function(){ch.c(arguments)};ch.q=[];ch.c=function(a){ch.q.push(a)};w.ChannelIO=ch;var s=document.createElement('script');s.async=true;s.src='https://cdn.channel.io/plugin/ch-plugin-web.js';document.head.appendChild(s);})();ChannelIO('boot',{pluginKey:<?= json_encode($chKey) ?>});</script>
 <?php endif; ?>
