@@ -349,7 +349,7 @@ function lo_head(string $title, string $active, array $l): void
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 건물주 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=14"><link rel="stylesheet" href="/assets/css/admin.css?v=10">
+<link rel="stylesheet" href="/assets/css/app.css?v=15"><link rel="stylesheet" href="/assets/css/admin.css?v=10">
 </head><body class="ad pt">
 <?php if ($isHq): ?><div class="pt-hq">본사에서 <b><?= e($l['name']) ?></b> 건물주 화면을 보고 있어요 · <a href="/admin/landlords.php?id=<?= (int) $l['id'] ?>">본사 관리자로 돌아가기</a></div><?php endif; ?>
 <header class="ad-top">
@@ -370,7 +370,7 @@ function lo_head(string $title, string $active, array $l): void
 
 function lo_foot(): void
 {
-    echo '</main><script src="/assets/js/app.js?v=3" defer></script></body></html>';
+    echo '</main><script src="/assets/js/app.js?v=4" defer></script></body></html>';
 }
 
 /** 서명 패드 (고객 계약서 서명 화면과 같은 방식) */

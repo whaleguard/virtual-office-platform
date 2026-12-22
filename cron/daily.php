@@ -64,5 +64,8 @@ q('UPDATE partners SET end_date = DATE_ADD(end_date, INTERVAL 1 YEAR) WHERE stat
 // 6) 만료된 비밀번호 재설정 토큰 정리
 q('DELETE FROM password_resets WHERE expires_at < NOW()');
 
+// 7) 챗봇이 답을 못 한 질문은 90일만 보관
+q('DELETE FROM chat_misses WHERE last_at < DATE_SUB(NOW(), INTERVAL 90 DAY)');
+
 $out[] = 'done';
 echo implode("\n", $out) . "\n";
