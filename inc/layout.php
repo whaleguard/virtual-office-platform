@@ -35,7 +35,7 @@ function page_head(string $title, string $desc = '', array $opt = []): void
 <link rel="canonical" href="<?= e($canon) ?>">
 <meta property="og:url" content="<?= e($canon) ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=11">
+<link rel="stylesheet" href="/assets/css/app.css?v=12">
 <?= $opt['head'] ?? '' ?>
 </head>
 <body class="<?= e($opt['body_class'] ?? '') ?>">
