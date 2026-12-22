@@ -6,7 +6,7 @@ umask 022
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 CONF=/etc/goodps/deploy.conf; DBCNF=/etc/goodps/db.cnf; DB=goodps
-B=/var/www/goodps; REPO=/var/lib/goodps/repo.git
+B=/srv/rooms/room01; RU=room01; REPO=/var/lib/goodps/repo.git
 ST=/var/lib/goodps-state          # failed: 다시 시도하지 않을 커밋, switching: 교체 도중 표시
 BK=/var/backups/goodps; LOG=/var/log/goodps.log
 MAINT=$B/shared/maintenance.on; STATUS=$B/public/deploy-status.json
@@ -16,13 +16,14 @@ REASON=''
 [ "$(id -u)" = 0 ] || { echo 'root 로 실행하세요.'; exit 1; }
 [ -f $CONF ] || { echo "$CONF 이 없습니다. setup.sh 를 먼저 실행하세요."; exit 1; }
 . $CONF
+nameof() { NAME=${DOMAIN:-${WANT_DOMAIN:-$(hostname -I | awk '{print $1}')}}; }; nameof
 
 log() { echo "[$(date '+%F %T')] $*" | tee -a $LOG; }
 fail() { REASON=$1; log "실패: $1"; return 1; }
 as_repo() { (cd /var/lib/goodps && runuser -u goodps -- env HOME=/var/lib/goodps GIT_SSH_COMMAND='ssh -o StrictHostKeyChecking=accept-new -o BatchMode=yes' "$@"); }
 as_app() { mariadb --defaults-extra-file=$DBCNF $DB "$@"; }
 rev() { cat "$1/REVISION" 2>/dev/null; }
-set_conf() { sed -i "s|^$1=.*|$1=$2|" $CONF; . $CONF; }
+set_conf() { sed -i "s|^$1=.*|$1=$2|" $CONF; . $CONF; nameof; }
 point() { ln -sfn "$2" "$B/.$1.tmp" && mv -T "$B/.$1.tmp" "$B/$1"; }
 reload_php() { systemctl reload $FPM; }
 lock() { exec 9>/run/goodps.lock; flock -w "$1" 9; }
@@ -79,7 +80,7 @@ check() { # 이름 주소 [curl 옵션...]
 }
 check_candidate() { point candidate "$REL" && reload_php && sleep 1 && check '공개 전' http://127.0.0.1:8081; }
 check_live() {
-  if [ -n "$DOMAIN" ]; then check '공개 후' "https://$DOMAIN" --resolve "$DOMAIN:443:127.0.0.1"; else check '공개 후' http://127.0.0.1; fi
+  if [ -n "$DOMAIN" ]; then check '공개 후' "https://$DOMAIN" --resolve "$DOMAIN:443:127.0.0.1"; else check '공개 후' "http://$NAME" --resolve "$NAME:80:127.0.0.1"; fi
 }
 
 pending() { # 아직 실행하지 않은 install/migrations/*.sql
@@ -196,9 +197,9 @@ first_install() {
   local f pw
   if [ ! -f $B/shared/config.php ]; then
     pw=$(LC_ALL=C tr -dc 'a-hjkmnp-z2-9' < /dev/urandom | head -c 16)
-    SITE_URL="http://$(hostname -I | awk '{print $1}')" DB_NAME=$DB DB_USER=$DB DB_PASS=$(sed -n 's/^password=//p' $DBCNF) ADMIN_EMAIL=$ADMIN_EMAIL ADMIN_PASS=$pw \
+    SITE_URL="http://$NAME" DB_NAME=$DB DB_USER=$DB DB_PASS=$(sed -n 's/^password=//p' $DBCNF) ADMIN_EMAIL=$ADMIN_EMAIL ADMIN_PASS=$pw \
       $PHP "$REL/install/cli.php" $B/shared/config.php || { fail 'DB 첫 설치'; return 1; }
-    chown root:www-data $B/shared/config.php; chmod 640 $B/shared/config.php
+    chown root:$RU $B/shared/config.php; chmod 640 $B/shared/config.php
     (umask 077; printf '관리자 주소: /admin/\n아이디: %s\n비밀번호: %s\n' "$ADMIN_EMAIL" "$pw" > /root/goodps-admin.txt)
   fi
   as_app -e 'CREATE TABLE IF NOT EXISTS deploy_migrations (name VARCHAR(190) PRIMARY KEY, applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP)' || return 1
@@ -222,7 +223,7 @@ apache_config() {
   Require all denied
 </LocationMatch>
 <FilesMatch "\.php\$">
-  SetHandler "proxy:unix:/run/php/$FPM.sock|fcgi://localhost"
+  SetHandler "proxy:unix:/run/php/$RU.sock|fcgi://$RU"
 </FilesMatch>
 ProxyTimeout 120
 ErrorLog \${APACHE_LOG_DIR}/goodps-error.log
@@ -246,10 +247,10 @@ C
   {
     echo "Listen 127.0.0.1:8081"
     printf '<VirtualHost 127.0.0.1:8081>\nDocumentRoot %s/candidate\nInclude /etc/apache2/goodps-common.conf\n</VirtualHost>\n' $B
-    printf '<VirtualHost *:80>\nAlias /.well-known/acme-challenge/ %s/acme/.well-known/acme-challenge/\n' $B
+    printf '<VirtualHost *:80>\nServerName %s\nServerAlias www.%s\nInclude /etc/apache2/rooms-acme.conf\n' "$NAME" "$NAME"
     if [ -n "$DOMAIN" ]; then
-      printf 'RewriteEngine On\nRewriteCond %%{REQUEST_URI} !^/\\.well-known/acme-challenge/\nRewriteRule ^ https://%s%%{REQUEST_URI} [R=301,L]\n<Directory %s/acme>\nRequire all granted\n</Directory>\n</VirtualHost>\n' "$DOMAIN" $B
-      printf '<VirtualHost *:443>\nServerName %s\nServerAlias *\nSSLEngine on\nSSLProtocol -all +TLSv1.2 +TLSv1.3\nSSLOptions +StdEnvVars\nSSLCertificateFile /etc/letsencrypt/live/%s/fullchain.pem\nSSLCertificateKeyFile /etc/letsencrypt/live/%s/privkey.pem\nHeader always set Strict-Transport-Security "max-age=15552000"\nInclude /etc/apache2/goodps-site.conf\n</VirtualHost>\n' "$DOMAIN" "$DOMAIN" "$DOMAIN"
+      printf 'RewriteEngine On\nRewriteCond %%{REQUEST_URI} !^/\\.well-known/acme-challenge/\nRewriteRule ^ https://%s%%{REQUEST_URI} [R=301,L]\n</VirtualHost>\n' "$DOMAIN"
+      printf '<VirtualHost *:443>\nServerName %s\nServerAlias www.%s\nSSLEngine on\nSSLProtocol -all +TLSv1.2 +TLSv1.3\nSSLOptions +StdEnvVars\nSSLCertificateFile /etc/letsencrypt/live/%s/fullchain.pem\nSSLCertificateKeyFile /etc/letsencrypt/live/%s/privkey.pem\nHeader always set Strict-Transport-Security "max-age=15552000"\nInclude /etc/apache2/goodps-site.conf\n</VirtualHost>\n' "$DOMAIN" "$DOMAIN" "$DOMAIN" "$DOMAIN"
     else
       printf 'Include /etc/apache2/goodps-site.conf\n</VirtualHost>\n'
     fi
@@ -257,13 +258,14 @@ C
   a2ensite -q goodps >/dev/null && apache2ctl configtest 2>&1 | grep -v 'fully qualified domain' ; [ "${PIPESTATUS[0]}" = 0 ]
 }
 
-points_here() { local a; for a in $(getent ahostsv4 "$1" | awk '{print $1}' | sort -u); do [[ " $(hostname -I) " == *" $a "* ]] && return 0; done; return 1; }
+myips() { echo "$(hostname -I) $(cat /etc/rooms/public-ip 2>/dev/null)"; }
+points_here() { local a; for a in $(getent ahostsv4 "$1" | awk '{print $1}' | sort -u); do [[ " $(myips | xargs) " == *" $a "* ]] && return 0; done; return 1; }
 set_domain() {
   local d=$1 names
   [[ $d =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] || { echo '도메인을 확인하세요. 예: goodps.co.kr'; return 1; }
   points_here "$d" || { echo "$d 의 A 레코드가 아직 이 서버($(hostname -I | awk '{print $1}'))를 가리키지 않습니다."; return 1; }
   names=(-d "$d"); points_here "www.$d" && names+=(-d "www.$d")
-  certbot certonly -n --webroot -w $B/acme --cert-name "$d" "${names[@]}" --expand --agree-tos -m "$ADMIN_EMAIL" --no-eff-email >>$LOG 2>&1 || { log "https 인증서 발급 실패: $d"; return 1; }
+  certbot certonly -n --webroot -w /srv/rooms/acme --cert-name "$d" "${names[@]}" --expand --agree-tos -m "$ADMIN_EMAIL" --no-eff-email >>$LOG 2>&1 || { log "https 인증서 발급 실패: $d"; return 1; }
   local before=$DOMAIN; set_conf DOMAIN "$d"
   if ! apache_config || ! systemctl reload apache2; then set_conf DOMAIN "$before"; apache_config; systemctl reload apache2; log 'https 설정 실패'; return 1; fi
   U="https://$d" F=$B/shared/config.php $PHP -r '$f=getenv("F");$s=preg_replace_callback("/(\x27url\x27\s*=>\s*)\x27[^\x27]*\x27/",fn($m)=>$m[1].var_export(getenv("U"),true),file_get_contents($f),1);file_put_contents($f,$s);' && reload_php
@@ -283,14 +285,14 @@ case "${1:-}" in
   apache-config) apache_config ;;
   domain) lock 900 && set_domain "${2:-}" ;;
   backup) lock 900 && dump $BK/daily-$(date +%F).sql.gz && ls -t $BK/daily-*.sql.gz | tail -n +15 | xargs -r rm -f ;;
-  daily) lock 900 && [ ! -f $MAINT ] && cd / && runuser -u www-data -- $PHP $B/current/cron/daily.php >> $B/shared/storage/logs/cron.log 2>&1 ;;
+  daily) lock 900 && [ ! -f $MAINT ] && cd / && runuser -u $RU -- $PHP $B/current/cron/daily.php >> $B/shared/storage/logs/cron.log 2>&1 ;;
   private) # 저장소를 비공개로 바꾼 뒤 사용
     echo 'GitHub 저장소 › Settings › Deploy keys 에 아래 키를 등록하세요 (Allow write access 는 끄기):'
     cat /var/lib/goodps/.ssh/id_ed25519.pub
     [[ $REPO_URL =~ ^https://github\.com/(.+)$ ]] && set_conf REPO_URL "git@github.com:${BASH_REMATCH[1]}"; echo "코드 주소: $REPO_URL" ;;
-  self-update) install -m 755 $B/current/deploy/goodps /usr/local/sbin/goodps.new && bash -n /usr/local/sbin/goodps.new && mv /usr/local/sbin/goodps.new /usr/local/sbin/goodps && install -m 644 $B/current/deploy/maintenance.html $B/public/maintenance.html && echo '배포 도구를 갱신했습니다.' ;;
+  self-update) install -m 755 $B/current/deploy/goodps /usr/local/sbin/goodps.new && bash -n /usr/local/sbin/goodps.new && mv /usr/local/sbin/goodps.new /usr/local/sbin/goodps && install -m 755 $B/current/deploy/rooms /usr/local/sbin/rooms && install -m 644 $B/current/deploy/maintenance.html $B/public/maintenance.html && echo '배포 도구를 갱신했습니다.' ;;
   status)
-    if [ -n "$DOMAIN" ]; then echo "사이트: https://$DOMAIN"; else echo "사이트: http://$(hostname -I | awk '{print $1}')"; fi
+    if [ -n "$DOMAIN" ]; then echo "사이트: https://$DOMAIN"; else echo "사이트: http://$NAME"; fi
     echo "지금 버전: $(rev $B/current | cut -c1-12)   이전 버전: $(rev $B/previous | cut -c1-12)"
     [ -f $ST/failed ] && echo "건너뛴 버전: $(cut -c1-12 $ST/failed)"
     [ -f $MAINT ] && echo '점검 화면이 켜져 있습니다.'

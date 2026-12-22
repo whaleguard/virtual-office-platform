@@ -25,9 +25,22 @@ bash /root/bootstrap.sh
 4. 관리자 비밀번호는 서버 콘솔에서 `cat /root/goodps-admin.txt` 로 봅니다.
 5. 도메인 DNS 의 A 레코드(`@`, `www`)를 서버 IP 로 바꾸면 https 가 자동으로 적용됩니다.
    https 가 되기 전에는 실제 고객 정보를 넣지 마세요.
-6. 결제·알림톡 등 API 키는 `/var/www/goodps/shared/config.php` 에 넣습니다. 이 파일은 GitHub 에 올라가지 않고 새 버전을 설치해도 유지됩니다.
+6. 결제·알림톡 등 API 키는 `/srv/rooms/room01/shared/config.php` 에 넣습니다. 이 파일은 GitHub 에 올라가지 않고 새 버전을 설치해도 유지됩니다.
 
-## 설치 순서
+## 방 10개
+
+서버 한 대를 `room01`~`room10` 으로 나눕니다. 방마다 리눅스 계정, 폴더(`/srv/rooms/방이름`), PHP 프로세스, 데이터베이스가 따로 있어서 한 사이트가 해킹돼도 다른 방의 파일과 DB 는 읽지 못합니다. CPU·메모리는 함께 씁니다.
+
+- `room01` 은 굿파트너스페이스입니다. 아래 자동 설치와 되돌리기는 이 방에만 적용됩니다.
+- 나머지 방은 `www` 폴더에 PHP·HTML 파일을 넣고 도메인을 연결하면 됩니다. 도메인이 서버를 가리키면 https 가 자동 적용됩니다.
+
+| 명령 | 하는 일 |
+| --- | --- |
+| `rooms list` | 방, 도메인, 용량 |
+| `rooms info room02` | 폴더와 DB 정보 |
+| `rooms domain room02 example.com` | 도메인 연결 |
+
+## 설치 순서 (room01)
 
 | 단계 | 실패하면 |
 | --- | --- |

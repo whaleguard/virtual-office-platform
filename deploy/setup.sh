@@ -1,6 +1,7 @@
 #!/bin/bash
 # 굿파트너스페이스 운영 서버 초기 설정 (Ubuntu 24.04, 새 서버 전용). 다시 실행해도 기존 데이터는 건드리지 않습니다.
 set -Eeuo pipefail
+umask 022
 trap 'echo "설치가 ${LINENO}번째 줄에서 멈췄습니다."' ERR
 [ "$(id -u)" = 0 ] || { echo 'root 로 실행하세요.'; exit 1; }
 . /etc/os-release
@@ -17,7 +18,7 @@ done
 
 # 업체가 미리 깔아 준 웹서버·DB(카페24 "OS+APM 설치")는 설정이 겹칩니다.
 # RESET_APM=1 이면 기존 자료를 /root/apm-backup-* 로 옮긴 뒤 제거하고 새로 설치합니다.
-if [ ! -d /var/www/goodps ]; then
+if [ ! -d /srv/rooms ]; then
   APM=$(dpkg-query -W -f='${db:Status-Status} ${Package}\n' 2>/dev/null | awk '$1=="installed"{print $2}' | grep -E '^(apache2|libapache2-mod-|nginx|mysql-(server|client|common)|mariadb-(server|client|common)|php[0-9.]*(-|$)|libmysqlclient)' || true)
   OTHER=$(ss -Hltnp 2>/dev/null | awk '$4 ~ /:(80|443|3306)$/' || true)
   if [ -n "$APM$OTHER" ]; then
@@ -54,10 +55,8 @@ fi
 
 echo '== 2. 폴더와 계정'
 id goodps >/dev/null 2>&1 || useradd --system --create-home --home-dir /var/lib/goodps --shell /usr/sbin/nologin goodps
-B=/var/www/goodps
-install -d -m 755 $B $B/releases $B/shared $B/public $B/acme
-install -d -m 750 -o www-data -g www-data $B/shared/storage $B/shared/storage/logs
-install -d -m 755 -o www-data -g www-data $B/shared/uploads
+B=/srv/rooms/room01
+install -m 755 "$SRC/rooms" /usr/local/sbin/rooms
 install -d -m 700 /var/lib/goodps-state /var/backups/goodps
 install -d -m 755 /etc/goodps
 if [ ! -f /etc/goodps/deploy.conf ]; then
@@ -73,7 +72,8 @@ fi
 runuser -u goodps -- sh -c 'mkdir -p -m 700 ~/.ssh; [ -f ~/.ssh/id_ed25519 ] || ssh-keygen -q -t ed25519 -N "" -C goodps-server -f ~/.ssh/id_ed25519'
 
 echo '== 3. 데이터베이스'
-systemctl enable --now mariadb
+printf '[mysqld]\nbind-address=127.0.0.1\ninnodb_buffer_pool_size=256M\nmax_connections=80\n' > /etc/mysql/mariadb.conf.d/99-rooms.cnf
+systemctl enable mariadb; systemctl restart mariadb
 if [ ! -f /etc/goodps/db.cnf ]; then
   DBPW=$(openssl rand -hex 24)
   mariadb -e "CREATE DATABASE IF NOT EXISTS goodps CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
@@ -82,7 +82,14 @@ if [ ! -f /etc/goodps/db.cnf ]; then
   (umask 077; printf '[client]\nuser=goodps\npassword=%s\ndefault-character-set=utf8mb4\n' "$DBPW" > /etc/goodps/db.cnf)
 fi
 
-echo '== 4. PHP'
+echo '== 4. 방 10개와 PHP'
+rooms init
+# 공유기(NAT) 뒤의 서버는 자기 공인 IP 를 모르므로 따로 확인해 둡니다
+PUBIP=$(curl -4 -fsS -m 10 https://checkip.amazonaws.com 2>/dev/null || true)
+[[ $PUBIP =~ ^[0-9.]+$ ]] && echo "$PUBIP" > /etc/rooms/public-ip || true
+install -d -m 755 $B/releases $B/shared $B/public
+install -d -m 750 -o room01 -g room01 $B/shared/storage $B/shared/storage/logs $B/shared/uploads
+rm -f /etc/php/8.3/fpm/pool.d/www.conf
 cat > /etc/php/8.3/fpm/conf.d/99-goodps.ini <<'C'
 expose_php=Off
 display_errors=Off
@@ -102,6 +109,11 @@ install -m 755 "$SRC/goodps" /usr/local/sbin/goodps
 install -m 644 "$SRC/maintenance.html" $B/public/maintenance.html
 a2enmod -q proxy_fcgi setenvif rewrite headers expires ssl alias
 a2dissite -q 000-default || true
+install -m 644 "$SRC/empty.html" /srv/rooms/default/index.html
+printf 'Alias /.well-known/acme-challenge/ /srv/rooms/acme/.well-known/acme-challenge/\n<Directory /srv/rooms/acme>\nRequire all granted\n</Directory>\n' > /etc/apache2/rooms-acme.conf
+# 등록되지 않은 주소(IP 직접 접속 등)는 빈 안내 화면
+printf '<VirtualHost *:80>\nServerName empty.invalid\nDocumentRoot /srv/rooms/default\n<Directory /srv/rooms/default>\nRequire all granted\n</Directory>\n</VirtualHost>\n' > /etc/apache2/sites-available/000-empty.conf
+a2ensite -q 000-empty
 goodps apache-config
 systemctl enable apache2; systemctl restart apache2
 install -d /etc/letsencrypt/renewal-hooks/deploy
@@ -149,9 +161,11 @@ SHELL=/bin/bash
 PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 10 4 * * * root goodps backup >> /var/log/goodps.log 2>&1
 10 6 * * * root goodps daily
+30 4 * * * root rooms backup >> /var/log/rooms.log 2>&1
+17 * * * * root rooms certs >> /var/log/rooms.log 2>&1
 C
 cat > /etc/logrotate.d/goodps <<'C'
-/var/log/goodps.log {
+/var/log/goodps.log /var/log/rooms.log {
   monthly
   rotate 12
   compress
@@ -165,3 +179,4 @@ systemctl enable --now cron fail2ban goodps-deploy.timer
 echo
 echo '설치가 끝났습니다. 관리자 비밀번호 보기: cat /root/goodps-admin.txt'
 goodps status
+rooms list

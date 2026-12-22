@@ -1,0 +1,125 @@
+#!/bin/bash
+# 서버 한 대를 사이트별 방(room01~room10)으로 나눠 쓰는 도구. /usr/local/sbin/rooms 로 설치됩니다.
+# 방마다 리눅스 계정, 폴더, PHP 프로세스, 데이터베이스, 도메인이 따로 있습니다.
+# room01 은 굿파트너스페이스이며 goodps 명령으로 관리합니다.
+set -uo pipefail
+umask 022
+export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ROOT=/srv/rooms; ETC=/etc/rooms; FPMD=/etc/php/8.3/fpm/pool.d
+[ "$(id -u)" = 0 ] || { echo 'root 로 실행하세요.'; exit 1; }
+
+valid() { [[ ${1:-} =~ ^room(0[1-9]|10)$ ]] || { echo '방 이름은 room01 ~ room10 입니다.'; exit 1; }; }
+domain_of() { sed -n 's/^DOMAIN=//p' $ETC/$1.conf 2>/dev/null; }
+myips() { echo "$(hostname -I) $(cat /etc/rooms/public-ip 2>/dev/null)"; }
+points_here() { local a; for a in $(getent ahostsv4 "$1" | awk '{print $1}' | sort -u); do [[ " $(myips | xargs) " == *" $a "* ]] && return 0; done; return 1; }
+
+create() { # 방 만들기 (이미 있으면 그대로 둠)
+  local r=$1 max=4 pw; [ "$r" = room01 ] && max=8
+  id $r >/dev/null 2>&1 || useradd --system --user-group --no-create-home --home-dir $ROOT/$r --shell /usr/sbin/nologin $r
+  usermod -aG $r www-data   # 웹서버만 각 방의 파일을 읽을 수 있음. 방끼리는 서로 못 봄
+  install -d -m 750 -o root -g $r $ROOT/$r
+  install -d -m 700 -o $r -g $r $ROOT/$r/tmp
+  cat > $FPMD/$r.conf <<C
+[$r]
+user = $r
+group = $r
+listen = /run/php/$r.sock
+listen.owner = www-data
+listen.group = www-data
+listen.mode = 0600
+pm = ondemand
+pm.max_children = $max
+pm.process_idle_timeout = 60s
+pm.max_requests = 500
+php_admin_value[sys_temp_dir] = $ROOT/$r/tmp
+php_admin_value[upload_tmp_dir] = $ROOT/$r/tmp
+php_admin_value[session.save_path] = $ROOT/$r/tmp
+php_admin_value[session.gc_probability] = 1
+php_admin_value[session.gc_divisor] = 1000
+C
+  [ "$r" = room01 ] && return 0
+  install -d -m 750 -o $r -g $r $ROOT/$r/www
+  if [ ! -f $ETC/$r.cnf ]; then
+    pw=$(openssl rand -hex 24)
+    mariadb -e "CREATE DATABASE IF NOT EXISTS $r CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+      CREATE USER IF NOT EXISTS '$r'@'localhost'; ALTER USER '$r'@'localhost' IDENTIFIED BY '$pw';
+      GRANT ALL PRIVILEGES ON $r.* TO '$r'@'localhost';" || return 1
+    (umask 077; printf '[client]\nuser=%s\npassword=%s\ndatabase=%s\n' $r "$pw" $r > $ETC/$r.cnf)
+  fi
+  [ -f $ETC/$r.conf ] || echo 'DOMAIN=' > $ETC/$r.conf
+}
+
+vhost() { # 도메인이 정해진 방의 웹서버 설정
+  local r=$1 d tls='' f=/etc/apache2/sites-available/$1.conf; d=$(domain_of $r)
+  [ -n "$d" ] || { [ ! -e /etc/apache2/sites-enabled/$r.conf ] || a2dissite -q $r >/dev/null; return 0; }
+  [ -f /etc/letsencrypt/live/$d/fullchain.pem ] && tls=1
+  cat > /etc/apache2/$r-site.conf <<C
+DocumentRoot $ROOT/$r/www
+<Directory $ROOT/$r/www>
+  Options SymLinksIfOwnerMatch
+  AllowOverride All
+  Require all granted
+</Directory>
+<FilesMatch "\.php\$">
+  SetHandler "proxy:unix:/run/php/$r.sock|fcgi://$r"
+</FilesMatch>
+<LocationMatch "/\.(git|env|svn)">
+  Require all denied
+</LocationMatch>
+ErrorLog \${APACHE_LOG_DIR}/$r-error.log
+CustomLog \${APACHE_LOG_DIR}/$r-access.log combined
+C
+  {
+    printf '<VirtualHost *:80>\nServerName %s\nServerAlias www.%s\nInclude /etc/apache2/rooms-acme.conf\n' $d $d
+    if [ -n "$tls" ]; then
+      printf 'RewriteEngine On\nRewriteCond %%{REQUEST_URI} !^/\\.well-known/acme-challenge/\nRewriteRule ^ https://%s%%{REQUEST_URI} [R=301,L]\n</VirtualHost>\n' $d
+      printf '<VirtualHost *:443>\nServerName %s\nServerAlias www.%s\nSSLEngine on\nSSLProtocol -all +TLSv1.2 +TLSv1.3\nSSLOptions +StdEnvVars\nSSLCertificateFile /etc/letsencrypt/live/%s/fullchain.pem\nSSLCertificateKeyFile /etc/letsencrypt/live/%s/privkey.pem\nInclude /etc/apache2/%s-site.conf\n</VirtualHost>\n' $d $d $d $d $r
+    else printf 'Include /etc/apache2/%s-site.conf\n</VirtualHost>\n' $r; fi
+  } > $f
+  a2ensite -q $r >/dev/null
+}
+
+set_domain() {
+  local r=$1 d=$2 o before names; before=$(domain_of $r)
+  [ "$r" != room01 ] || { echo 'room01 은 "goodps domain 도메인" 으로 바꾸세요.'; return 1; }
+  [[ $d =~ ^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$ ]] || { echo '도메인을 확인하세요. www 없이 적습니다. 예: example.co.kr'; return 1; }
+  for o in $ETC/room*.conf /etc/goodps/deploy.conf; do [ "$o" = $ETC/$r.conf ] || ! grep -qxE "(WANT_)?DOMAIN=$d" "$o" || { echo "$d 은 다른 방에서 쓰고 있습니다."; return 1; }; done
+  echo "DOMAIN=$d" > $ETC/$r.conf
+  if ! vhost $r || ! apache2ctl configtest 2>/dev/null; then echo "DOMAIN=$before" > $ETC/$r.conf; vhost $r; echo '웹서버 설정 실패. 이전 상태로 되돌렸습니다.'; return 1; fi
+  systemctl reload apache2; echo "$r 에 $d 연결"
+  cert $r
+}
+cert() { # DNS 가 이 서버를 가리키면 https 적용
+  local r=$1 d names mail; d=$(domain_of $r); [ -n "$d" ] || return 0
+  [ ! -f /etc/letsencrypt/live/$d/fullchain.pem ] || return 0
+  points_here $d || { echo "$d 의 A 레코드가 아직 이 서버를 가리키지 않습니다. 바뀌면 1시간 안에 https 가 자동 적용됩니다."; return 0; }
+  names=(-d $d); points_here www.$d && names+=(-d www.$d)
+  mail=$(sed -n 's/^ADMIN_EMAIL=//p' /etc/goodps/deploy.conf)
+  certbot certonly -n --webroot -w $ROOT/acme --cert-name $d "${names[@]}" --agree-tos -m "$mail" --no-eff-email >> /var/log/rooms.log 2>&1 || { echo "https 인증서 발급 실패: $d (1시간 뒤 다시 시도)"; return 1; }
+  vhost $r && systemctl reload apache2 && echo "https 적용: https://$d"
+}
+
+case "${1:-}" in
+  init) # setup.sh 가 실행
+    install -d -m 755 $ROOT $ROOT/acme $ROOT/default; install -d -m 700 $ETC
+    for i in $(seq -w 1 10); do create room$i || exit 1; done
+    for i in $(seq -w 2 10); do vhost room$i; done ;;
+  list)
+    printf '%-8s %-28s %-8s %s\n' 방 도메인 용량 DB
+    for i in $(seq -w 1 10); do r=room$i
+      if [ $r = room01 ]; then d=$(. /etc/goodps/deploy.conf; echo "${DOMAIN:-$WANT_DOMAIN}"); db=goodps; else d=$(domain_of $r); db=$r; fi
+      printf '%-8s %-28s %-8s %s\n' $r "${d:-(비어 있음)}" "$(du -sh $ROOT/$r 2>/dev/null | cut -f1)" $db
+    done ;;
+  domain) valid "${2:-}"; set_domain "$2" "${3:-}" ;;
+  certs) for i in $(seq -w 2 10); do cert room$i; done ;;
+  backup) # room01 은 goodps backup 이 따로 함
+    install -d -m 700 /var/backups/rooms
+    for i in $(seq -w 2 10); do r=room$i; [ -n "$(domain_of $r)" ] || continue
+      f=/var/backups/rooms/$r-$(date +%F)
+      (umask 077; set -o pipefail; mariadb-dump --single-transaction --routines --triggers $r | gzip > $f.sql.gz.tmp) && mv $f.sql.gz.tmp $f.sql.gz || echo "DB 백업 실패: $r"
+      ls -t /var/backups/rooms/$r-*.sql.gz | tail -n +15 | xargs -r rm -f
+    done ;;
+  info) valid "${2:-}"; [ "$2" != room01 ] || { goodps status; exit; }
+    echo "웹 폴더: $ROOT/$2/www (파일 주인은 $2:$2)"; echo "도메인: $(domain_of $2)"; echo "DB 이름·사용자: $2, 비밀번호: $ETC/$2.cnf 파일 안" ;;
+  *) echo '사용법: rooms list | rooms info room02 | rooms domain room02 도메인'; exit 1 ;;
+esac
