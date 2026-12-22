@@ -61,6 +61,7 @@ rewrite ^/sitemap\.xml$ /sitemap.php last;
 | `solapi.*` | 솔라피 콘솔 › API Key, 카카오 채널 연동(pfId) | 템플릿 4종 검수 후 코드 입력 (아래) |
 | `kakao.rest_key / js_key` | Kakao Developers › 앱 › 플랫폼(Web 도메인), 카카오 로그인 Redirect URI `https://도메인/oauth/kakao.php` | JS 키는 카카오맵 겸용 |
 | `naver.client_id / client_secret` | 네이버 개발자센터 › 네이버 로그인, Callback `https://도메인/oauth/naver.php` | |
+| `google.client_id / client_secret` | Google Cloud 콘솔 › OAuth 클라이언트(웹), 리디렉션 URI `https://도메인/oauth/google.php` | |
 | `public_data.g2b_service_key` | 공공데이터포털 › 조달청_나라장터 입찰공고정보서비스 활용신청 | 일반 인증키(Decoding) |
 | `public_data.bizinfo_key` | 기업마당 › 정책정보 개방 API 신청 | |
 
@@ -72,6 +73,8 @@ rewrite ^/sitemap\.xml$ /sitemap.php last;
 | `contract_done` | `#{고객명}` `#{지점명}` `#{호수}` `#{계약기간}` |
 | `payment_done` | `#{고객명}` `#{상품명}` `#{금액}` |
 | `inspection_set` | `#{고객명}` `#{지점명}` `#{일시}` |
+
+카카오·네이버·구글 로그인 키와 카카오맵 키는 관리자 › 사이트 설정에서도 넣을 수 있습니다(암호화 저장, config.php 보다 우선). 키가 있는 서비스만 로그인 화면에 버튼이 나옵니다.
 
 키가 비어 있으면 실제 발송 없이 관리자 › 알림 로그에 `skipped` 로 기록됩니다.
 

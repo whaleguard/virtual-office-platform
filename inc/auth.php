@@ -24,13 +24,87 @@ function require_admin(): array
 {
     $u = user();
     if (!$u || !in_array($u['role'], ['admin', 'staff'], true)) redirect('/admin/login.php');
+    // 비밀번호가 바뀌면 다른 기기에 남아 있던 관리자 로그인은 풀림
+    $mark = pw_mark($u['password_hash']);
+    if (!hash_equals($_SESSION['pw_mark'] ??= $mark, $mark)) {
+        unset($_SESSION['uid'], $_SESSION['pw_mark']);
+        redirect('/admin/login.php');
+    }
     return $u;
+}
+
+/** 최고 관리자만 쓰는 화면 */
+function require_owner_admin(): array
+{
+    $u = require_admin();
+    if ($u['role'] !== 'admin') { flash('관리자 권한이 있어야 볼 수 있어요.', 'err'); redirect('/admin/'); }
+    return $u;
+}
+
+function pw_mark(?string $hash): string
+{
+    return substr(hash('sha256', (string) $hash), 0, 16);
+}
+
+/** 비밀번호 저장. 지금 로그인한 본인이면 로그인은 유지 */
+function set_password(int $id, string $pw): void
+{
+    $hash = password_hash($pw, PASSWORD_DEFAULT);
+    update('users', ['password_hash' => $hash], 'id = ?', [$id]);
+    q('DELETE FROM password_resets WHERE user_id = ?', [$id]);
+    if ((int) ($_SESSION['uid'] ?? 0) === $id) $_SESSION['pw_mark'] = pw_mark($hash);
+}
+
+/** 권한에 맞는 첫 화면 */
+function home_for(?string $role): string
+{
+    return ['admin' => '/admin/', 'staff' => '/admin/', 'partner' => '/partner/', 'landlord' => '/owner/'][$role ?? ''] ?? '/mypage/';
+}
+
+/** 15분 안에 한 주소에서 10번, 한 계정에 50번 틀리면 잠시 막음 */
+function login_blocked(string $email): bool
+{
+    $since = date('Y-m-d H:i:s', time() - 900);
+    return (int) val('SELECT COUNT(*) FROM login_fails WHERE ip = ? AND created_at > ?', [client_ip(), $since]) >= 10
+        || (int) val('SELECT COUNT(*) FROM login_fails WHERE email = ? AND created_at > ?', [mb_substr($email, 0, 190), $since]) >= 50;
+}
+
+function login_failed(string $email): void
+{
+    insert('login_fails', ['ip' => client_ip(), 'email' => mb_substr($email, 0, 190), 'created_at' => date('Y-m-d H:i:s')]);
+    if (random_int(1, 50) === 1) q('DELETE FROM login_fails WHERE created_at < ?', [date('Y-m-d H:i:s', time() - 86400)]);
+}
+
+/** 이메일·비밀번호 로그인 공통. 성공하면 회원, 실패하면 null 과 안내 문구 */
+function password_login(string $email, string $pw, ?array $roles, string &$err): ?array
+{
+    $email = strtolower(trim($email));
+    if (login_blocked($email)) { $err = '로그인 시도가 너무 많아요. 15분 뒤에 다시 시도해 주세요.'; return null; }
+    $u = row('SELECT * FROM users WHERE email = ? AND status = "active"', [$email]);
+    if ($u && $u['password_hash'] && ($roles === null || in_array($u['role'], $roles, true)) && password_verify($pw, $u['password_hash'])) {
+        q('DELETE FROM login_fails WHERE ip = ? AND email = ?', [client_ip(), $email]);
+        login_user((int) $u['id']);
+        return $u;
+    }
+    login_failed($email);
+    $err = '이메일 또는 비밀번호가 맞지 않아요.';
+    return null;
+}
+
+/** 회원 탈퇴 처리 (본인·관리자 공통). 계약·결제 기록은 남김 */
+function withdraw_user(int $id): bool
+{
+    if (val('SELECT 1 FROM contracts WHERE user_id = ? AND status IN ("paid","active")', [$id])) return false;
+    update('users', ['status' => 'withdrawn', 'email' => 'withdrawn_' . $id . '_' . time() . '@deleted.local', 'name' => '', 'phone' => '', 'provider_id' => null, 'password_hash' => null, 'admin_memo' => null], 'id = ?', [$id]);
+    q('DELETE FROM password_resets WHERE user_id = ?', [$id]);
+    return true;
 }
 
 function login_user(int $id): void
 {
     session_regenerate_id(true);
     $_SESSION['uid'] = $id;
+    $_SESSION['pw_mark'] = pw_mark(val('SELECT password_hash FROM users WHERE id = ?', [$id]));
     update('users', ['last_login_at' => date('Y-m-d H:i:s')], 'id = ?', [$id]);
 }
 

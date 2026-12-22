@@ -194,3 +194,28 @@ function log_to(string $file, string $msg): void
     if (!is_dir($dir)) @mkdir($dir, 0775, true);
     @file_put_contents($dir . '/' . $file, '[' . date('Y-m-d H:i:s') . '] ' . $msg . "\n", FILE_APPEND);
 }
+
+/** 서비스 키: 관리자 화면에서 넣은 값(암호화 저장)이 먼저, 없으면 config.php */
+function api_key(string $path): string
+{
+    $v = setting('key_' . str_replace('.', '_', $path));
+    if ($v !== '' && ($d = decrypt_str($v)) !== '') return $d;
+    return (string) cfg($path, '');
+}
+
+/** 켜져 있는 간편 로그인 */
+function social_providers(): array
+{
+    $on = [];
+    if (api_key('kakao.rest_key') !== '') $on['kakao'] = '카카오';
+    if (api_key('naver.client_id') !== '' && api_key('naver.client_secret') !== '') $on['naver'] = '네이버';
+    if (api_key('google.client_id') !== '' && api_key('google.client_secret') !== '') $on['google'] = '구글';
+    return $on;
+}
+
+function social_buttons(string $next, string $suffix): string
+{
+    $h = '';
+    foreach (social_providers() as $k => $l) $h .= '<a class="btn btn-' . $k . '" href="/oauth/' . $k . '.php?next=' . e(urlencode($next)) . '">' . $l . $suffix . '</a>';
+    return $h;
+}
