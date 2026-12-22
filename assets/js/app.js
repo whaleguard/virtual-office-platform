@@ -77,13 +77,16 @@
     $$('.chip', form).forEach(function (c) { c.addEventListener('click', function () { inp.value = c.textContent; run(c.textContent); }); });
   });
 
-  // 첫 화면 설명 영상: 멈춤·재생 버튼, '동작 줄이기'를 켠 기기에서는 자동 재생 안 함
+  // 설명 영상: 화면에 보일 때만 재생, 멈춤·재생 버튼, '동작 줄이기'를 켠 기기에서는 자동 재생 안 함
   $$('[data-film]').forEach(function (f) {
-    var v = $('video', f), b = $('button', f);
+    var v = $('video', f), b = $('button', f), hold = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     function sync() { f.classList.toggle('paused', v.paused); b.setAttribute('aria-label', v.paused ? '영상 재생' : '영상 멈추기'); }
     ['play', 'pause'].forEach(function (n) { v.addEventListener(n, sync); });
-    b.addEventListener('click', function () { if (v.paused) v.play().catch(sync); else v.pause(); });
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { v.autoplay = false; v.pause(); }
+    b.addEventListener('click', function () { hold = !v.paused; if (hold) v.pause(); else v.play().catch(sync); });
+    if (hold) { v.autoplay = false; v.pause(); }
+    if ('IntersectionObserver' in window) new IntersectionObserver(function (es) {
+      if (es[es.length - 1].isIntersecting) { if (!hold) v.play().catch(sync); } else v.pause();
+    }, { threshold: .4 }).observe(f);
     sync();
   });
 
