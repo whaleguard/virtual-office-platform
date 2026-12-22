@@ -37,6 +37,9 @@ $greet = trim((string) setting('ceo_greeting')) ?: "처음 사업자 주소를 �
 $ceoPhoto = trim((string) setting('ceo_photo'));
 $addr = (string) setting('company_address');
 $uline = '<svg class="uline" viewBox="0 0 300 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9c40-4 95-6 150-5s100 3 144 1" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M18 12c50-3 120-4 210-2" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity=".55"/></svg>';
+// 섹션 설명 영상: 화면에 들어오면 재생 (app.js data-film). 원본은 tools/hero-video
+$film = fn(string $name, int $w, int $h, string $desc) => '<div class="film" data-film><video src="/assets/video/' . $name . '.mp4?v=1" poster="/assets/video/' . $name . '.jpg?v=1" width="' . $w . '" height="' . $h . '" muted loop playsinline preload="none" aria-label="' . e($desc) . '"></video>'
+    . '<button type="button" class="film-btn" aria-label="영상 재생"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="i-pause" d="M6 4h4v16H6zM14 4h4v16h-4z"/><path class="i-play" d="M7 4v16l13-8z"/></svg></button></div>';
 page_head('', '', ['body_class' => 'home2 home3']);
 ?>
 <section class="h3-hero">
@@ -76,6 +79,7 @@ page_head('', '', ['body_class' => 'home2 home3']);
   <div>
     <h2 class="h3-title">내 집 주소,<br><span class="hl">사업용으로 꼭<br>써야 할까요?<?= $uline ?></span></h2>
     <p class="h3-lead">집과 사업의 주소를 나누면<br>사업자 주소 관리가 한결 수월해집니다.</p>
+    <?= $film('address', 1200, 900, '쇼핑몰 판매자 정보에 보이던 집 주소가 사무실 주소로 바뀌는 영상') ?>
   </div>
   <div>
     <table class="h3-table">
@@ -97,10 +101,10 @@ page_head('', '', ['body_class' => 'home2 home3']);
     <h2 class="h3-title">꼭 필요한 건 제대로 준비해 드려요.</h2>
     <p class="h3-lead">주소만 빌려주고 끝나는 서비스가 아니도록.</p>
     <div class="h3-bento">
-      <a class="b-mail" href="/mypage/mails.php">
-        <img src="/assets/img/gps-mail.jpg" alt="우편함에서 도착한 우편물을 분류하는 모습">
-        <div class="b-body"><span class="h3-chip">우편물 관리</span><h3>우편물이 도착하면<br>알려드릴게요.</h3><p>도착한 우편물을 확인하고<br>알림톡으로 안내해 드려요. 필요하면 스캔·전달도 됩니다.</p></div>
-      </a>
+      <div class="b-mail">
+        <?= $film('mail', 1350, 720, '우편물이 오면 사진을 찍어 올리고, 알림톡으로 알려 드리고, 스캔을 요청하는 과정을 보여 주는 영상') ?>
+        <div class="b-body"><span class="h3-chip">우편물 관리</span><h3><a href="/mypage/mails.php">우편물이 도착하면<br>알려드릴게요.</a></h3><p>도착한 우편물을 확인하고<br>알림톡으로 안내해 드려요. 필요하면 스캔·전달도 됩니다.</p></div>
+      </div>
       <a class="b-addr" href="/virtual-office.php">
         <div><h3>사업자 주소 + 계약서</h3><p>사업자등록에 필요한 주소와<br>임대차계약서를 준비해 드려요.</p></div>
         <img src="/assets/img/gps-office.jpg" alt="초량 사무실 내부">

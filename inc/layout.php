@@ -35,7 +35,7 @@ function page_head(string $title, string $desc = '', array $opt = []): void
 <link rel="canonical" href="<?= e($canon) ?>">
 <meta property="og:url" content="<?= e($canon) ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=13">
+<link rel="stylesheet" href="/assets/css/app.css?v=14">
 <?= $opt['head'] ?? '' ?>
 </head>
 <body class="<?= e($opt['body_class'] ?? '') ?>">
@@ -110,7 +110,7 @@ function page_foot(array $opt = []): void
   <?php if ($fGo): ?><a class="fab-go" href="/contract/">2분 만에 계약하기</a><?php endif; ?>
 </div>
 <?php endif; ?>
-<script src="/assets/js/app.js?v=2" defer></script>
+<script src="/assets/js/app.js?v=3" defer></script>
 <?php if ($chKey): ?>
 <script>(function(){var w=window;if(w.ChannelIO)return;var ch=function(){ch.c(arguments)};ch.q=[];ch.c=function(a){ch.q.push(a)};w.ChannelIO=ch;var s=document.createElement('script');s.async=true;s.src='https://cdn.channel.io/plugin/ch-plugin-web.js';document.head.appendChild(s);})();ChannelIO('boot',{pluginKey:<?= json_encode($chKey) ?>});</script>
 <?php endif; ?>
