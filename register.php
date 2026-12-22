@@ -27,11 +27,8 @@ page_head('회원가입');
 <div class="auth">
   <h1>회원가입</h1>
   <?php foreach ($errors as $er): ?><p class="err" role="alert"><?= e($er) ?></p><?php endforeach; ?>
-  <div class="social" style="margin:0 0 4px">
-    <a class="btn btn-kakao" href="/oauth/kakao.php?next=<?= e(urlencode($next)) ?>">카카오로 3초 가입</a>
-    <a class="btn btn-naver" href="/oauth/naver.php?next=<?= e(urlencode($next)) ?>">네이버로 가입</a>
-  </div>
-  <div class="divider">또는 이메일로 가입</div>
+  <?php if ($sb = social_buttons($next, '로 가입하기')): ?><div class="social" style="margin:0 0 4px"><?= $sb ?></div>
+  <div class="divider">또는 이메일로 가입</div><?php endif; ?>
   <form method="post"><?= csrf_field() ?><input type="hidden" name="next" value="<?= e($next) ?>">
     <div class="field"><label for="em">이메일</label><input id="em" class="inp" type="email" name="email" value="<?= e(input('email')) ?>" required></div>
     <div class="row2">

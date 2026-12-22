@@ -3,7 +3,7 @@ require dirname(__DIR__) . '/inc/boot.php';
 require dirname(__DIR__) . '/inc/admin.php';
 $me = require_admin();
 $groups = [
-    '검색엔진 (SEO)' => ['seo_title' => '사이트 기본 제목 (브라우저 탭·검색결과)', 'seo_description' => '사이트 설명 (검색결과 요약, 80자 내외)', 'seo_keywords' => '검색 키워드 (쉼표 구분)', 'og_image' => '공유 대표 이미지 주소 (카톡·SNS 미리보기, 1200×630)', 'naver_verification' => '네이버 서치어드바이저 인증 코드', 'google_verification' => '구글 서치콘솔 인증 코드', 'ga4_id' => '구글 애널리틱스 측정 ID (G-로 시작)', 'naver_wa_id' => '네이버 애널리틱스 ID', 'head_extra' => '추가 head 태그 (메타 픽셀·광고 전환 스크립트 등 그대로 붙여넣기)'],
+    '검색엔진 (SEO)' => ['seo_title' => '사이트 기본 제목 (브라우저 탭·검색결과)', 'seo_description' => '사이트 설명 (검색결과 요약, 80자 내외)', 'seo_keywords' => '검색 키워드 (쉼표 구분)', 'og_image' => '공유 대표 이미지 주소 (카톡·SNS 미리보기, 1200×630)', 'naver_verification' => '네이버 서치어드바이저 확인 태그', 'google_verification' => '구글 서치콘솔 확인 태그', 'daum_webmaster' => '다음 웹마스터도구 확인 코드', 'bing_verification' => '빙(Bing) 웹마스터 확인 태그', 'ga4_id' => '구글 애널리틱스 측정 ID (G-로 시작)', 'naver_wa_id' => '네이버 애널리틱스 ID', 'head_extra' => '추가 head 태그 (메타 픽셀·광고 전환 스크립트 등 그대로 붙여넣기)'],
     '따라다니는 버튼 (화면 오른쪽 아래)' => ['float_kakao' => '카카오톡 채널 버튼', 'float_kakao_url' => '카카오톡 채널 주소 (예: https://pf.kakao.com/_xxxx/chat)', 'float_phone' => '전화 걸기 버튼', 'float_phone_number' => '전화번호 (비우면 고객센터 전화 사용)', 'float_contract' => '계약하기 버튼', 'float_position' => '버튼 위치'],
     '회사 정보 (푸터·계약서·견적서)' => ['company_name' => '회사명', 'company_ceo' => '대표자', 'company_bizno' => '사업자번호', 'company_mailorder' => '통신판매업 신고번호', 'company_address' => '본사 주소', 'company_phone' => '고객센터 전화', 'company_email' => '고객센터 이메일'],
     '우편물 자동 분류' => ['mail_ocr' => '1단계: 글자 인식(OCR)', 'google_vision_key' => '구글 Cloud Vision API 키', 'mail_ai_fallback' => '2단계: OCR로 못 찾은 것만 AI로 넘기기'],
@@ -14,6 +14,12 @@ $groups = [
     '지사 (가맹)' => ['partner_default_fee' => '신규 지사 기본 본사 수수료(%)', 'partner_pg_rate' => '정산 시 빼는 결제 수수료(%)', 'partner_confirm_day' => '지난달 정산 자동 확정일 (매월 N일)', 'partner_pay_day' => '지사 지급일 (매월 N일)', 'partner_auto_confirm' => '정산 자동 확정', 'partner_notify_phone' => '지사 신청·서명 알림 받을 본사 번호'],
     '운영' => ['inspection_times' => '실사 예약 시간 (쉼표 구분)', 'quote_monthly_credits' => '견적서 월 크레딧', 'channel_talk_key' => '채널톡 플러그인 키'],
     '문서' => ['contract_special' => '계약서 특약사항', 'terms_body' => '이용약관 (비우면 기본 골격)', 'privacy_body' => '개인정보처리방침 (비우면 기본 골격)'],
+];
+// 서비스 키: 암호화해서 저장하고 화면에는 다시 보여 주지 않음
+$keyGroups = [
+    '카카오' => ['https://developers.kakao.com/', ['kakao.rest_key' => 'REST API 키', 'kakao.client_secret' => 'Client Secret', 'kakao.js_key' => 'JavaScript 키 (지점 지도)'], 'oauth/kakao.php'],
+    '네이버' => ['https://developers.naver.com/apps/', ['naver.client_id' => 'Client ID', 'naver.client_secret' => 'Client Secret'], 'oauth/naver.php'],
+    '구글' => ['https://console.cloud.google.com/apis/credentials', ['google.client_id' => '클라이언트 ID', 'google.client_secret' => '클라이언트 보안 비밀번호'], 'oauth/google.php'],
 ];
 $long = ['partner_terms_body', 'landlord_tenant_text', 'ceo_greeting', 'head_extra', 'quest_disclosure', 'contract_special', 'terms_body', 'privacy_body'];
 $radios = [
@@ -27,8 +33,11 @@ $radios = [
 ];
 $radioDefault = ['float_kakao' => '0', 'float_phone' => '0', 'float_contract' => '1', 'float_position' => 'right', 'mail_ocr' => 'google', 'mail_ai_fallback' => '1', 'partner_auto_confirm' => '1'];
 $hints = [
-    'naver_verification' => '네이버 서치어드바이저 → 사이트 등록 → HTML 태그 방식의 content 값만 넣으세요.',
-    'google_verification' => '구글 서치콘솔 → HTML 태그 방식의 content 값만 넣으세요.',
+    'naver_verification' => '<a class="link-u" href="https://searchadvisor.naver.com/" target="_blank" rel="noopener">네이버 서치어드바이저</a>에서 사이트를 등록하고 HTML 태그를 골라, 나온 태그를 통째로 붙여넣으세요.',
+    'google_verification' => '<a class="link-u" href="https://search.google.com/search-console" target="_blank" rel="noopener">구글 서치콘솔</a>에서 URL 접두어로 등록하고 HTML 태그를 골라, 나온 태그를 통째로 붙여넣으세요.',
+    'daum_webmaster' => '<a class="link-u" href="https://webmaster.daum.net/" target="_blank" rel="noopener">다음 웹마스터도구</a>에서 받은 #DaumWebMasterTool: 로 시작하는 줄을 붙여넣으세요.',
+    'bing_verification' => '<a class="link-u" href="https://www.bing.com/webmasters" target="_blank" rel="noopener">빙 웹마스터도구</a>의 HTML 메타 태그를 통째로 붙여넣으세요.',
+    'og_image' => '비우면 건물 사진이 나가요.',
     'head_extra' => '모든 페이지의 &lt;head&gt; 안에 그대로 들어갑니다. 출처를 알 수 없는 코드는 넣지 마세요.',
     'partner_pg_rate' => '토스페이먼츠 계약 수수료율에 맞춰 주세요. 0으로 두면 결제 수수료를 본사가 부담합니다.',
     'landlord_tenant_text' => '거래처와 확정한 문구를 넣으세요. 넣을 수 있는 칸: {건물주} {지점} {주소} {호수} {상호} {대표자} {업종} {기간}. 비우면 임시 기본 문구가 쓰여요.',
@@ -41,13 +50,37 @@ $hints = [
 if (is_post()) {
     csrf_check();
     if ($me['role'] !== 'admin') { flash('관리자만 변경할 수 있어요.', 'err'); redirect('/admin/settings.php'); }
+    if (input('act') === 'keys') {
+        foreach ($keyGroups as [, $ks]) foreach ($ks as $path => $l) {
+            $k = 'key_' . str_replace('.', '_', $path); $v = trim((string) ($_POST[$k] ?? ''));
+            if (!empty($_POST['del_' . $k])) set_setting($k, '');
+            elseif ($v !== '') set_setting($k, encrypt_str($v));
+        }
+        flash('키를 저장했어요. 로그인 화면에서 버튼을 눌러 확인해 보세요.'); redirect('/admin/settings.php#keys');
+    }
+    // 확인 태그를 통째로 붙여넣어도 content 값만 저장
+    foreach (['naver_verification', 'google_verification', 'bing_verification'] as $k)
+        if (preg_match('/content\s*=\s*["\']([^"\']+)["\']/i', (string) ($_POST[$k] ?? ''), $m)) $_POST[$k] = $m[1];
     foreach ($groups as $fields) foreach ($fields as $k => $l) if (isset($_POST[$k])) set_setting($k, trim((string) $_POST[$k]));
     flash('설정을 저장했어요.'); redirect('/admin/settings.php');
 }
 ad_head('사이트 설정', 'settings');
 ?>
 <h1>사이트 설정</h1>
-<p class="hint">결제·알림톡·소셜로그인·지도·공공데이터 API 키는 보안상 서버의 <code>config.php</code>에서 설정합니다.</p>
+<?php if ($me['role'] === 'admin'): ?>
+<section class="panel" id="keys"><h2>간편 가입·지도 키</h2>
+  <p class="hint" style="margin:4px 0 0">키를 넣은 서비스만 로그인·회원가입 화면에 버튼이 나와요. 저장한 키는 암호화하고 다시 보여 주지 않아요.</p>
+  <form method="post" autocomplete="off"><?= csrf_field() ?><input type="hidden" name="act" value="keys">
+  <?php foreach ($keyGroups as $gn => [$site, $ks, $cb]): ?>
+    <h3 style="font-size:15px;margin:20px 0 4px"><?= $gn ?> <a class="link-u" style="font-size:13px" href="<?= $site ?>" target="_blank" rel="noopener">키 받으러 가기</a></h3>
+    <p class="hint" style="margin:0 0 10px">Redirect URI(콜백 주소)에 넣을 값 <code style="user-select:all"><?= e(url($cb)) ?></code></p>
+    <div class="ad-form"><?php foreach ($ks as $path => $l): $k = 'key_' . str_replace('.', '_', $path); $saved = setting($k) !== ''; ?><div class="field"><label for="<?= $k ?>"><?= $l ?> <span class="key-state"><?= api_key($path) !== '' ? '저장됨' : '없음' ?></span></label><input id="<?= $k ?>" class="inp" type="password" name="<?= $k ?>" autocomplete="new-password" placeholder="<?= $saved ? '바꿀 때만 입력' : '' ?>"><?php if ($saved): ?><label class="chk" style="margin:0;font-size:13px;font-weight:400"><input type="checkbox" name="del_<?= $k ?>" value="1"> 지우기</label><?php endif; ?></div><?php endforeach; ?></div>
+  <?php endforeach; ?>
+  <button class="btn btn-navy btn-sm">키 저장</button>
+  </form>
+</section>
+<?php endif; ?>
+<p class="hint" style="margin-top:20px">결제·알림톡·공공데이터 키는 서버의 <code>config.php</code>에서 설정합니다.</p>
 <form method="post"><?= csrf_field() ?>
 <?php foreach ($groups as $g => $fields): ?>
   <section class="panel"><h2><?= e($g) ?></h2><div class="ad-form" style="margin-top:12px">
@@ -64,7 +97,7 @@ ad_head('사이트 설정', 'settings');
 <button class="btn btn-gold btn-lg" style="margin-top:20px">저장</button>
 </form>
 <section class="panel"><h2>연동 상태</h2><table class="tbl" style="min-width:0;margin-top:8px"><tbody>
-<?php foreach (['토스페이먼츠' => cfg('toss.secret_key') && strpos((string) cfg('toss.secret_key'), 'XXXX') === false, '토스 라이브 키' => strpos((string) cfg('toss.secret_key'), 'live_') === 0, '알림톡(솔라피)' => (bool) cfg('solapi.api_key'), '카카오 로그인' => (bool) cfg('kakao.rest_key'), '카카오맵' => (bool) cfg('kakao.js_key'), '네이버 로그인' => (bool) cfg('naver.client_id'), '나라장터 API' => (bool) cfg('public_data.g2b_service_key'), '기업마당 API' => (bool) cfg('public_data.bizinfo_key')] as $n => $ok): ?>
+<?php foreach (['토스페이먼츠' => cfg('toss.secret_key') && strpos((string) cfg('toss.secret_key'), 'XXXX') === false, '토스 라이브 키' => strpos((string) cfg('toss.secret_key'), 'live_') === 0, '알림톡(솔라피)' => (bool) cfg('solapi.api_key'), '카카오 로그인' => isset(social_providers()['kakao']), '카카오맵' => api_key('kakao.js_key') !== '', '네이버 로그인' => isset(social_providers()['naver']), '구글 로그인' => isset(social_providers()['google']), '나라장터 API' => (bool) cfg('public_data.g2b_service_key'), '기업마당 API' => (bool) cfg('public_data.bizinfo_key')] as $n => $ok): ?>
 <tr><td><?= $n ?></td><td><?= $ok ? '<span class="badge badge-green">설정됨</span>' : '<span class="badge badge-gray">미설정</span>' ?></td></tr>
 <?php endforeach; ?></tbody></table></section>
 <?php ad_foot(); ?>

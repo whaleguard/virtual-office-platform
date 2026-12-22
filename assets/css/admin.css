@@ -110,3 +110,23 @@ body.ad{background:var(--bg2)}
 .lo-scan div{display:flex;flex-direction:column;gap:3px;font-size:13px;min-width:0}
 .lo-terms{max-width:none;margin:0;padding:4px 4px 8px;font-size:15px;line-height:1.85}.lo-terms h2{font-size:18px;margin:26px 0 6px}.lo-terms h2:first-child{margin-top:0}
 .lo-terms p{margin:0 0 6px}
+
+/* 회원·계정 관리 */
+.ad-util{align-items:center;white-space:nowrap}
+.ad-util .on{color:var(--blue);font-weight:700}
+.ad-seg{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:14px}
+.ad-seg a{padding:8px 14px;border-radius:9px;font-size:14px;font-weight:600;color:var(--sub)}
+.ad-seg a:hover{background:var(--bg3)}
+.ad-seg a.on{background:#fff;color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.ad-seg span{font-weight:500;color:var(--sub2);margin-left:2px}
+.ad-act{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:14px 0;border-bottom:1px solid var(--line2);font-size:14px}
+.ad-act:last-child{border-bottom:0;padding-bottom:0}
+.ad-act small{display:block;color:var(--sub);font-size:13px}
+.tmp-pw{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap;background:#FFF4E5;color:#7A4300;border-radius:14px;padding:16px 20px;margin:0 0 16px;font-size:14px}
+h1+.tmp-pw{margin-top:16px}
+.tmp-pw code{font-size:20px;font-weight:700;letter-spacing:.04em;background:#fff;border-radius:10px;padding:8px 14px;user-select:all}
+.key-state{font-weight:500;color:var(--sub);font-size:12px}
+.ad .flash{max-width:none}
+.ad .filters .btn-sm{min-height:44px}
+.ad .filters .lbl{display:block;margin-bottom:6px}
+@media (max-width:900px){.ad-util{gap:12px}.ad-util a:first-child{display:none}.ad-logo img{height:18px}}

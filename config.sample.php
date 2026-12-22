@@ -70,6 +70,10 @@ return [
         'client_id'     => '',
         'client_secret' => '',
     ],
+    'google' => [
+        'client_id'     => '',
+        'client_secret' => '',
+    ],
     // 공공데이터포털 (조달청 나라장터 입찰공고) / 기업마당 (지원사업)
     'public_data' => [
         'g2b_service_key' => '',

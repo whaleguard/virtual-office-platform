@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS users (
   provider_id VARCHAR(100) NULL,
   status ENUM('active','blocked','withdrawn') NOT NULL DEFAULT 'active',
   last_login_at DATETIME NULL,
+  admin_memo TEXT NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   KEY idx_provider (provider, provider_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
@@ -531,4 +532,14 @@ CREATE TABLE IF NOT EXISTS landlord_settlements (
   transferred_at DATETIME NULL,
   created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   UNIQUE KEY uq_landlord_month (landlord_id, month)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- 로그인 실패 기록 (주소·계정별 시도 제한)
+CREATE TABLE IF NOT EXISTS login_fails (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  ip VARCHAR(45) NOT NULL,
+  email VARCHAR(190) NOT NULL DEFAULT '',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY idx_ip (ip, created_at),
+  KEY idx_email (email, created_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

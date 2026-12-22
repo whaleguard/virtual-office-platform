@@ -8,11 +8,10 @@ if (is_post()) {
     if (input('act') === 'password') {
         if ($u['password_hash'] && !password_verify((string) input('current'), $u['password_hash'])) $errors[] = '현재 비밀번호가 맞지 않아요.';
         elseif (mb_strlen((string) input('new')) < 8) $errors[] = '새 비밀번호는 8자 이상이어야 해요.';
-        else { update('users', ['password_hash' => password_hash((string) input('new'), PASSWORD_DEFAULT)], 'id = ?', [$uid]); flash('비밀번호를 변경했어요.'); redirect('/mypage/settings.php'); }
+        else { set_password($uid, (string) input('new')); flash('비밀번호를 변경했어요.'); redirect('/mypage/settings.php'); }
     } elseif (input('act') === 'withdraw') {
-        if (val('SELECT 1 FROM contracts WHERE user_id = ? AND status IN ("paid","active")', [$uid])) $errors[] = '진행 중인 계약이 있으면 탈퇴할 수 없어요. 먼저 해지해 주세요.';
+        if (!withdraw_user($uid)) $errors[] = '진행 중인 계약이 있으면 탈퇴할 수 없어요. 먼저 해지해 주세요.';
         else {
-            update('users', ['status' => 'withdrawn', 'email' => 'withdrawn_' . $uid . '_' . time() . '@deleted.local', 'name' => '', 'phone' => '', 'provider_id' => null, 'password_hash' => null], 'id = ?', [$uid]);
             logout_user(); session_start(); flash('탈퇴가 완료되었어요. 그동안 이용해 주셔서 감사합니다.'); redirect('/');
         }
     } else {

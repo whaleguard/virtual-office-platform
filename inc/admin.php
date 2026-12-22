@@ -17,7 +17,7 @@ function ad_head(string $title, string $active): array
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 관리자 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=10"><link rel="stylesheet" href="/assets/css/admin.css?v=9">
+<link rel="stylesheet" href="/assets/css/app.css?v=11"><link rel="stylesheet" href="/assets/css/admin.css?v=10">
 </head><body class="ad">
 <?php
     $tabs = [
@@ -40,7 +40,8 @@ function ad_head(string $title, string $active): array
             ['/admin/crud.php?t=guides', '홍보 소재', 'guides'], ['/admin/gov.php', '공공데이터 수집', 'gov'],
         ]],
     ];
-    $curTab = 'biz';
+    if ($u['role'] === 'admin') array_splice($tabs['site'][1], 1, 0, [['/admin/staff.php', '관리자 계정', 'staff']]);
+    $curTab = $active === 'account' ? 'site' : 'biz';
     foreach ($tabs as $tk => [$tl, $items]) foreach ($items as $it) if ($it[2] === $active) $curTab = $tk;
     ?>
 <header class="ad-top">
@@ -51,7 +52,7 @@ function ad_head(string $title, string $active): array
         <a href="<?= e($items[0][0]) ?>" class="<?= $tk === $curTab ? 'on' : '' ?>" <?= $tk === $curTab ? 'aria-current="page"' : '' ?>><?= e($tl) ?><?php if ($n): ?><span class="b"><?= $n ?></span><?php endif; ?></a>
       <?php endforeach; ?>
     </nav>
-    <div class="ad-util"><a href="/" target="_blank" rel="noopener">사이트 보기 ↗</a><a href="/logout.php">로그아웃</a></div>
+    <div class="ad-util"><a href="/" target="_blank" rel="noopener">사이트 보기 ↗</a><a href="/admin/account.php" class="<?= $active === 'account' ? 'on' : '' ?>">내 계정 (<?= e($u['name'] ?: '이름 없음') ?>)</a><a href="/logout.php">로그아웃</a></div>
   </div>
   <nav class="ad-sub" aria-label="<?= e($tabs[$curTab][0]) ?> 메뉴">
     <div class="ad-top-in">
@@ -75,4 +76,35 @@ function ad_sel(string $name, array $opts, $cur, string $attrs = ''): string
     $h = '<select class="inp" name="' . e($name) . '" ' . $attrs . '>';
     foreach ($opts as $k => $v) $h .= '<option value="' . e((string) $k) . '"' . ((string) $k === (string) $cur ? ' selected' : '') . '>' . e($v) . '</option>';
     return $h . '</select>';
+}
+
+function role_label(string $r): string
+{
+    return ['user' => '손님', 'staff' => '직원', 'admin' => '관리자', 'partner' => '지사', 'landlord' => '건물주'][$r] ?? $r;
+}
+
+function user_status_badge(string $s): string
+{
+    [$l, $c] = ['active' => ['정상', 'green'], 'blocked' => ['차단', 'red'], 'withdrawn' => ['탈퇴', 'gray']][$s] ?? [$s, 'gray'];
+    return '<span class="badge badge-' . $c . '">' . $l . '</span>';
+}
+
+/** 전화로 불러 주기 쉬운 임시 비밀번호 */
+function temp_password(): string
+{
+    return rand_code(4) . '-' . rand_code(4) . '-' . rand_code(4);
+}
+
+/** 임시 비밀번호는 화면에 한 번만 보여 줌 */
+function temp_password_notice(string $email, string $pw): void
+{
+    $_SESSION['temp_pw'] = ['email' => $email, 'pw' => $pw];
+}
+
+function temp_password_box(): string
+{
+    $t = $_SESSION['temp_pw'] ?? null;
+    unset($_SESSION['temp_pw']);
+    if (!$t) return '';
+    return '<div class="tmp-pw" role="status"><div><b>' . e($t['email']) . '</b> 임시 비밀번호<br><small>이 화면에서만 보여요. 지금 적어서 전달하고, 로그인 뒤 바꾸라고 안내해 주세요.</small></div><code>' . e($t['pw']) . '</code></div>';
 }
