@@ -3,7 +3,7 @@
 <link rel="icon" type="image/svg+xml" href="/virtual-office-platform/assets/img/gps-symbol.svg">
 <title>지사 · 수원스페이스 · 관리자 · 굿파트너스페이스</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/virtual-office-platform/assets/css/app.css?v=10"><link rel="stylesheet" href="/virtual-office-platform/assets/css/admin.css?v=8">
+<link rel="stylesheet" href="/virtual-office-platform/assets/css/app.css?v=10"><link rel="stylesheet" href="/virtual-office-platform/assets/css/admin.css?v=9">
 </head><body class="ad"><div style="background:#D4A24C;color:#0B1626;font:700 12px/28px sans-serif;text-align:center">데모 화면 · 입력·저장은 실제로 처리되지 않습니다</div>
 <header class="ad-top">
   <div class="ad-top-in">
@@ -25,19 +25,19 @@
     <div class="mp-head"><h1>수원스페이스 <span class="badge badge-amber">계약서 서명 대기</span></h1><div class="ad-actions"><a class="btn btn-sm btn-navy" href="/virtual-office-platform/partner-home.html">지사 화면으로 보기</a><a class="btn btn-sm btn-line" href="/virtual-office-platform/admin-partners-list.html">목록</a></div></div>
     <div class="cols">
       <section class="panel" style="margin-top:0"><h2>지사 정보</h2>
-        <form method="post" class="ad-form" style="margin-top:12px"><input type="hidden" name="_csrf" value="5cc49dbc45de569534393294a231bc40"><input type="hidden" name="act" value="save"><input type="hidden" name="id" value="3">
+        <form method="post" class="ad-form" style="margin-top:12px"><input type="hidden" name="_csrf" value="8c0af69b4cb30bdc903dbc2f62a4beb6"><input type="hidden" name="act" value="save"><input type="hidden" name="id" value="3">
           <div class="field"><label>대표 · 사업자</label><div>최민호 · 124-23-98765 · 코드 SY</div></div>
           <div class="field"><label>로그인 계정</label><div>sw@example.com <span class="badge badge-amber">비밀번호 미설정</span></div></div>
           <div class="field"><label for="ph">연락처</label><input id="ph" class="inp" name="phone" value="01077778888"></div>
           <div class="field"><label for="fr">본사 수수료 (%)</label><input id="fr" class="inp" type="number" step="0.5" min="0" max="100" name="fee_rate" value="30.00"></div>
-          <div class="field"><label for="sd">계약 기간</label><div style="display:flex;gap:8px"><input id="sd" class="inp" type="date" name="start_date" value="2026-12-19"><input class="inp" type="date" name="end_date" value="2028-12-18" aria-label="계약 종료일"></div></div>
+          <div class="field"><label for="sd">계약 기간</label><div style="display:flex;gap:8px"><input id="sd" class="inp" type="date" name="start_date" value="2026-12-20"><input class="inp" type="date" name="end_date" value="2028-12-19" aria-label="계약 종료일"></div></div>
           <div class="field"><label for="st">상태</label><select class="inp" name="status" id="st"><option value="pending_sign" selected>계약서 서명 대기</option><option value="active">운영중</option><option value="suspended">일시 정지 (지점 숨김)</option><option value="ended">계약 종료 (지점 숨김)</option></select></div>
           <div class="field"><label>계약서 서명</label><div><span class="muted">서명 전</span></div></div>
           <div class="field"><label>정산 계좌</label><div><span class="err">미등록</span></div></div>
           <div class="field"><label for="mo">메모</label><textarea id="mo" class="inp" name="memo" rows="2"></textarea></div>
           <button class="btn btn-navy">저장</button>
         </form>
-        <form method="post" style="margin-top:10px"><input type="hidden" name="_csrf" value="5cc49dbc45de569534393294a231bc40"><input type="hidden" name="act" value="resend"><input type="hidden" name="id" value="3"><button class="btn btn-sm btn-line">비밀번호 설정 링크 다시 보내기</button></form>      </section>
+        <form method="post" style="margin-top:10px"><input type="hidden" name="_csrf" value="8c0af69b4cb30bdc903dbc2f62a4beb6"><input type="hidden" name="act" value="resend"><input type="hidden" name="id" value="3"><button class="btn btn-sm btn-line">비밀번호 설정 링크 다시 보내기</button></form>      </section>
       <section class="panel" style="margin-top:0"><h2>지점</h2>
         <table class="tbl" style="min-width:0;margin-top:8px"><tbody><tr><td><a class="link-u" href="/virtual-office-platform/admin-branches.html">경기 수원역점</a><br><small class="muted">경기 수원시 팔달구 효원로 300 3층</small></td><td><span class="badge badge-gray">숨김</span></td><td style="text-align:right">계약중 <b>0</b></td></tr></tbody></table>
         <h2 style="margin-top:24px">정산</h2>

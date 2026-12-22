@@ -45,7 +45,7 @@
   <div class="pt-why-grid">
     <div><b>건물주님이 하실 일</b><p>새 고객이 계약하면 카톡으로 오는 링크를 눌러 서명. 우편물이 오면 휴대폰으로 사진 찍어 올리기.</p></div>
     <div><b>본사가 하는 일</b><p>홈페이지에 공간 노출, 고객 모집·상담, 온라인 계약과 결제, 우편물 알림, 갱신과 만료 안내까지.</p></div>
-    <div><b>정산</b><p>매달 고객 결제액의 10%(협의 가능)를 본사가 건물주님 계좌로 바로 보내드려요. 건물주 화면에서 지점별 손님 수와 금액을 언제든 볼 수 있어요.</p></div>
+    <div><b>정산</b><p>매달 고객 결제액에서 환불과 카드 수수료를 뺀 금액의 50%를 본사가 건물주님 계좌로 보내드려요. 이번 달 매출은 다다음 달 5일에 들어가요(30일 환불 기간 때문). 지점별 손님 수와 금액은 건물주 화면에서 언제든 볼 수 있어요.</p></div>
   </div>
   <ol class="pt-steps">
     <li><b>가입·공간 등록</b><span>아래 양식 작성</span></li>
@@ -59,7 +59,7 @@
   <h2 class="h2" style="font-size:30px">가입하고 공간 등록하기</h2>
   <p class="hint">이미 가입하셨다면 <a class="link-u" href="/virtual-office-platform/owner-login.html">건물주 로그인</a> 후 '내 공간'에서 추가할 수 있어요.</p>
   <form method="post" enctype="multipart/form-data" class="box" style="margin-top:16px">
-    <input type="hidden" name="_csrf" value="fe18121f47296efb7d597564f9453d26">        <h3 class="pt-form-h">건물주 정보</h3>
+    <input type="hidden" name="_csrf" value="75d07a2ed97b5ddca3f4c8305f7eec69">        <h3 class="pt-form-h">건물주 정보</h3>
     <div class="row2">
       <div class="field"><label for="n">이름</label><input id="n" class="inp" name="name" value="" required></div>
       <div class="field"><label for="ph">휴대폰 번호</label><input id="ph" class="inp" name="phone" inputmode="tel" value="" required></div>
@@ -90,6 +90,7 @@
     </div>
     <div class="field"><label for="ds">공간 소개 (선택)</label><textarea id="ds" class="inp" name="description" placeholder="예: 초량역 1번 출구 3분. 평일 9시~6시 관리인 상주."></textarea></div>
         <input type="text" name="website" value="" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+    <label class="chk"><input type="checkbox" name="terms" value="1"> <a class="link-u" href="/virtual-office-platform/owner-terms.html" target="_blank" rel="noopener">제휴 파트너 이용약관</a>을 읽었고 동의합니다. 가입 신청 후 본사가 승인하면 효력이 생겨요(약관 제5조).</label>
     <label class="chk"><input type="checkbox" name="agree" value="1"> 공간 확인과 정산을 위한 개인정보(이름·연락처·이메일·사업자 정보) 수집·이용에 동의합니다.</label>
     <button class="btn btn-navy btn-block" style="margin-top:12px">가입하고 공간 등록</button>
   </form>
@@ -107,7 +108,7 @@
       <div><h4>오피스</h4><a href="/virtual-office-platform/virtual-office.html">비상주사무실</a><a href="/virtual-office-platform/shared-office.html">공유오피스</a><a href="/virtual-office-platform/industry.html">업종 신청 사례</a><a href="/virtual-office-platform/pricing.html">오피스 가격</a></div>
       <div><h4>사업자 서비스</h4><a href="/virtual-office-platform/service-corp.html">법인설립</a><a href="/virtual-office-platform/service-bookkeeping.html">세무기장</a><a href="/virtual-office-platform/service-trademark.html">상표 등록</a><a href="/virtual-office-platform/services.html">전체 보기</a></div>
       <div><h4>리소스</h4><a href="/virtual-office-platform/blog.html">블로그</a><a href="/virtual-office-platform/blog-resource.html">자료실</a><a href="/virtual-office-platform/blog-template.html">서류 템플릿</a><a href="/virtual-office-platform/faq.html">자주 묻는 질문</a></div>
-      <div><h4>회사</h4><a href="/virtual-office-platform/owner-join.html">건물주 공간 등록</a><a href="/virtual-office-platform/owner-login.html">건물주 로그인</a><a href="/virtual-office-platform/inquiry-partnership.html">제휴 문의</a><a href="/virtual-office-platform/terms.html">이용약관</a><a href="/virtual-office-platform/privacy.html">개인정보처리방침</a><a href="/virtual-office-platform/terms.html#policy">운영정책</a></div>
+      <div><h4>회사</h4><a href="/virtual-office-platform/owner-join.html">건물주 공간 등록</a><a href="/virtual-office-platform/owner-login.html">건물주 로그인</a><a href="/virtual-office-platform/owner-terms.html">제휴 파트너 약관</a><a href="/virtual-office-platform/inquiry-partnership.html">제휴 문의</a><a href="/virtual-office-platform/terms.html">이용약관</a><a href="/virtual-office-platform/privacy.html">개인정보처리방침</a><a href="/virtual-office-platform/terms.html#policy">운영정책</a></div>
     </div>
   </div>
   <div class="wrap foot-copy">© 2026 굿파트너스페이스. All rights reserved.</div>

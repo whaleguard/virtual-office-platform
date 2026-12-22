@@ -3,7 +3,7 @@
 <link rel="icon" type="image/svg+xml" href="/virtual-office-platform/assets/img/gps-symbol.svg">
 <title>지사 신청 · 김해비즈센터 · 관리자 · 굿파트너스페이스</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/virtual-office-platform/assets/css/app.css?v=10"><link rel="stylesheet" href="/virtual-office-platform/assets/css/admin.css?v=8">
+<link rel="stylesheet" href="/virtual-office-platform/assets/css/app.css?v=10"><link rel="stylesheet" href="/virtual-office-platform/assets/css/admin.css?v=9">
 </head><body class="ad"><div style="background:#D4A24C;color:#0B1626;font:700 12px/28px sans-serif;text-align:center">데모 화면 · 입력·저장은 실제로 처리되지 않습니다</div>
 <header class="ad-top">
   <div class="ad-top-in">
@@ -26,26 +26,26 @@
     <div class="cols">
       <section class="panel" style="margin-top:0"><h2>신청 내용</h2>
         <dl class="pt-dl">
-          <dt>신청일</dt><dd>2026.12.02 20:03</dd>
+          <dt>신청일</dt><dd>2026.12.03 13:18</dd>
           <dt>대표자</dt><dd>정하늘 · 010-5555-6666 · gh@example.com</dd>
           <dt>사업자번호</dt><dd>615-12-55555</dd>
           <dt>공간</dt><dd>경남 · 경남 김해시 김해대로 2300 2층<br><small class="muted">임차 · 수용 약 25개 업체 · 회의실 있음</small></dd>
           <dt>서류</dt><dd><span class="muted">사업자등록증 없음</span> · <span class="muted">임대차계약서 없음</span></dd>
           <dt>남긴 말</dt><dd>세무사 사무실 같이 운영 중이라 기장 연계 가능해요.</dd>
         </dl>
-                <form method="post" style="margin-top:12px"><input type="hidden" name="_csrf" value="5cc49dbc45de569534393294a231bc40"><input type="hidden" name="act" value="review"><input type="hidden" name="app" value="4"><div class="field"><label for="mm">검토 메모 (본사만 봄)</label><textarea id="mm" class="inp" name="admin_memo" rows="2">임대차계약서 받으면 승인</textarea></div><button class="btn btn-sm btn-line">검토중으로 표시하고 메모 저장</button></form>
+                <form method="post" style="margin-top:12px"><input type="hidden" name="_csrf" value="8c0af69b4cb30bdc903dbc2f62a4beb6"><input type="hidden" name="act" value="review"><input type="hidden" name="app" value="4"><div class="field"><label for="mm">검토 메모 (본사만 봄)</label><textarea id="mm" class="inp" name="admin_memo" rows="2">임대차계약서 받으면 승인</textarea></div><button class="btn btn-sm btn-line">검토중으로 표시하고 메모 저장</button></form>
               </section>
             <section class="panel" style="margin-top:0"><h2>승인하기</h2>
         <p class="hint">승인하면 지사 계정 · 지점(비공개)이 바로 만들어지고 비밀번호 설정 링크가 카톡·메일로 나가요. 지사가 계약서에 서명하면 지점이 자동으로 사이트에 공개됩니다.</p>
-        <form method="post" class="ad-form" style="margin-top:12px"><input type="hidden" name="_csrf" value="5cc49dbc45de569534393294a231bc40"><input type="hidden" name="act" value="approve"><input type="hidden" name="app" value="4">
+        <form method="post" class="ad-form" style="margin-top:12px"><input type="hidden" name="_csrf" value="8c0af69b4cb30bdc903dbc2f62a4beb6"><input type="hidden" name="act" value="approve"><input type="hidden" name="app" value="4">
           <div class="field"><label for="bn">지점 이름</label><input id="bn" class="inp" name="branch_name" value="경남 김해비즈센터점" required></div>
           <div class="field"><label for="rp">호수 접두어 (영문)</label><input id="rp" class="inp" name="room_prefix" value="P" maxlength="4" pattern="[A-Za-z]{1,4}" required></div>
           <div class="field"><label for="fr">본사 수수료 (%)</label><input id="fr" class="inp" type="number" step="0.5" min="0" max="100" name="fee_rate" value="30" required></div>
-          <div class="field"><label for="sd">계약 시작일</label><input id="sd" class="inp" type="date" name="start_date" value="2026-12-21"></div>
+          <div class="field"><label for="sd">계약 시작일</label><input id="sd" class="inp" type="date" name="start_date" value="2026-12-22"></div>
           <div class="field"><label for="yr">계약 기간</label><select class="inp" name="years" id="yr"><option value="1">1년</option><option value="2" selected>2년</option><option value="3">3년</option></select></div>
           <button class="btn btn-navy">승인하고 계정 만들기</button>
         </form>
-        <form method="post" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px" data-confirm="반려하고 신청자에게 안내를 보낼까요?"><input type="hidden" name="_csrf" value="5cc49dbc45de569534393294a231bc40"><input type="hidden" name="act" value="reject"><input type="hidden" name="app" value="4">
+        <form method="post" style="margin-top:20px;border-top:1px solid var(--line);padding-top:16px" data-confirm="반려하고 신청자에게 안내를 보낼까요?"><input type="hidden" name="_csrf" value="8c0af69b4cb30bdc903dbc2f62a4beb6"><input type="hidden" name="act" value="reject"><input type="hidden" name="app" value="4">
           <div class="field"><label for="rr">반려 사유 (신청자에게 전달)</label><input id="rr" class="inp" name="reject_reason" placeholder="예: 해당 지역에 이미 지점이 있어요" required></div>
           <button class="btn btn-sm btn-line">반려</button>
         </form>
