@@ -4,6 +4,7 @@
  */
 declare(strict_types=1);
 $root = dirname(__DIR__);
+require __DIR__ . '/lib.php';
 if (is_file(__DIR__ . '/.lock')) { http_response_code(403); exit('이미 설치되었습니다. 재설치하려면 install/.lock 파일을 삭제하세요.'); }
 session_start();
 $err = ''; $done = false;
@@ -14,28 +15,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     try {
         if (!filter_var($in('admin_email'), FILTER_VALIDATE_EMAIL) || strlen($in('admin_pass')) < 10) throw new Exception('관리자 이메일과 10자 이상 비밀번호를 입력하세요.');
         $pdo = new PDO(sprintf('mysql:host=%s;port=%d;dbname=%s;charset=utf8mb4', $in('db_host'), (int) ($in('db_port') ?: 3306), $in('db_name')), $in('db_user'), $_POST['db_pass'] ?? '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
-        foreach (['schema.sql', 'seed.sql'] as $f) {
-            $sql = file_get_contents(__DIR__ . '/' . $f);
-            foreach (array_filter(array_map('trim', preg_split('/;\s*\n/', $sql))) as $stmt) {
-                if ($stmt === '' || strpos($stmt, '--') === 0 && strpos($stmt, "\n") === false) continue;
-                $pdo->exec($stmt);
-            }
-        }
-        $code = substr(str_shuffle('abcdefghjkmnpqrstuvwxyz23456789'), 0, 6);
-        $st = $pdo->prepare('INSERT INTO users (email, password_hash, name, role, ref_code) VALUES (?,?,?,?,?)');
-        $st->execute([strtolower($in('admin_email')), password_hash($in('admin_pass'), PASSWORD_DEFAULT), '관리자', 'admin', $code]);
-        $cfg = file_get_contents($root . '/config.sample.php');
-        $rep = [
-            "'name'     => '굿파트너스페이스'" => "'name'     => " . var_export($in('brand') ?: '굿파트너스페이스', true),
-            "'url'      => 'https://example.com'" => "'url'      => " . var_export(rtrim($in('site_url'), '/'), true),
-            "'secret'   => 'CHANGE_ME_RANDOM_64_CHARS'" => "'secret'   => " . var_export(bin2hex(random_bytes(32)), true),
-            "'host'    => 'localhost'" => "'host'    => " . var_export($in('db_host'), true),
-            "'port'    => 3306" => "'port'    => " . (int) ($in('db_port') ?: 3306),
-            "'name'    => 'vop'" => "'name'    => " . var_export($in('db_name'), true),
-            "'user'    => 'vop'" => "'user'    => " . var_export($in('db_user'), true),
-            "'pass'    => ''" => "'pass'    => " . var_export($_POST['db_pass'] ?? '', true),
-        ];
-        $cfg = str_replace(array_keys($rep), array_values($rep), $cfg);
+        install_database($pdo, $in('admin_email'), $in('admin_pass'));
+        $cfg = install_config($root, ['brand' => $in('brand'), 'site_url' => $in('site_url'), 'db_host' => $in('db_host'), 'db_port' => $in('db_port'), 'db_name' => $in('db_name'), 'db_user' => $in('db_user'), 'db_pass' => (string) ($_POST['db_pass'] ?? '')]);
         if (file_put_contents($root . '/config.php', $cfg) === false) throw new Exception('config.php 를 쓸 수 없습니다. 루트 폴더 쓰기 권한을 확인하세요.');
         @mkdir($root . '/storage/logs', 0775, true); @mkdir($root . '/public_uploads/uploads', 0775, true);
         file_put_contents(__DIR__ . '/.lock', date('c'));

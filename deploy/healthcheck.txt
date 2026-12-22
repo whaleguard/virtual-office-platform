@@ -1,0 +1,12 @@
+# 새 버전을 공개하기 전에 열어 보는 화면 (한 줄에 하나). 200 응답 + </html> 까지 나와야 통과.
+/
+/pricing.php
+/branches.php
+/services.php
+/faq.php
+/contract/
+/register.php
+/login.php
+/admin/login.php
+/partner/login.php
+/owner/login.php

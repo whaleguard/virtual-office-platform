@@ -40,25 +40,9 @@ storage/    로그 (웹 접근 차단)
 4. 서버의 `config.php` 를 열어 API 키 입력 (아래 표).
 5. 관리자(`/admin/`) › 사이트 설정에서 회사 정보·약관 입력, 데이터 › 지점에서 실제 지점·가격·좌표 등록.
 
-VPS(리눅스)에 올릴 때:
+Vultr 같은 리눅스 서버에 올릴 때는 [deploy/README.md](deploy/README.md) 를 보세요. 설치부터 자동 업데이트·되돌리기까지 스크립트로 처리합니다.
 
-【서버 안 · /var/www】
-```bash
-cd /var/www
-```
-```bash
-git clone https://github.com/<계정>/<저장소>.git vop
-```
-
-【서버 안 · /var/www/vop】
-```bash
-cd /var/www/vop
-```
-```bash
-chown -R www-data:www-data /var/www/vop/storage /var/www/vop/public_uploads /var/www/vop
-```
-
-Apache 는 `.htaccess` 를 그대로 씁니다(AllowOverride All). Nginx 는 아래 규칙을 추가하세요.
+직접 설정한다면 Apache 는 `.htaccess` 를 그대로 씁니다(AllowOverride All). Nginx 는 아래 규칙을 추가하세요.
 
 ```nginx
 location ~ ^/(inc|storage)/ { deny all; }
