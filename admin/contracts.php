@@ -18,17 +18,30 @@ if (is_post()) {
                 flash('저장했어요.'); break;
             case 'status':
                 $st = input('status');
-                if (in_array($st, ['pending', 'paid', 'active', 'ended', 'cancelled', 'refunded'], true)) { update('contracts', ['status' => $st], 'id = ?', [$id]); flash('상태를 변경했어요.'); }
+                if (in_array($st, ['pending', 'paid', 'active', 'ended', 'cancelled', 'refunded'], true)) {
+                    $d = ['status' => $st];
+                    if ($st === 'active' && !$c['start_date']) { // 온라인 서명 없이 시작하는 계약: 오늘부터로 기간을 채움
+                        $next = next_period_start(date('Y-m-d'), $c['cycle'] === 'month' ? 1 : 12);
+                        $d += ['start_date' => date('Y-m-d'), 'end_date' => date('Y-m-d', strtotime($next . ' -1 day')), 'next_billing_date' => $next];
+                    }
+                    if ($st === 'active' && $c['renew_fails']) $d += ['renew_fails' => 0, 'renew_failed_at' => null];
+                    update('contracts', $d, 'id = ?', [$id]); flash('상태를 변경했어요.');
+                }
                 break;
             case 'refund':
                 $p = row('SELECT * FROM payments WHERE id = ? AND contract_id = ? AND status = "done"', [(int) input('payment_id'), $id]);
                 $amt = (int) input('amount');
-                if ($p && $p['payment_key'] && $amt > 0 && $amt <= (int) $p['amount']) {
-                    $res = toss_cancel($p['payment_key'], (string) input('reason', '고객 요청 환불'), $amt === (int) $p['amount'] ? null : $amt);
+                $left = $p ? (int) $p['amount'] - (int) $p['refunded_amount'] : 0;
+                $acc = null;
+                if ($p && $p['method'] === '가상계좌') { // 무통장입금은 돌려받을 계좌가 있어야 환불됨
+                    $acc = ['bank' => (string) input('rf_bank'), 'accountNumber' => substr(preg_replace('/\D/', '', (string) input('rf_account')), 0, 20), 'holderName' => mb_substr((string) input('rf_holder'), 0, 60)];
+                    if (!isset(toss_banks()[$acc['bank']]) || $acc['accountNumber'] === '' || $acc['holderName'] === '') { flash('무통장입금 결제는 환불받을 은행·계좌번호·예금주를 모두 적어 주세요.', 'err'); break; }
+                }
+                if ($p && $p['payment_key'] && $amt > 0 && $amt <= $left) {
+                    $res = toss_cancel($p['payment_key'], (string) input('reason', '고객 요청 환불'), $amt === $left ? null : $amt, (int) $p['refunded_amount'], $acc);
                     if ($res['status'] === 200) {
-                        update('payments', ['status' => 'refunded', 'raw' => $res['raw']], 'id = ?', [$p['id']]);
+                        apply_refund((int) $p['id'], ($res['json'] ?? []) + ['balanceAmount' => $left - $amt], $res['raw']);
                         if (input('end_contract')) update('contracts', ['status' => 'refunded', 'auto_renew' => 0], 'id = ?', [$id]);
-                        q('UPDATE referral_rewards SET status = "cancelled", reason = "환불" WHERE payment_id = ? AND status IN ("scheduled","carried")', [$p['id']]);
                         flash(won($amt) . ' 환불 완료');
                     } else flash('환불 실패: ' . ($res['json']['message'] ?? $res['status']), 'err');
                 } else flash('환불할 결제나 금액을 확인하세요.', 'err');
@@ -67,6 +80,7 @@ if ($id) {
           <div class="field"><label for="a8">종료일</label><input id="a8" class="inp" type="date" name="end_date" value="<?= e((string) $c['end_date']) ?>"></div>
           <div class="field"><label for="a9">다음 결제일</label><input id="a9" class="inp" type="date" name="next_billing_date" value="<?= e((string) $c['next_billing_date']) ?>"></div>
           <label class="chk full"><input type="checkbox" name="auto_renew" value="1" <?= $c['auto_renew'] ? 'checked' : '' ?>> 자동 갱신 <?= $c['billing_key'] ? '(카드 등록됨)' : '' ?></label>
+          <?php if ($c['renew_fails']): ?><p class="full err">월 이용료 결제 실패 <?= (int) $c['renew_fails'] ?>번 (처음 실패 <?= date_kr($c['renew_failed_at']) ?>)</p><?php endif; ?>
           <?php if ($c['cancel_reason']): ?><p class="full err">해지 요청 사유: <?= e($c['cancel_reason']) ?></p><?php endif; ?>
           <div class="full"><button class="btn btn-navy btn-sm">저장</button></div>
         </form>
@@ -77,14 +91,18 @@ if ($id) {
         <?php if ($c['status'] === 'pending'): ?><form method="post" style="margin-top:8px"><?= csrf_field() ?><input type="hidden" name="act" value="manual_paid"><input type="hidden" name="id" value="<?= $id ?>"><button class="btn btn-sm btn-gold">입금 수기 확인 → 결제 완료 처리</button></form><?php endif; ?>
         <h2 style="margin-top:24px">결제 내역</h2>
         <table class="tbl" style="min-width:0;margin-top:8px"><tbody>
-        <?php foreach ($pays as $p): ?><tr><td><?= e($p['order_id']) ?><br><small class="muted"><?= date_kr($p['paid_at'] ?: $p['created_at'], 'Y.m.d H:i') ?> · <?= e($p['method'] ?: '-') ?></small></td><td><?= won($p['amount']) ?></td><td><?= badge($p['status']) ?></td></tr><?php endforeach; ?>
+        <?php foreach ($pays as $p): ?><tr><td><?= e($p['order_id']) ?><br><small class="muted"><?= date_kr($p['paid_at'] ?: $p['created_at'], 'Y.m.d H:i') ?> · <?= e($p['method'] ?: '-') ?></small></td><td><?= won($p['amount']) ?><?php if ($p['refunded_amount'] && $p['status'] === 'done'): ?><br><small class="err">환불 <?= won($p['refunded_amount']) ?></small><?php endif; ?></td><td><?= badge($p['status']) ?></td></tr><?php endforeach; ?>
         </tbody></table>
         <?php $refundable = array_filter($pays, fn($p) => $p['status'] === 'done' && $p['payment_key']); if ($refundable): ?>
         <h2 style="margin-top:24px">환불</h2>
         <form method="post" style="margin-top:12px" data-confirm="환불을 실행할까요? 한 번 더 누르세요"><?= csrf_field() ?><input type="hidden" name="act" value="refund"><input type="hidden" name="id" value="<?= $id ?>">
-          <div class="field"><label>결제 건</label><select class="inp" name="payment_id"><?php foreach ($refundable as $p): ?><option value="<?= (int) $p['id'] ?>"><?= e($p['order_id'] . ' · ' . won($p['amount'])) ?></option><?php endforeach; ?></select></div>
-          <div class="row2"><div class="field"><label for="ra">환불 금액</label><input id="ra" class="inp" type="number" name="amount" value="<?= (int) reset($refundable)['amount'] ?>"></div><div class="field"><label for="rr">사유</label><input id="rr" class="inp" name="reason" value="사업자등록 반려"></div></div>
-          <label class="chk"><input type="checkbox" name="end_contract" value="1" checked> 계약도 환불 상태로 종료</label>
+          <div class="field"><label>결제 건</label><select class="inp" name="payment_id"><?php foreach ($refundable as $p): ?><option value="<?= (int) $p['id'] ?>"><?= e($p['order_id'] . ' · ' . ($p['method'] ?: '-') . ' · 환불 가능 ' . won($p['amount'] - $p['refunded_amount'])) ?></option><?php endforeach; ?></select></div>
+          <div class="row2"><div class="field"><label for="ra">환불 금액</label><input id="ra" class="inp" type="number" name="amount" value="<?= (int) (reset($refundable)['amount'] - reset($refundable)['refunded_amount']) ?>"></div><div class="field"><label for="rr">사유</label><input id="rr" class="inp" name="reason" value="사업자등록 반려"></div></div>
+          <?php if (in_array('가상계좌', array_column($refundable, 'method'), true)): ?>
+          <div class="row2"><div class="field"><label for="rb">환불받을 은행 (무통장입금만)</label><?= ad_sel('rf_bank', ['' => '선택'] + toss_banks(), '', 'id="rb"') ?></div><div class="field"><label for="rn">계좌번호</label><input id="rn" class="inp" name="rf_account" inputmode="numeric" autocomplete="off"></div></div>
+          <div class="field"><label for="rh">예금주</label><input id="rh" class="inp" name="rf_holder" autocomplete="off"></div>
+          <?php endif; ?>
+          <label class="chk"><input type="checkbox" name="end_contract" value="1" checked> 계약도 환불 상태로 종료 (일부만 환불하고 계속 이용하면 끄세요)</label>
           <button type="submit" class="btn btn-sm btn-danger">환불 실행 (토스페이먼츠 취소)</button>
         </form>
         <?php endif; ?>

@@ -19,6 +19,15 @@ date_default_timezone_set(cfg('app.timezone', 'Asia/Seoul'));
 error_reporting(E_ALL);
 ini_set('display_errors', cfg('app.debug') ? '1' : '0');
 
+// www 로 들어오면 대표 주소로. 로그인 정보가 주소별로 따로 저장돼 결제·로그인 뒤 풀리는 것을 막음
+if (PHP_SAPI !== 'cli' && in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)) {
+    $main = (string) parse_url((string) cfg('app.url'), PHP_URL_HOST);
+    if ($main !== '' && strtolower((string) ($_SERVER['HTTP_HOST'] ?? '')) === 'www.' . $main) {
+        header('Location: ' . rtrim((string) cfg('app.url'), '/') . $_SERVER['REQUEST_URI'], true, 301);
+        exit;
+    }
+}
+
 if (session_status() !== PHP_SESSION_ACTIVE && PHP_SAPI !== 'cli') {
     session_name('VOPSESS');
     session_set_cookie_params([

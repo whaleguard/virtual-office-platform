@@ -11,8 +11,8 @@ $groups = [
     '메인 신뢰 지표 (비우면 메인에서 숨김)' => ['stat_contracts' => '누적 계약', 'stat_branches' => '운영 지점', 'stat_renewal' => '재계약률', 'stat_issue_time' => '계약서 발급 시간', 'yearly_max_discount' => '연간 최대 할인율(%)'],
     '파트너스' => ['referral_rate' => '추천 수수료율(%)', 'referral_discount' => '친구 할인율(%)', 'referral_window_days' => '추천 유효기간(일)', 'quest_reward' => '퀘스트 보상(원)', 'payout_min' => '지급 기준액(원)', 'quest_disclosure' => '대가성 표시 문구'],
     '건물주' => ['landlord_default_share' => '건물주 기본 정산 비율 (결제액−환불−PG 수수료의 %, 약관 제9조)', 'landlord_pay_day' => '건물주 정산금 지급일 (정산월의 익익월 N일)', 'partner_terms_body' => '제휴 파트너 이용약관 (비우면 거래처 약관 원문)', 'landlord_tenant_text' => '고객별 주소지 사용 승낙서 문구 (비우면 기본 문구)'],
-    '지사 (가맹)' => ['partner_default_fee' => '신규 지사 기본 본사 수수료(%)', 'partner_pg_rate' => '정산 시 빼는 결제 수수료(%)', 'partner_confirm_day' => '지난달 정산 자동 확정일 (매월 N일)', 'partner_pay_day' => '지사 지급일 (매월 N일)', 'partner_auto_confirm' => '정산 자동 확정', 'partner_notify_phone' => '지사 신청·서명 알림 받을 본사 번호'],
-    '운영' => ['inspection_times' => '실사 예약 시간 (쉼표 구분)', 'quote_monthly_credits' => '견적서 월 크레딧', 'channel_talk_key' => '채널톡 플러그인 키'],
+    '지사 (가맹)' => ['partner_default_fee' => '신규 지사 기본 본사 수수료(%)', 'partner_pg_rate' => '정산 시 빼는 결제 수수료(%)', 'partner_confirm_day' => '지난달 정산 자동 확정일 (매월 N일)', 'partner_pay_day' => '지사 지급일 (매월 N일)', 'partner_auto_confirm' => '정산 자동 확정'],
+    '운영' => ['partner_notify_phone' => '본사 알림 받을 휴대폰 (새 문의·해지 요청·결제 실패·지사 신청)', 'renew_grace_days' => '월 결제 실패 시 다시 시도하는 기간(일, 비우면 7). 지나면 계약 종료', 'inspection_times' => '실사 예약 시간 (쉼표 구분)', 'quote_monthly_credits' => '견적서 월 크레딧', 'channel_talk_key' => '채널톡 플러그인 키'],
     '문서' => ['contract_special' => '계약서 특약사항', 'terms_body' => '이용약관 (비우면 기본 골격)', 'privacy_body' => '개인정보처리방침 (비우면 기본 골격)'],
 ];
 // 서비스 키: 암호화해서 저장하고 화면에는 다시 보여 주지 않음

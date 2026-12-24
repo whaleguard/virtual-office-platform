@@ -2,7 +2,7 @@
 require __DIR__ . '/inc/boot.php';
 require __DIR__ . '/inc/layout.php';
 $services = rows('SELECT * FROM services WHERE active = 1 ORDER BY sort');
-page_head('가격 안내', '비상주사무실 개인 월 20,000원, 법인 월 33,000원부터. 부가세 포함, 보증금 없음.');
+page_head('가격 안내', '비상주사무실 개인 월 20,000원, 법인 월 33,000원부터 (1년 결제 기준). 부가세 포함, 보증금 없음.');
 ?>
 <section class="page-hero"><div class="wrap"><h1>보이는 가격 그대로</h1><p>부가세 포함 · 보증금 0원 · 사업자등록 반려 시 100% 환불</p></div></section>
 <section class="wrap" style="padding-top:56px">
@@ -22,10 +22,10 @@ page_head('가격 안내', '비상주사무실 개인 월 20,000원, 법인 월 
     <table class="tbl">
       <thead><tr><th>지점</th><th>개인 · 연간</th><th>법인 · 연간</th><th>개인 · 월간</th><th>법인 · 월간</th><th></th></tr></thead>
       <tbody>
-      <?php foreach (rows('SELECT * FROM branches WHERE active = 1 ORDER BY sort, id') as $b): ?>
+      <?php foreach (rows('SELECT * FROM branches WHERE active = 1 ORDER BY accept_contracts DESC, sort, id') as $b): ?>
         <tr><td><b><?= e($b['name']) ?></b><div class="muted" style="font-size:12px"><?= e($b['address']) ?></div></td>
         <td><?= won($b['price_personal_year']) ?></td><td><?= won($b['price_corp_year']) ?></td><td><?= won($b['price_personal_month']) ?></td><td><?= won($b['price_corp_month']) ?></td>
-        <td><a class="btn btn-line btn-sm" href="/contract/?branch=<?= (int) $b['id'] ?>">계약</a></td></tr>
+        <td><?php if ($b['accept_contracts']): ?><a class="btn btn-navy btn-sm" href="/contract/?branch=<?= (int) $b['id'] ?>">계약하기</a><?php else: ?><a class="btn btn-line btn-sm" href="<?= e(branch_inquiry_url($b)) ?>">입점 문의</a><?php endif; ?></td></tr>
       <?php endforeach; ?>
       </tbody>
     </table>

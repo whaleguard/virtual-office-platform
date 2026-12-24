@@ -1,7 +1,7 @@
 <?php
 require dirname(__DIR__) . '/inc/boot.php';
 require dirname(__DIR__) . '/inc/layout.php';
-require dirname(__DIR__) . '/inc/contract_doc.php';
+require_once dirname(__DIR__) . '/inc/contract_doc.php';
 $u = require_login();
 $c = row('SELECT * FROM contracts WHERE id = ? AND user_id = ?', [(int) input('id'), $u['id']]);
 if (!$c) { flash('계약을 찾을 수 없어요.', 'err'); redirect('/mypage/contracts.php'); }

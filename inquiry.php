@@ -15,6 +15,7 @@ if (is_post()) {
     if (!$errors) {
         $d['user_id'] = $u['id'] ?? null;
         insert('inquiries', $d);
+        notify_hq('inquiry_new', ['유형' => $types[$type], '이름' => $d['name'], '연락처' => $d['phone']], "[{$types[$type]}] {$d['name']} {$d['phone']} · 관리자 › 문의에서 확인");
         flash('문의가 접수되었어요. 영업일 기준 1일 이내 연락드릴게요.');
         redirect('/inquiry.php?type=' . $type);
     }

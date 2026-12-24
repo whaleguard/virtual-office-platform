@@ -15,6 +15,7 @@ if (is_post()) {
     $validInds = array_column(rows('SELECT name FROM industries WHERE level <> "no"'), 'name');
     $inds = array_values(array_intersect($inds, $validInds));
     if (!$b) $errors[] = '지점을 선택해 주세요.';
+    elseif (!$b['accept_contracts']) $errors[] = $b['name'] . '은 지금 온라인 계약을 받지 않아요. 다른 지점을 고르거나 문의를 남겨 주세요.';
     if (!$inds) $errors[] = '업종을 1개 이상 선택해 주세요.';
     if (input('ceo_name') === '') $errors[] = '대표자명을 입력해 주세요.';
     if (!preg_match('/^01\d{8,9}$/', preg_replace('/\D/', '', input('ceo_phone')))) $errors[] = '대표자 휴대폰 번호를 확인해 주세요.';
@@ -42,18 +43,21 @@ if (is_post()) {
 $industries = rows('SELECT name, example, level, note FROM industries ORDER BY sort');
 $branches = [];
 foreach (rows('SELECT * FROM branches WHERE active = 1 ORDER BY sort, id') as $b) {
-    $branches[$b['region']][] = ['id' => (int) $b['id'], 'name' => $b['name'], 'addr' => trim($b['address'] . ' ' . $b['address_detail']), 'direct' => (int) $b['is_direct'], 'meet' => (int) $b['has_meeting_room'],
+    $branches[$b['region']][] = ['id' => (int) $b['id'], 'name' => $b['name'], 'addr' => trim($b['address'] . ' ' . $b['address_detail']), 'direct' => (int) $b['is_direct'], 'meet' => (int) $b['has_meeting_room'], 'ok' => (int) $b['accept_contracts'], 'ask' => branch_inquiry_url($b),
         'p' => ['personal' => ['year' => (int) $b['price_personal_year'], 'month' => (int) $b['price_personal_month']], 'corp' => ['year' => (int) $b['price_corp_year'], 'month' => (int) $b['price_corp_month']]]];
 }
-$preBranch = (int) input('branch');
-$preRegion = $preBranch ? (string) val('SELECT region FROM branches WHERE id = ?', [$preBranch]) : '';
+$pre = row('SELECT id, region, name, accept_contracts FROM branches WHERE id = ? AND active = 1', [(int) (input('branch') ?: input('branch_id'))]);
+$preBranch = $pre && $pre['accept_contracts'] ? (int) $pre['id'] : 0;
+$minP = min_prices();
 $init = [
     'type' => input('biz_type', input('type')) === 'corp' ? 'corp' : (input('biz_type', input('type')) === 'personal' ? 'personal' : ''),
     'cycle' => input('cycle') === 'month' ? 'month' : 'year',
     'inds' => array_values(array_filter(explode(',', (string) input('industries')))),
-    'region' => $preRegion ?: (string) input('region'), 'branch' => $preBranch ?: (int) input('branch_id'),
+    'region' => $pre['region'] ?? (string) input('region'), 'branch' => $preBranch,
     'step' => $errors ? 4 : 1,
 ];
+// 주소로 직접 지정한 값은 전에 고르다 만 내용보다 우선
+$given = array_values(array_filter([input('type') || input('biz_type') ? 'type' : '', input('cycle') ? 'cycle' : '', input('branch') || input('region') ? 'region' : '', input('branch') || input('region') ? 'branch' : '']));
 $refRate = $u ? referral_discount_rate($u) : (!empty($_COOKIE['vop_ref']) ? (int) setting('referral_discount', '10') : 0);
 
 page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
@@ -73,8 +77,8 @@ page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
         <p class="lead" style="margin-top:8px">아직 사업자가 없어도 계약할 수 있어요.</p>
         <div class="lbl" style="margin-top:28px">사업자 유형</div>
         <div class="opt-grid g2">
-          <button type="button" class="opt" data-type="personal"><b>개인사업자</b><small>연 <?= number_format((int) val('SELECT MIN(price_personal_year) FROM branches WHERE active=1')) ?>원부터</small></button>
-          <button type="button" class="opt" data-type="corp"><b>법인사업자</b><small>연 <?= number_format((int) val('SELECT MIN(price_corp_year) FROM branches WHERE active=1')) ?>원부터 · 본점 등기 가능</small></button>
+          <button type="button" class="opt" data-type="personal"><b>개인사업자</b><small>연 <?= number_format($minP['py']) ?>원부터</small></button>
+          <button type="button" class="opt" data-type="corp"><b>법인사업자</b><small>연 <?= number_format($minP['cy']) ?>원부터 · 본점 등기 가능</small></button>
         </div>
         <div style="display:flex;justify-content:space-between;margin-top:32px"><span class="lbl">업종 (최대 3개)</span><span class="hint"><span id="ind-n">0</span>/3</span></div>
         <div class="opt-grid g3" id="ind-grid"></div>
@@ -87,6 +91,7 @@ page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
 
       <div data-step="3" hidden>
         <h1>지점을 선택하세요</h1>
+        <p class="hint" id="br-note" style="margin-top:8px" hidden></p>
         <div class="opt-grid" id="br-grid" style="margin-top:28px"></div>
       </div>
 
@@ -137,12 +142,24 @@ page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
   var REF = <?= (int) $refRate ?>;
   var LOGGED = <?= $u ? 'true' : 'false' ?>;
   var KEY = 'vop_wz';
-  if (!LOGGED || S.step === 1) { try { var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null'); if (saved && !S.type) S = Object.assign(S, saved); } catch(e){} }
+  var GIVEN = <?= json_encode($given) ?>;
+  var FIELDS = ['company_name','ceo_name','ceo_phone','ceo_birth','ceo_address'];
+  // 고르다 만 내용 되살리기. 입력 오류로 돌아온 화면은 방금 보낸 값을 그대로 씀
+  <?php if (!$errors): ?>
+  try {
+    var saved = JSON.parse(sessionStorage.getItem(KEY) || 'null');
+    if (saved) {
+      var url = {}; GIVEN.forEach(function(k){ url[k] = S[k]; });
+      S = Object.assign(S, saved, url);
+      FIELDS.forEach(function(k){ var el = document.getElementById(k); if (el && saved.f && saved.f[k]) el.value = saved.f[k]; });
+    }
+  } catch(e){}
+  <?php endif; ?>
   var $ = function(id){return document.getElementById(id);};
   function esc(s){var d=document.createElement('div');d.textContent=s==null?'':s;return d.innerHTML;}
   function won(n){return Number(n).toLocaleString('ko-KR')+'원';}
   function findBranch(){ for (var r in BR) for (var i=0;i<BR[r].length;i++) if (BR[r][i].id == S.branch) return BR[r][i]; return null; }
-  function save(){ try{sessionStorage.setItem(KEY, JSON.stringify(S));}catch(e){} }
+  function save(){ S.f = {}; FIELDS.forEach(function(k){ S.f[k] = $(k).value; }); try{sessionStorage.setItem(KEY, JSON.stringify(S));}catch(e){} }
 
   function drawInds(){
     $('ind-grid').innerHTML = IND.map(function(i){
@@ -153,14 +170,17 @@ page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
   }
   function drawRegions(){
     $('reg-grid').innerHTML = REGIONS.filter(function(r){return BR[r];}).map(function(r){
-      return '<button type="button" class="opt'+(S.region===r?' on':'')+'" data-reg="'+esc(r)+'" style="text-align:center"><b>'+esc(r)+'</b><small>'+BR[r].length+'개 지점</small></button>';
+      return '<button type="button" class="opt'+(S.region===r?' on':'')+'" data-reg="'+esc(r)+'" style="text-align:center"><b>'+esc(r)+'</b><small>'+BR[r].length+'개 지점'+(BR[r].some(function(b){return b.ok;})?' · 바로 계약':' · 문의')+'</small></button>';
     }).join('');
   }
   function drawBranches(){
-    var list = BR[S.region] || [];
+    var list = BR[S.region] || [], open = list.filter(function(b){return b.ok;}), where = REGIONS.filter(function(r){ return (BR[r]||[]).some(function(b){return b.ok;}); });
+    $('br-note').hidden = list.length === open.length;
+    $('br-note').innerHTML = open.length ? '흐리게 보이는 지점은 문의로 안내해 드려요. <a class="link-u" href="/inquiry.php?type=general">문의 남기기</a>'
+      : '이 지역은 지금 문의로 안내해 드려요. <a class="link-u" href="'+esc(list.length===1 ? list[0].ask : '/inquiry.php?type=general&subject='+encodeURIComponent(S.region+' 지역 입점 문의'))+'">입점 문의 남기기</a>'+(where.length ? ' · 바로 계약할 수 있는 지역: '+esc(where.join(', ')) : '');
     $('br-grid').innerHTML = list.map(function(b){
       var p = b.p[S.type||'personal'];
-      return '<button type="button" class="opt'+(S.branch==b.id?' on':'')+'" data-br="'+b.id+'" style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span><b>'+esc(b.name)+'</b><small>'+esc(b.addr)+'</small></span><span style="text-align:right;flex:none"><small>'+(b.direct?'직영 ':'')+(b.meet?'· 회의실':'')+'</small><b>연 '+won(p.year)+'</b></span></button>';
+      return '<button type="button" class="opt'+(S.branch==b.id?' on':'')+'" data-br="'+b.id+'"'+(b.ok?'':' disabled')+' style="display:flex;justify-content:space-between;gap:12px;align-items:center"><span><b>'+esc(b.name)+'</b><small>'+esc(b.addr)+'</small></span><span style="text-align:right;flex:none"><small>'+(b.ok?(b.direct?'직영 ':'')+(b.meet?'· 회의실':''):'문의')+'</small><b>연 '+won(p.year)+'</b></span></button>';
     }).join('') || '<div class="empty">이 지역에 지점이 없어요</div>';
   }
   function price(){ var b = findBranch(); if (!b || !S.type) return 0; return b.p[S.type][S.cycle]; }
@@ -182,7 +202,7 @@ page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
   function canNext(){
     if (S.step===1) return S.type && S.inds.length>0;
     if (S.step===2) return !!S.region;
-    if (S.step===3) return !!findBranch();
+    if (S.step===3) { var b = findBranch(); return !!b && !!b.ok; }
     return true;
   }
   function go(){
@@ -207,13 +227,17 @@ page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
       if (S.step<4) { S.step++; if (S.step===3 && !S.region) S.step=2; }
       else {
         if (!LOGGED) { save(); location.href='/login.php?next='+encodeURIComponent('/contract/?resume=1'); return; }
-        summary(); sessionStorage.removeItem(KEY); $('wzf').submit(); return;
+        summary(); save(); $('wzf').submit(); return; // 저장분은 결제 화면에서 지움
       }
     } else return;
     go();
   });
+  var cur = findBranch(); if (S.branch && (!cur || !cur.ok)) S.branch = 0;
   if (S.branch && !S.region) { for (var r in BR) BR[r].forEach(function(b){ if (b.id==S.branch) S.region=r; }); }
   if (<?= isset($_GET['resume']) ? 'true' : 'false' ?> && S.type && S.branch) S.step = 4;
+  // 앞 단계가 비어 있으면 그 단계로
+  if (!S.type || !S.inds.length) S.step = 1; else if (S.step > 2 && !S.region) S.step = 2; else if (S.step > 3 && !S.branch) S.step = 3;
+  FIELDS.forEach(function(k){ $(k).addEventListener('input', save); });
   drawInds(); go();
 })();
 </script>

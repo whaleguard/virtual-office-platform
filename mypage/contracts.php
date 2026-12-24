@@ -22,6 +22,7 @@ if (is_post()) {
             case 'cancel_request':
                 insert('inquiries', ['type' => 'general', 'user_id' => $uid, 'name' => $u['name'], 'phone' => $u['phone'], 'email' => $u['email'],
                     'body' => '[해지 요청] 계약 ' . $c['doc_no'] . ' (' . $c['bname'] . ' ' . $c['room_no'] . ') 사유: ' . input('reason')]);
+                notify_hq('inquiry_new', ['유형' => '해지 요청', '이름' => $u['name'], '연락처' => $u['phone']], "[해지 요청] {$u['name']} {$u['phone']} · 계약 {$c['doc_no']} · 관리자 › 문의에서 확인");
                 update('contracts', ['auto_renew' => 0, 'cancel_reason' => mb_substr((string) input('reason'), 0, 250)], 'id = ?', [$c['id']]);
                 flash('해지 요청이 접수됐어요. 담당자가 환불 금액과 절차를 안내해 드릴게요.');
                 break;
@@ -62,11 +63,11 @@ mp_head('내 계약', 'contracts');
     <?php foreach ($list as $c): ?>
       <tr>
         <td><?= badge($c['status']) ?></td><td><?= e($c['bname']) ?></td><td><?= e($c['room_no'] ?: '-') ?></td><td><?= e($c['company_name'] ?: '-') ?></td><td><?= e($c['ceo_name']) ?></td>
-        <td><?= date_kr($c['start_date']) ?></td><td><?= $c['status'] === 'active' && $c['auto_renew'] ? date_kr($c['next_billing_date']) : ($c['status'] === 'active' ? '만료 ' . date_kr($c['end_date']) : '-') ?></td>
+        <td><?= date_kr($c['start_date']) ?></td><td><?= $c['status'] === 'active' && $c['renew_fails'] ? '<a class="err" href="/mypage/billing.php">결제 실패 · 카드 변경</a>' : ($c['status'] === 'active' && $c['auto_renew'] && $c['billing_key'] ? date_kr($c['next_billing_date']) : ($c['status'] === 'active' ? '만료 ' . date_kr($c['end_date']) : '-')) ?></td>
         <td><?= $c['cycle'] === 'month' ? '월간' : '연간' ?></td>
         <td style="white-space:nowrap">
           <?php if ($c['status'] === 'pending'): ?>
-            <?php $po = val('SELECT order_id FROM payments WHERE contract_id = ? AND status = "ready" ORDER BY id DESC LIMIT 1', [$c['id']]); if ($po): ?><a class="btn btn-sm btn-navy" href="/contract/pay.php?order=<?= e(urlencode($po)) ?>">결제하기</a><?php endif; ?>
+            <?php $po = val('SELECT order_id FROM payments WHERE contract_id = ? AND status <> "done" ORDER BY id DESC LIMIT 1', [$c['id']]); if ($po): ?><a class="btn btn-sm btn-navy" href="/contract/pay.php?order=<?= e(urlencode($po)) ?>">결제하기</a><?php endif; ?>
           <?php elseif ($c['status'] === 'paid'): ?><a class="btn btn-sm btn-gold" href="/contract/sign.php?id=<?= (int) $c['id'] ?>">서명하기</a>
           <?php elseif (in_array($c['status'], ['active', 'ended'], true)): ?>
             <a class="btn btn-sm btn-line" href="/contract/doc.php?id=<?= (int) $c['id'] ?>" target="_blank">계약서</a>
@@ -78,7 +79,7 @@ mp_head('내 계약', 'contracts');
       <tr id="m<?= (int) $c['id'] ?>" hidden><td colspan="9" style="background:var(--paper)">
         <div style="display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end">
           <form method="post" class="filters" style="margin:0"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="act" value="update_company"><div><label class="lbl" for="cn<?= (int) $c['id'] ?>">상호명</label><input id="cn<?= (int) $c['id'] ?>" class="inp" name="company_name" value="<?= e($c['company_name']) ?>"></div><button class="btn btn-sm btn-line">저장</button></form>
-          <form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="act" value="auto_renew"><button class="btn btn-sm btn-line"><?= $c['auto_renew'] ? '자동 갱신 해제' : '자동 갱신 켜기' ?></button></form>
+          <?php if ($c['billing_key']): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="act" value="auto_renew"><button class="btn btn-sm btn-line"><?= $c['auto_renew'] ? '자동 갱신 해제' : '자동 갱신 켜기' ?></button></form><?php endif; ?>
           <?php if ($c['cycle'] === 'year'): ?><form method="post"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="act" value="renew"><button class="btn btn-sm btn-navy">1년 연장 결제</button></form><?php endif; ?>
           <form method="post" class="filters" style="margin:0" data-confirm="정말 해지 요청할까요? 한 번 더 누르세요"><?= csrf_field() ?><input type="hidden" name="id" value="<?= (int) $c['id'] ?>"><input type="hidden" name="act" value="cancel_request"><input class="inp" name="reason" placeholder="해지 사유 (선택)"><button type="submit" class="btn btn-sm btn-danger">해지 요청</button></form>
         </div>

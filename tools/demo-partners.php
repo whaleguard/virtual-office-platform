@@ -17,7 +17,7 @@ foreach ($apps as $i => $a) {
     $ids[] = insert('partner_applications', array_combine(['company_name','ceo_name','biz_no','phone','email','region','space_address','space_detail','space_type','room_count','has_meeting_room','message'], $a) + ['created_at' => date('Y-m-d H:i:s', strtotime('-' . (40 - $i * 7) . ' days'))]);
 }
 // 승인 3곳 (초량·동성로·수원), 1곳 검토중, 1곳 반려, 1곳 신규
-[$p1] = partner_approve($ids[0], ['fee_rate' => 30, 'branch_name' => '부산 초량점', 'room_prefix' => 'CR', 'start_date' => date('Y-m-d', strtotime('-75 days')), 'years' => 2]);
+[$p1] = partner_approve($ids[0], ['fee_rate' => 30, 'branch_name' => '부산 초량2호점', 'room_prefix' => 'CE', 'start_date' => date('Y-m-d', strtotime('-75 days')), 'years' => 2]);
 [$p2] = partner_approve($ids[1], ['fee_rate' => 25, 'branch_name' => '대구 동성로2호점', 'room_prefix' => 'DS', 'start_date' => date('Y-m-d', strtotime('-70 days')), 'years' => 3]);
 [$p3] = partner_approve($ids[2], ['fee_rate' => 30, 'branch_name' => '경기 수원역점', 'room_prefix' => 'SY', 'start_date' => date('Y-m-d', strtotime('-2 days')), 'years' => 2]);
 update('partner_applications', ['status' => 'reviewing', 'admin_memo' => '임대차계약서 받으면 승인'], 'id = ?', [$ids[3]]);

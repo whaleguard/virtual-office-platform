@@ -1,7 +1,7 @@
 <?php
 /** 계약서 인쇄/PDF 저장 페이지 (본인 또는 관리자) */
 require dirname(__DIR__) . '/inc/boot.php';
-require dirname(__DIR__) . '/inc/contract_doc.php';
+require_once dirname(__DIR__) . '/inc/contract_doc.php';
 $u = require_login();
 $isAdmin = in_array($u['role'], ['admin', 'staff'], true);
 $c = row('SELECT * FROM contracts WHERE id = ?' . ($isAdmin ? '' : ' AND user_id = ' . (int) $u['id']), [(int) input('id')]);

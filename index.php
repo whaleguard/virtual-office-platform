@@ -2,14 +2,16 @@
 require __DIR__ . '/inc/boot.php';
 require __DIR__ . '/inc/layout.php';
 
-$minP = row('SELECT MIN(price_personal_year) py, MIN(price_corp_year) cy, MIN(price_personal_month) pm, MIN(price_corp_month) cm FROM branches WHERE active = 1') ?: ['py' => 240000, 'cy' => 396000, 'pm' => 40000, 'cm' => 55000];
+$minP = min_prices();
 $pyM = (int) round($minP['py'] / 12);
 $faqs = rows('SELECT * FROM faqs ORDER BY sort LIMIT 6');
 $reviews = rows('SELECT * FROM reviews WHERE active = 1 ORDER BY sort LIMIT 2');
 $branchCount = (int) val('SELECT COUNT(*) FROM branches WHERE active = 1');
 $byRegion = [];
 foreach (rows('SELECT * FROM branches WHERE active = 1 ORDER BY sort, id') as $b) $byRegion[$b['region']][] = $b;
-$firstRegion = array_key_first($byRegion) ?: '서울';
+// 바로 계약할 수 있는 지점이 있는 지역을 먼저 보여 줌
+$openRegion = (string) val('SELECT region FROM branches WHERE active = 1 AND accept_contracts = 1 ORDER BY sort, id LIMIT 1');
+$firstRegion = $openRegion ?: (array_key_first($byRegion) ?: '서울');
 $ind = fn($lv) => e(implode(', ', array_column(rows('SELECT name FROM industries WHERE level = ? ORDER BY sort', [$lv]), 'name')));
 $ic = [
     'doc'   => '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
@@ -47,7 +49,7 @@ page_head('', '', ['body_class' => 'home2 home3']);
     <div class="h3-hero-txt">
       <span class="h3-tag">부산 동구 초량</span>
       <h1>집 주소는 집 주소로.<br><span class="hl">사업자 주소는 <?= e(preg_replace('/^.*\((.+)\).*$/u', '$1', setting('company_name')) ?: 'GPS') ?>로.<?= $uline ?></span></h1>
-      <p class="h3-price">월 <?= number_format($pyM) ?>원부터 시작하세요.</p>
+      <p class="h3-price">월 <?= number_format($pyM) ?>원부터 시작하세요. <small>1년 결제 기준</small></p>
       <p class="h3-sub">사업자등록에 필요한 주소부터 계약서, <br>우편물 관리까지. 필요한 것만 간편하게.</p>
       <form class="h2-check h3-check" data-industry-check>
         <label class="lbl" for="biz-q">내 업종도 등록되나요?</label>

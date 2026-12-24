@@ -317,7 +317,7 @@ textarea.inp{min-height:120px;resize:vertical}
 .opt small{display:block;font-size:13px;color:var(--sub);margin-top:2px}
 .opt.on{border:2px solid var(--blue);background:var(--blue-l);padding:15px 17px}
 .opt.lv-check small{color:var(--amber)}.opt.lv-no{opacity:.45}
-.opt:disabled{cursor:not-allowed}
+.opt:disabled{cursor:not-allowed;opacity:.55}.opt.lv-no:disabled{opacity:.45}
 .wz-nav{display:flex;justify-content:space-between;margin-top:36px;gap:12px}
 .sigpad{width:100%;height:200px;border:1px dashed #C9D1DA;border-radius:14px;background:var(--bg2);touch-action:none}
 .doc{background:#fff;border:1px solid var(--line);border-radius:16px;padding:32px;font-size:14px;line-height:1.9;max-height:420px;overflow-y:auto}
@@ -603,7 +603,7 @@ body.home3{background:#fff}
 .h3-hero-txt{width:490px;padding:32px 0;position:relative;z-index:1}
 .h3-tag{display:inline-block;background:#fff;color:var(--blue);font-size:13px;font-weight:700;padding:5px 10px;border-radius:6px}
 .h3-hero-txt h1{font-size:50px;font-weight:800;line-height:1.28;letter-spacing:-.045em;margin-top:18px}
-.h3-price{font-size:24px;font-weight:700;margin:26px 0 0;letter-spacing:-.03em}
+.h3-price{font-size:24px;font-weight:700;margin:26px 0 0;letter-spacing:-.03em}.h3-price small{font-size:14px;font-weight:500;color:var(--sub);letter-spacing:-.01em;margin-left:4px;white-space:nowrap}
 .h3-sub{color:var(--sub);margin:12px 0 0;font-size:16px;line-height:1.7}
 .h3-check{margin-top:28px;max-width:430px}
 .h3-check .lbl{font-weight:700;font-size:15px}

@@ -7,7 +7,7 @@ page_head('이용약관');
 <section class="page-hero"><div class="wrap"><h1>이용약관 · 운영정책</h1></div></section>
 <div class="prose">
 <?php if ($doc): echo md_lite($doc); else: ?>
-<p class="muted">※ 아래는 기본 골격입니다. 법률 검토를 거친 약관으로 관리자 › 설정에서 교체하세요.</p>
+<?php if (in_array(user()['role'] ?? '', ['admin', 'staff'], true)): ?><p class="muted">※ 관리자에게만 보이는 안내: 아래는 기본 문구입니다. 법률 검토를 거친 약관을 관리자 › 설정에 넣어 주세요.</p><?php endif; ?>
 <h2>제1조 (목적)</h2><p>이 약관은 <?= e(setting('company_name')) ?>(이하 "회사")가 제공하는 비상주사무실 임대 및 부가서비스의 이용 조건과 절차를 정합니다.</p>
 <h2>제2조 (서비스 내용)</h2><ul><li>사업자등록용 주소 및 임대차계약서 제공</li><li>우편물 수령·알림·발송 대행</li><li>세무서 실사 응대</li><li>회의실 등 부가서비스</li></ul>
 <h2>제3조 (계약 및 결제)</h2><p>계약은 온라인 결제 및 전자서명으로 성립하며, 표시 가격은 부가가치세를 포함합니다.</p>
