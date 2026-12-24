@@ -4,7 +4,7 @@ $jsKey = api_key('kakao.js_key');
 $mapData = [];
 foreach ($mapRegions as $reg => $list) {
     foreach ($list as $b) {
-        $mapData[$reg][] = ['id' => (int) $b['id'], 'name' => $b['name'], 'addr' => trim($b['address'] . ' ' . $b['address_detail']), 'lat' => (float) $b['lat'], 'lng' => (float) $b['lng'], 'direct' => (int) $b['is_direct'], 'meet' => (int) $b['has_meeting_room']];
+        $mapData[$reg][] = ['id' => (int) $b['id'], 'name' => $b['name'], 'addr' => trim($b['address'] . ' ' . $b['address_detail']), 'lat' => (float) $b['lat'], 'lng' => (float) $b['lng'], 'direct' => (int) $b['is_direct'], 'meet' => (int) $b['has_meeting_room'], 'ok' => (int) $b['accept_contracts'], 'ask' => branch_inquiry_url($b)];
     }
 }
 ?>
@@ -27,7 +27,7 @@ foreach ($mapRegions as $reg => $list) {
   function render(){
     var items = DATA[cur] || [];
     list.innerHTML = items.map(function(b){
-      return '<div class="br-item"><div><div class="br-name">'+esc(b.name)+'</div><div class="br-addr">'+esc(b.addr)+'</div><div class="br-tags">'+(b.direct?'<span class="tag-s">직영</span>':'')+(b.meet?'<span class="tag-s">회의실</span>':'')+'</div></div><a class="btn btn-line btn-sm" href="/contract/?branch='+b.id+'">선택</a></div>';
+      return '<div class="br-item"><div><div class="br-name">'+esc(b.name)+'</div><div class="br-addr">'+esc(b.addr)+'</div><div class="br-tags">'+(b.direct?'<span class="tag-s">직영</span>':'')+(b.meet?'<span class="tag-s">회의실</span>':'')+'</div></div>'+(b.ok?'<a class="btn btn-navy btn-sm" href="/contract/?branch='+b.id+'">계약하기</a>':'<a class="btn btn-line btn-sm" href="'+esc(b.ask)+'">입점 문의</a>')+'</div>';
     }).join('') || '<div class="empty">지점이 없습니다</div>';
     if (map && window.kakao) {
       markers.forEach(function(m){m.setMap(null);}); markers = [];

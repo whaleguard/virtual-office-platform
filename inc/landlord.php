@@ -231,7 +231,7 @@ function landlord_branch_stats(int $lid, string $month): array
         (SELECT COUNT(*) FROM contracts c WHERE c.branch_id = b.id AND c.status IN ("active","ended") AND c.start_date >= ? AND c.start_date < ?) new_n,
         (SELECT COUNT(*) FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id = b.id AND pm.status IN ("done","refunded") AND pm.paid_at >= ? AND pm.paid_at < ?) pay_n,
         (SELECT COALESCE(SUM(pm.amount),0) FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id = b.id AND pm.status IN ("done","refunded") AND pm.paid_at >= ? AND pm.paid_at < ?) gross,
-        (SELECT COALESCE(SUM(pm.amount),0) FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id = b.id AND pm.status = "refunded" AND pm.paid_at >= ? AND pm.paid_at < ?) refund
+        (SELECT COALESCE(SUM(pm.refunded_amount),0) FROM payments pm JOIN contracts c ON c.id = pm.contract_id WHERE c.branch_id = b.id AND pm.status IN ("done","refunded") AND pm.paid_at >= ? AND pm.paid_at < ?) refund
         FROM branches b WHERE b.landlord_id = ? AND b.review_status = "approved" ORDER BY b.id', [$asOf, $asOf, $from, $to, $from, $to, $from, $to, $from, $to, $lid]);
 }
 
@@ -349,7 +349,7 @@ function lo_head(string $title, string $active, array $l): void
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 건물주 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=15"><link rel="stylesheet" href="/assets/css/admin.css?v=10">
+<link rel="stylesheet" href="/assets/css/app.css?v=16"><link rel="stylesheet" href="/assets/css/admin.css?v=10">
 </head><body class="ad pt">
 <?php if ($isHq): ?><div class="pt-hq">본사에서 <b><?= e($l['name']) ?></b> 건물주 화면을 보고 있어요 · <a href="/admin/landlords.php?id=<?= (int) $l['id'] ?>">본사 관리자로 돌아가기</a></div><?php endif; ?>
 <header class="ad-top">

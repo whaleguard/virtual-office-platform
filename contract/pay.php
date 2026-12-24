@@ -4,13 +4,16 @@ require dirname(__DIR__) . '/inc/layout.php';
 $u = require_login();
 $p = row('SELECT * FROM payments WHERE order_id = ? AND user_id = ?', [input('order'), $u['id']]);
 if (!$p) { flash('결제 정보를 찾을 수 없어요.', 'err'); redirect('/mypage/'); }
-if ($p['status'] === 'done') redirect($p['contract_id'] ? '/contract/sign.php?id=' . $p['contract_id'] : '/mypage/services.php');
+if ($p['status'] === 'done') redirect(payment_done_url($p));
+if ($p['status'] === 'waiting_deposit') redirect('/contract/success.php?orderId=' . urlencode($p['order_id']) . '&amount=' . (int) $p['amount']);
+if ($why = payment_block_reason($p)) { flash($why, 'err'); redirect('/mypage/contracts.php'); }
+if ($p['status'] !== 'ready') redirect('/contract/pay.php?order=' . urlencode(payment_retry_order($p))); // 실패·취소된 주문은 새 주문번호로
 $c = $p['contract_id'] ? row('SELECT c.*, b.name bname FROM contracts c JOIN branches b ON b.id = c.branch_id WHERE c.id = ?', [$p['contract_id']]) : null;
 $isBilling = $c && $c['cycle'] === 'month';
 $customerKey = $c['customer_key'] ?? ('CUST' . $u['id'] . '-svc');
 
 // 0원 결제 (할인 100% 등)
-if ((int) $p['amount'] === 0) { on_payment_done((int) $p['id']); redirect($c ? '/contract/sign.php?id=' . $c['id'] : '/mypage/services.php'); }
+if ((int) $p['amount'] === 0) { on_payment_done((int) $p['id']); redirect(payment_done_url($p)); }
 
 page_head('결제');
 ?>
@@ -41,6 +44,7 @@ page_head('결제');
 <script src="https://js.tosspayments.com/v2/standard"></script>
 <script>
 (function(){
+  try { sessionStorage.removeItem('vop_wz'); } catch (e) {} // 계약 신청이 접수됐으니 작성 중이던 내용은 지움
   var method = 'CARD';
   document.querySelectorAll('#methods [data-m]').forEach(function(b){ b.addEventListener('click', function(){ document.querySelectorAll('#methods [data-m]').forEach(function(x){x.classList.remove('on');}); b.classList.add('on'); method = b.getAttribute('data-m'); }); });
   var toss = TossPayments(<?= json_encode(cfg('toss.client_key')) ?>);

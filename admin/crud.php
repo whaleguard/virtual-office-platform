@@ -6,11 +6,12 @@ require_admin();
 
 $regionOpts = array_combine(regions(), regions());
 $T = [
-    'branches' => ['title' => '지점', 'order' => 'sort, id', 'list' => ['region' => '지역', 'name' => '지점명', 'address' => '주소', 'price_personal_year' => '개인/연', 'price_corp_year' => '법인/연', 'active' => '노출'], 'search' => ['name', 'address'], 'fields' => [
+    'branches' => ['title' => '지점', 'order' => 'sort, id', 'list' => ['region' => '지역', 'name' => '지점명', 'address' => '주소', 'price_personal_year' => '개인/연', 'price_corp_year' => '법인/연', 'active' => '노출', 'accept_contracts' => '계약 받기'], 'search' => ['name', 'address'], 'fields' => [
         'region' => ['지역', 'select', $regionOpts], 'name' => ['지점명', 'text'], 'address' => ['도로명 주소', 'text'], 'address_detail' => ['상세 주소 (층)', 'text'],
         'lat' => ['위도', 'text'], 'lng' => ['경도', 'text'], 'room_prefix' => ['호수 접두어 (예: BS)', 'text'],
         'price_personal_year' => ['개인 연간가', 'number'], 'price_corp_year' => ['법인 연간가', 'number'], 'price_personal_month' => ['개인 월간가', 'number'], 'price_corp_month' => ['법인 월간가', 'number'],
         'is_direct' => ['직영점', 'check'], 'has_meeting_room' => ['회의실 있음', 'check'], 'image' => ['지점 사진', 'image'], 'description' => ['설명', 'textarea'], 'sort' => ['정렬', 'number'], 'active' => ['노출', 'check'],
+        'accept_contracts' => ['계약 받기 (끄면 사이트에 보이기만 하고, 계약 대신 문의로 연결)', 'check'],
     ]],
     'industries' => ['title' => '업종', 'order' => 'sort, id', 'list' => ['name' => '업종', 'level' => '가능 여부', 'example' => '예시'], 'search' => ['name', 'keywords'], 'fields' => [
         'name' => ['업종명', 'text'], 'level' => ['가능 여부', 'select', ['ok' => '바로 가능', 'check' => '확인 필요', 'no' => '불가']], 'example' => ['예시', 'text'],

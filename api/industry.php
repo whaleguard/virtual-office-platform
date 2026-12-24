@@ -7,9 +7,10 @@ if ($q === '') json_out(['level' => 'none', 'title' => '업종명을 입력해 �
 $best = null; $score = 0;
 foreach (rows('SELECT * FROM industries') as $i) {
     $s = 0;
-    if (mb_strpos($i['name'], $q) !== false || mb_strpos($q, $i['name']) !== false) $s = 3;
+    if (mb_strlen($q) >= 2 && mb_stripos($i['name'], $q) !== false || mb_stripos($q, $i['name']) !== false) $s = 3;
     foreach (array_filter(array_map('trim', explode(',', $i['keywords']))) as $kw) {
-        if (mb_strpos($q, $kw) !== false || mb_strpos($kw, $q) !== false) { $s = max($s, mb_strlen($kw) >= 2 ? 2 : 1); }
+        // 한 글자('앱', '웹')는 똑같을 때만. 아니면 'a' 하나로 SaaS 가 잡힘
+        if (mb_strlen($q) < 2 ? $kw === $q : (mb_stripos($q, $kw) !== false || mb_stripos($kw, $q) !== false)) { $s = max($s, mb_strlen($kw) >= 2 ? 2 : 1); }
     }
     if ($s > $score) { $score = $s; $best = $i; }
 }

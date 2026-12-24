@@ -1,6 +1,6 @@
 <?php
-/** 요금제 카드 (index, pricing 공용). $minP 필요 */
-$minP = $minP ?? row('SELECT MIN(price_personal_year) py, MIN(price_corp_year) cy, MIN(price_personal_month) pm, MIN(price_corp_month) cm FROM branches WHERE active = 1');
+/** 요금제 카드 (index, pricing 공용) */
+$minP = $minP ?? min_prices();
 $pyM = (int) round($minP['py'] / 12); $cyM = (int) round($minP['cy'] / 12);
 ?>
 <div class="plans">

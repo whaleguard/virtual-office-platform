@@ -12,19 +12,24 @@ if (PHP_SAPI !== 'cli') {
 }
 require dirname(__DIR__) . '/inc/gov.php';
 require dirname(__DIR__) . '/inc/partner.php';
+require_once dirname(__DIR__) . '/inc/contract_doc.php';
 @set_time_limit(600);
 $out = ['[' . date('Y-m-d H:i:s') . '] daily start'];
 
 // 1) 정기결제 갱신 + 만료 처리
 foreach (run_renewals() as $l) $out[] = 'renew: ' . $l;
 
-// 2) 만료 7일 전 안내 (자동갱신 해제 계약)
-foreach (rows('SELECT c.*, u.phone, u.name, b.name bname FROM contracts c JOIN users u ON u.id = c.user_id JOIN branches b ON b.id = c.branch_id WHERE c.status = "active" AND c.auto_renew = 0 AND c.end_date = DATE_ADD(CURDATE(), INTERVAL 7 DAY)') as $c) {
-    if ($c['phone']) alimtalk('contract_done', $c['phone'], ['고객명' => $c['name'], '지점명' => $c['bname'], '호수' => $c['room_no'], '계약기간' => '만료 예정 ' . $c['end_date']], (int) $c['user_id']);
+// 2) 만료 7일 전 안내 (자동결제가 아닌 계약: 연간 결제, 자동갱신 해제)
+foreach (rows('SELECT c.*, u.phone, u.name, b.name bname FROM contracts c JOIN users u ON u.id = c.user_id JOIN branches b ON b.id = c.branch_id WHERE c.status = "active" AND (c.auto_renew = 0 OR c.billing_key IS NULL) AND c.end_date = DATE_ADD(CURDATE(), INTERVAL 7 DAY)') as $c) {
+    if ($c['phone']) alimtalk('contract_expiring', $c['phone'], ['고객명' => $c['name'], '지점명' => $c['bname'], '호수' => $c['room_no'], '만료일' => $c['end_date'], '링크' => url('mypage/contracts.php')], (int) $c['user_id'],
+        '[' . brand() . "] {$c['name']}님, {$c['bname']} {$c['room_no']} 계약이 {$c['end_date']}에 끝나요. 계속 이용하시려면 내 계약에서 연장해 주세요. " . url('mypage/contracts.php'));
 }
 
-// 3) 미결제 계약 정리 (7일 경과 pending → cancelled)
-$out[] = 'stale pending: ' . q('UPDATE contracts SET status = "cancelled" WHERE status = "pending" AND created_at < DATE_SUB(NOW(), INTERVAL 7 DAY)')->rowCount();
+// 3) 미결제 계약 정리 (7일 경과 pending → cancelled). 가상계좌 입금을 기다리는 계약은 입금 기한이 끝날 때까지 둠
+$out[] = 'stale pending: ' . q('UPDATE contracts SET status = "cancelled" WHERE status = "pending" AND created_at < DATE_SUB(NOW(), INTERVAL 7 DAY)
+    AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.contract_id = contracts.id AND p.status = "waiting_deposit" AND p.created_at > DATE_SUB(NOW(), INTERVAL 14 DAY))')->rowCount();
+// 본문을 보관하지 않던 때 서명한 계약서는 지금 내용으로 한 번 보관 (이후 지점·회사 정보가 바뀌어도 그대로)
+foreach (rows('SELECT * FROM contracts WHERE signed_at IS NOT NULL AND doc_html IS NULL LIMIT 200') as $c) update('contracts', ['doc_html' => contract_body_html($c, row('SELECT * FROM branches WHERE id = ?', [$c['branch_id']]))], 'id = ? AND doc_html IS NULL', [$c['id']]);
 
 // 4) 공공데이터 수집
 $out[] = 'g2b: ' . fetch_g2b_bids(2);

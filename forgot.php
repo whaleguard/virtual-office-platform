@@ -18,7 +18,7 @@ page_head('비밀번호 찾기');
 ?>
 <div class="auth">
   <h1>비밀번호 찾기</h1>
-  <?php if ($done): ?><p>가입된 이메일이라면 재설정 링크를 보냈어요. 메일함을 확인해 주세요.</p><a class="btn btn-navy btn-block" href="/login.php">로그인으로</a>
+  <?php if ($done): ?><p>가입된 이메일이라면 재설정 링크를 보내 드려요. 메일함과 스팸함을 확인해 주세요.</p><p class="hint">5분이 지나도 오지 않으면 <a class="link-u" href="/inquiry.php?type=general&subject=<?= rawurlencode('비밀번호 재설정') ?>">문의를 남겨 주세요</a>. 담당자가 확인하고 도와드려요.</p><a class="btn btn-navy btn-block" href="/login.php">로그인으로</a>
   <?php else: ?>
   <form method="post"><?= csrf_field() ?><div class="field"><label for="em">가입한 이메일</label><input id="em" class="inp" type="email" name="email" required></div><button class="btn btn-navy btn-block">재설정 링크 받기</button></form>
   <p class="hint" style="margin-top:12px">카카오·네이버로 가입했다면 해당 버튼으로 로그인하세요.</p>

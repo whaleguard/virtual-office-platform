@@ -122,7 +122,7 @@ function partner_settle_build(string $month, ?int $onlyPid = null): int
     foreach ($ps as $p) {
         $s = row('SELECT * FROM partner_settlements WHERE partner_id = ? AND month = ?', [$p['id'], $month]);
         if ($s && $s['status'] !== 'draft') continue;
-        $pays = rows('SELECT pm.id, pm.amount, pm.contract_id, c.branch_id FROM payments pm JOIN contracts c ON c.id = pm.contract_id JOIN branches b ON b.id = c.branch_id
+        $pays = rows('SELECT pm.id, pm.amount - pm.refunded_amount amount, pm.contract_id, c.branch_id FROM payments pm JOIN contracts c ON c.id = pm.contract_id JOIN branches b ON b.id = c.branch_id
             WHERE b.partner_id = ? AND pm.status = "done" AND pm.paid_at >= ? AND pm.paid_at < ?
               AND pm.id NOT IN (SELECT i.payment_id FROM partner_settlement_items i JOIN partner_settlements s2 ON s2.id = i.settlement_id WHERE s2.status <> "draft")', [$p['id'], $from, $to]);
         if (!$pays && !$s) continue;
@@ -169,7 +169,7 @@ function pt_head(string $title, string $active, array $p): void
 <link rel="icon" type="image/svg+xml" href="/assets/img/gps-symbol.svg">
 <title><?= e($title) ?> · 지사 관리 · <?= e(brand()) ?></title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=15"><link rel="stylesheet" href="/assets/css/admin.css?v=10">
+<link rel="stylesheet" href="/assets/css/app.css?v=16"><link rel="stylesheet" href="/assets/css/admin.css?v=10">
 </head><body class="ad pt">
 <?php if ($isHq): ?><div class="pt-hq">본사에서 <b><?= e($p['company_name']) ?></b> 지사 화면을 보고 있어요 · <a href="/admin/partners.php?id=<?= (int) $p['id'] ?>">본사 관리자로 돌아가기</a></div><?php endif; ?>
 <header class="ad-top">

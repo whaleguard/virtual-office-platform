@@ -75,7 +75,7 @@ if ($id) {
     $pays = rows('SELECT * FROM payments WHERE user_id = ? AND status <> "ready" ORDER BY id DESC LIMIT 10', [$id]);
     $ms = rows('SELECT * FROM mails WHERE user_id = ? ORDER BY id DESC LIMIT 5', [$id]);
     $qs = rows('SELECT * FROM inquiries WHERE user_id = ? OR (email <> "" AND email = ?) ORDER BY id DESC LIMIT 5', [$id, $u['email']]);
-    $paySum = (int) val('SELECT COALESCE(SUM(amount),0) FROM payments WHERE user_id = ? AND status = "done"', [$id]);
+    $paySum = (int) val('SELECT COALESCE(SUM(amount - refunded_amount),0) FROM payments WHERE user_id = ? AND status = "done"', [$id]);
     $refN = (int) val('SELECT COUNT(*) FROM users WHERE referred_by = ?', [$id]);
     $gone = $u['status'] === 'withdrawn'; $self = $id === (int) $me['id'];
     $locked = $gone || (!$isAdmin && in_array($u['role'], ['admin', 'staff'], true));
@@ -118,7 +118,7 @@ if ($id) {
         <table class="tbl" style="min-width:0;margin-top:8px"><tbody><?php foreach ($ms as $m): ?><tr><td><?= date_kr($m['created_at'], 'y.m.d') ?></td><td><?= e($m['sender'] ?: '발신인 없음') ?></td><td><?= $m['is_read'] ? '확인함' : '안 읽음' ?></td></tr><?php endforeach; ?><?php if (!$ms): ?><tr><td class="empty">우편물이 없어요.</td></tr><?php endif; ?></tbody></table>
       </section>
       <?php if ($qs): ?><section class="panel"><h2>문의</h2>
-        <table class="tbl" style="min-width:0;margin-top:8px"><tbody><?php foreach ($qs as $q): ?><tr><td><?= date_kr($q['created_at'], 'y.m.d') ?></td><td><?= e(mb_strimwidth((string) $q['message'], 0, 60, '…')) ?></td></tr><?php endforeach; ?></tbody></table>
+        <table class="tbl" style="min-width:0;margin-top:8px"><tbody><?php foreach ($qs as $q): ?><tr><td><?= date_kr($q['created_at'], 'y.m.d') ?></td><td><?= e(mb_strimwidth((string) $q['body'], 0, 60, '…')) ?></td></tr><?php endforeach; ?></tbody></table>
       </section><?php endif; ?>
       </div>
     </div>
@@ -143,7 +143,7 @@ if (($q = (string) input('q')) !== '') {
     if ($d = preg_replace('/\D/', '', $q)) { $or[] = 'REPLACE(u.phone, "-", "") LIKE ?'; $p[] = "%$d%"; }
     $w .= ' AND (' . implode(' OR ', $or) . ')';
 }
-$sel = 'SELECT u.*, (SELECT COUNT(*) FROM contracts c WHERE c.user_id = u.id AND c.status = "active") ac, (SELECT COALESCE(SUM(amount),0) FROM payments y WHERE y.user_id = u.id AND y.status = "done") paid';
+$sel = 'SELECT u.*, (SELECT COUNT(*) FROM contracts c WHERE c.user_id = u.id AND c.status = "active") ac, (SELECT COALESCE(SUM(amount - refunded_amount),0) FROM payments y WHERE y.user_id = u.id AND y.status = "done") paid';
 if (input('csv')) {
     if (!$isAdmin) { flash('회원 명단은 관리자만 내려받을 수 있어요.', 'err'); redirect('/admin/members.php'); }
     header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename=members_' . date('Ymd') . '.csv');

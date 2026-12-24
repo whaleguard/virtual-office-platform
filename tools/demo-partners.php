@@ -17,7 +17,7 @@ foreach ($apps as $i => $a) {
     $ids[] = insert('partner_applications', array_combine(['company_name','ceo_name','biz_no','phone','email','region','space_address','space_detail','space_type','room_count','has_meeting_room','message'], $a) + ['created_at' => date('Y-m-d H:i:s', strtotime('-' . (40 - $i * 7) . ' days'))]);
 }
 // 승인 3곳 (초량·동성로·수원), 1곳 검토중, 1곳 반려, 1곳 신규
-[$p1] = partner_approve($ids[0], ['fee_rate' => 30, 'branch_name' => '부산 초량점', 'room_prefix' => 'CR', 'start_date' => date('Y-m-d', strtotime('-75 days')), 'years' => 2]);
+[$p1] = partner_approve($ids[0], ['fee_rate' => 30, 'branch_name' => '부산 초량2호점', 'room_prefix' => 'CE', 'start_date' => date('Y-m-d', strtotime('-75 days')), 'years' => 2]);
 [$p2] = partner_approve($ids[1], ['fee_rate' => 25, 'branch_name' => '대구 동성로2호점', 'room_prefix' => 'DS', 'start_date' => date('Y-m-d', strtotime('-70 days')), 'years' => 3]);
 [$p3] = partner_approve($ids[2], ['fee_rate' => 30, 'branch_name' => '경기 수원역점', 'room_prefix' => 'SY', 'start_date' => date('Y-m-d', strtotime('-2 days')), 'years' => 2]);
 update('partner_applications', ['status' => 'reviewing', 'admin_memo' => '임대차계약서 받으면 승인'], 'id = ?', [$ids[3]]);
@@ -79,7 +79,7 @@ foreach (rows('SELECT c.id, c.created_at FROM contracts c WHERE c.branch_id IN (
     if (substr($c['created_at'], 0, 7) !== $m0 || $i % 3 === 0) q('UPDATE landlord_tenant_signs SET status = "signed", signed_at = DATE_ADD(created_at, INTERVAL 5 HOUR), sign_name = "김정호", sign_image = ?, sign_ip = "127.0.0.1", sign_hash = SHA2(CONCAT("demo", contract_id), 256) WHERE contract_id = ?', [$sig, $c['id']]);
 }
 // 건물주가 올린 우편물 사진
-foreach ([['registered', 'CR-004', '부산지방국세청', 'high'], ['registered', 'BS-014', '국민연금공단', 'high'], ['pending', null, '', 'none']] as $k => $m) {
+foreach ([['registered', 'CE-004', '부산지방국세청', 'high'], ['registered', 'BS-014', '국민연금공단', 'high'], ['pending', null, '', 'none']] as $k => $m) {
     $cid = $m[1] ? (int) val('SELECT id FROM contracts WHERE room_no = ?', [$m[1]]) : null;
     insert('mail_scans', ['photo' => '/assets/img/gps-mail.jpg', 'status' => $m[0], 'contract_id' => $cid, 'sender' => $m[2], 'ai_confidence' => $m[3], 'ai_note' => '건물주 사진 · ' . ($cid ? '글자 인식으로 찾음: 호수·상호 일치' : '미분류: 글자 인식으로 받는 고객을 못 찾았어요.'), 'landlord_id' => $lid, 'created_at' => date('Y-m-d H:i:s', strtotime('-' . ($k * 5 + 1) . ' hours'))]);
 }

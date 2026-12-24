@@ -92,12 +92,15 @@ function chat_branch(string $nq): ?array
         if ($s && $s === $best) $hit[] = $b;
     }
     if ($hit) {
-        $lines = [$label . '에서 이용할 수 있는 지점이에요.'];
-        foreach (array_slice($hit, 0, 4) as $b) $lines[] = '· ' . $b['name'] . ': 개인 ' . won(round($b['price_personal_year'] / 12)) . ', 법인 ' . won(round($b['price_corp_year'] / 12));
+        $open = array_values(array_filter($hit, fn($b) => $b['accept_contracts']));
+        $lines = [$label . ($open ? '에서 이용할 수 있는 지점이에요.' : '에 있는 지점이에요. 지금은 온라인 계약 대신 문의로 안내해 드려요.')];
+        usort($hit, fn($a, $b) => $b['accept_contracts'] <=> $a['accept_contracts']); // 바로 계약할 수 있는 지점 먼저
+        foreach (array_slice($hit, 0, 4) as $b) $lines[] = '· ' . $b['name'] . ': 개인 ' . won(round($b['price_personal_year'] / 12)) . ', 법인 ' . won(round($b['price_corp_year'] / 12)) . ($open && !$b['accept_contracts'] ? ' (문의)' : '');
         if (count($hit) > 4) $lines[] = '· 그 외 ' . (count($hit) - 4) . '곳';
         $lines[] = '연간 결제 기준 월 요금이고 부가세가 포함돼 있어요.';
         $links = [['지점 찾기', '/branches.php']];
-        if (count($hit) === 1) $links[] = ['이 지점으로 계약', '/contract/?branch=' . (int) $hit[0]['id']];
+        if (count($open) === 1) $links[] = [$open[0]['name'] . ' 계약하기', '/contract/?branch=' . (int) $open[0]['id']];
+        elseif (!$open) $links[] = ['입점 문의', count($hit) === 1 ? branch_inquiry_url($hit[0]) : '/inquiry.php?type=general'];
         return [$best + 2, chat_reply(implode("\n", $lines), $links)];
     }
     foreach (regions() as $r) if (mb_strpos($nq, $r) !== false)

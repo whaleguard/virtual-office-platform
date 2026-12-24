@@ -39,6 +39,13 @@ return [
         'templates'  => [     // 템플릿 코드 (카카오 검수 완료 코드 입력)
             'mail_arrived'   => '',
             'contract_done'  => '',
+            'contract_expiring' => '',  // 고객: 계약 만료 7일 전
+            'renew_failed'   => '',  // 고객: 월 이용료 결제 실패
+            'renew_ended'    => '',  // 고객: 미납으로 계약 종료
+            'renew_failed_hq' => '',  // 본사: 월 이용료 결제 실패
+            'renew_ended_hq' => '',  // 본사: 미납 종료
+            'payment_check'  => '',  // 본사: 확인이 필요한 결제
+            'inquiry_new'    => '',  // 본사: 새 문의
             'payment_done'   => '',
             'inspection_set' => '',
             // 지사(가맹) — 템플릿 검수 전에는 발송 없이 알림 기록에만 남음
