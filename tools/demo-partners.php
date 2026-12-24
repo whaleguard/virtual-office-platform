@@ -79,7 +79,7 @@ foreach (rows('SELECT c.id, c.created_at FROM contracts c WHERE c.branch_id IN (
     if (substr($c['created_at'], 0, 7) !== $m0 || $i % 3 === 0) q('UPDATE landlord_tenant_signs SET status = "signed", signed_at = DATE_ADD(created_at, INTERVAL 5 HOUR), sign_name = "김정호", sign_image = ?, sign_ip = "127.0.0.1", sign_hash = SHA2(CONCAT("demo", contract_id), 256) WHERE contract_id = ?', [$sig, $c['id']]);
 }
 // 건물주가 올린 우편물 사진
-foreach ([['registered', 'CR-004', '부산지방국세청', 'high'], ['registered', 'BS-014', '국민연금공단', 'high'], ['pending', null, '', 'none']] as $k => $m) {
+foreach ([['registered', 'CE-004', '부산지방국세청', 'high'], ['registered', 'BS-014', '국민연금공단', 'high'], ['pending', null, '', 'none']] as $k => $m) {
     $cid = $m[1] ? (int) val('SELECT id FROM contracts WHERE room_no = ?', [$m[1]]) : null;
     insert('mail_scans', ['photo' => '/assets/img/gps-mail.jpg', 'status' => $m[0], 'contract_id' => $cid, 'sender' => $m[2], 'ai_confidence' => $m[3], 'ai_note' => '건물주 사진 · ' . ($cid ? '글자 인식으로 찾음: 호수·상호 일치' : '미분류: 글자 인식으로 받는 고객을 못 찾았어요.'), 'landlord_id' => $lid, 'created_at' => date('Y-m-d H:i:s', strtotime('-' . ($k * 5 + 1) . ' hours'))]);
 }
