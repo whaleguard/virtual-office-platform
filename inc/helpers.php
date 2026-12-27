@@ -144,7 +144,10 @@ function decrypt_str(string $enc): string
     return (string) openssl_decrypt(substr($raw, 28), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, $iv, $tag);
 }
 
-/** 업로드 처리: 이미지/PDF만, storage/uploads/<dir>/ 에 저장 후 공개 경로 반환 */
+/**
+ * 업로드 처리: 이미지/PDF만, public_uploads/uploads/<dir>/ 에 저장 후 경로 반환
+ * 누구나 봐도 되는 폴더는 .htaccess 에 적힌 것뿐이고, 나머지 폴더는 file.php 가 권한을 확인한 뒤 보여 줌
+ */
 function save_upload(array $file, string $dir, array $allow = ['jpg', 'jpeg', 'png', 'webp', 'gif', 'pdf']): ?string
 {
     if (($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) return null;
@@ -159,6 +162,23 @@ function save_upload(array $file, string $dir, array $allow = ['jpg', 'jpeg', 'p
     $name = bin2hex(random_bytes(10)) . '.' . $ext;
     if (!move_uploaded_file($file['tmp_name'], $abs . '/' . $name)) return null;
     return '/public_uploads/' . $sub . '/' . $name;
+}
+
+/** 공개 폴더가 아닌 업로드 파일을 볼 수 있는 사람인지 */
+function can_view_upload(array $u, string $path): bool
+{
+    if (in_array($u['role'], ['admin', 'staff'], true)) return true;
+    if (val('SELECT 1 FROM mails WHERE user_id = ? AND (photo = ? OR scan_file = ?)', [$u['id'], $path, $path])) return true;
+    if ($u['role'] === 'landlord' && $u['landlord_id']) {
+        return (bool) (val('SELECT 1 FROM mail_scans WHERE landlord_id = ? AND photo = ?', [$u['landlord_id'], $path])
+            ?: val('SELECT 1 FROM branches WHERE landlord_id = ? AND ownership_file = ?', [$u['landlord_id'], $path])
+            ?: val('SELECT 1 FROM mails m JOIN branches b ON b.id = m.branch_id WHERE b.landlord_id = ? AND (m.photo = ? OR m.scan_file = ?)', [$u['landlord_id'], $path, $path]));
+    }
+    if ($u['role'] === 'partner' && $u['partner_id']) {
+        return (bool) (val('SELECT 1 FROM partner_applications WHERE partner_id = ? AND (biz_file = ? OR lease_file = ?)', [$u['partner_id'], $path, $path])
+            ?: val('SELECT 1 FROM mails m JOIN branches b ON b.id = m.branch_id WHERE b.partner_id = ? AND (m.photo = ? OR m.scan_file = ?)', [$u['partner_id'], $path, $path]));
+    }
+    return false;
 }
 
 function paginate(int $total, int $per, int $page, string $base): string

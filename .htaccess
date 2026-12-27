@@ -4,6 +4,8 @@ AddDefaultCharset UTF-8
 
 <IfModule mod_rewrite.c>
   RewriteEngine On
+  # 업로드 파일은 아래 공개 폴더만 바로 열리고, 나머지(손님 서류)는 file.php 가 로그인·권한을 확인
+  RewriteRule ^public_uploads/uploads/(?!(?:branch|branches|affiliates|posts|reviews)/)(.*)$ file.php?p=$1 [L]
   # 추천 링크 /ref/CODE
   RewriteRule ^ref/([a-zA-Z0-9]{4,16})/?$ ref/index.php?code=$1 [L,QSA]
   # 내부 폴더·설정 차단
