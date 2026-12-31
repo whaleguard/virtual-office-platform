@@ -20,6 +20,12 @@ try{const j=await send(f);const o=el('div',{className:'ok',tabIndex:-1},el('p',{
 document.addEventListener('click',e=>{const o=e.target.closest('[data-open]');if(o){const d=document.getElementById(o.dataset.open);d.showModal();if(d.id==='bot')hello()}if(e.target.closest('[data-close]')||e.target.matches('dialog'))e.target.closest('dialog').close()});
 // 영상
 const v=$('#film'),vb=$('#filmb');if(v){if(matchMedia('(prefers-reduced-motion:reduce)').matches){v.removeAttribute('autoplay');v.pause()}const l=()=>vb.textContent=v.paused?'재생':'일시정지';vb.onclick=()=>v.paused?v.play():v.pause();v.onplay=v.onpause=l;l()}
+// 후기 한 줄 롤링 멈춤
+const rb=$('[data-roll]');if(rb)rb.onclick=()=>rb.textContent=rb.parentNode.classList.toggle('stop')?'재생':'멈춤';
+// 사례와 후기: 분야 고르기, 더 보기
+$$('[data-more]').forEach(b=>{const st=+b.dataset.more,all=[...b.children],w=b.parentNode,m=el('button',{type:'button',className:'btn line moreb'});let k='',n=st;b.after(m);
+const go=()=>{const x=all.filter(a=>!k||a.dataset.k===k);all.forEach(a=>a.hidden=true);x.slice(0,n).forEach(a=>a.hidden=false);m.hidden=x.length<=n;m.textContent=`더 보기 (${Math.min(n,x.length)}/${x.length})`};
+m.onclick=()=>{n+=st;go()};$$('.pickk button',w).forEach(c=>c.onclick=()=>{k=c.dataset.k;n=st;$$('.pickk button',w).forEach(o=>o.setAttribute('aria-pressed',o===c));go()});go()});
 // 4단계 접수
 const s=$('#steps');if(s){const fs=$$('fieldset',s),pg=$$('.prog li',s),er=$('.err',s);let n=0;const show=k=>{n=k;fs.forEach((x,i)=>x.classList.toggle('on',i===n));pg.forEach((x,i)=>x.classList.toggle('on',i<=n));s.classList.toggle('first',!n);s.classList.toggle('end',n===3);er.hidden=true;scrollTo({top:0})};
 const bad=()=>{for(const x of fs[n].elements)if(!x.checkValidity()){er.textContent=n===0?'철거할 곳을 하나 골라 주세요.':n===1?'시·도와 시·군·구를 골라 주세요.':x.name==='agree'?'개인정보 동의가 필요합니다.':'이름과 휴대전화를 적어 주세요.';er.hidden=false;x.focus();return 1}if(n===3&&!phoneOk(s.elements.phone.value)){er.textContent='휴대전화 번호를 확인해 주세요.';er.hidden=false;return 1}};
