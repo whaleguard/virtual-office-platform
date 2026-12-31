@@ -818,3 +818,39 @@ body.home3 .foot{margin-top:0}
   .bot{left:0;right:0;bottom:0;width:auto;height:min(82vh,640px);height:min(82dvh,640px);border-radius:18px 18px 0 0;border-width:1px 0 0}
   .bot-f{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
 }
+
+/* ===== 사업자 서비스 상세 ===== */
+.sv-top{padding-top:56px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:64px;align-items:start}
+.sv-h{font-size:28px;font-weight:700}
+.sv-does{margin:24px 0 0;border-top:1px solid var(--ink)}
+.sv-does>div{display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.sv-does dt{font-weight:700;font-size:17px}.sv-does dd{margin:0;color:var(--sub);line-height:1.7}
+.sv-who{margin:20px 0 0;font-size:15px;color:var(--sub);line-height:1.7}
+.sv-body{margin:32px 0 0;padding:0;max-width:none}
+.sv-buy{scroll-margin-top:88px}
+.sv-price{font-size:32px;font-weight:700;margin:6px 0;letter-spacing:-.03em}
+.sv-buy form{display:grid;gap:8px;margin-top:20px}
+.sv-ask{display:block;text-align:center;margin-top:16px;font-size:15px}
+.sv-choose .box{display:flex;flex-direction:column;align-items:flex-start}
+.sv-choose h3{font-size:19px}.sv-choose p{margin:10px 0 16px;color:var(--sub);line-height:1.7;flex:1}
+.sv-cost{margin-top:32px}
+.sv-cost tbody th{color:var(--ink);font-size:16px;border-bottom:1px solid var(--line);padding:20px 12px;width:28%}
+.sv-note{font-size:14px;line-height:1.7;margin:16px 0 0}
+.sv-prep ul{line-height:1.7}.sv-prep li+li{margin-top:8px}
+.sv-stages{padding-top:24px}
+.sv-stage{display:grid;grid-template-columns:260px minmax(0,1fr);gap:40px;padding:40px 0;border-bottom:1px solid var(--line)}
+.sv-stage h2{font-size:24px;font-weight:700}.sv-stage p{margin:8px 0 0}
+.sv-end{padding-top:96px;padding-bottom:96px}
+.sv-end .box{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
+.sv-end h2{font-size:22px}.sv-end p{margin:6px 0 0}
+@media (max-width:860px){
+  .sv-top{grid-template-columns:1fr;gap:32px;padding-top:32px}
+  .sv-does>div{grid-template-columns:1fr;gap:6px}
+  .sv-stage{grid-template-columns:1fr;gap:20px;padding:32px 0}
+  .sv-end{padding-top:64px;padding-bottom:64px}
+  .sv-cost thead{display:none}
+  .sv-cost tr{display:block;padding:18px 0;border-bottom:1px solid var(--line)}
+  .sv-cost tbody th,.sv-cost td{display:block;width:auto;padding:0;border:0}
+  .sv-cost td{margin-top:8px;color:var(--ink2)}
+  .sv-cost td::before{content:attr(data-l);display:block;font-size:13px;color:var(--sub)}
+}
