@@ -66,3 +66,4 @@ table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:10px 0;b
 @media(min-width:861px){.wall .say:before{width:min(330px,74%);top:-34%;right:-10%}}
 
 .logo.img:before{display:none}.logo.img img{height:50px;width:auto;max-width:240px;object-fit:contain}footer .logo.img{background:#fff;padding:10px 16px}@media(max-width:860px){.logo.img img{height:44px;max-width:190px}}
+footer p span{display:inline-block}
