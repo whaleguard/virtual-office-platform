@@ -18,7 +18,7 @@ $T = [
         'keywords' => ['검색 키워드 (쉼표 구분)', 'textarea'], 'note' => ['안내 문구', 'text'], 'sort' => ['정렬', 'number'],
     ]],
     'services' => ['title' => '사업자 서비스', 'order' => 'sort, id', 'list' => ['name' => '서비스', 'price' => '가격', 'active' => '노출'], 'search' => ['name'], 'fields' => [
-        'code' => ['코드 (영문, URL용)', 'text'], 'name' => ['서비스명', 'text'], 'summary' => ['요약', 'text'], 'body' => ['상세 (## 제목, - 목록 지원)', 'textarea'],
+        'code' => ['코드 (영문, URL용)', 'text'], 'name' => ['서비스명', 'text'], 'summary' => ['요약', 'text'], 'body' => ['추가 안내 (기본 상세 안내 아래에 붙습니다. ## 제목, - 목록 지원)', 'textarea'],
         'price' => ['가격 (VAT 포함)', 'number'], 'price_note' => ['가격 비고', 'text'], 'sort' => ['정렬', 'number'], 'active' => ['노출', 'check'],
     ]],
     'affiliates' => ['title' => '제휴사', 'order' => 'sort, id', 'list' => ['name' => '제휴사', 'benefit' => '혜택', 'status' => '상태'], 'search' => ['name'], 'fields' => [
