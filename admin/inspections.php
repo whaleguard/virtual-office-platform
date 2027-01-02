@@ -27,7 +27,7 @@ $first = strtotime($month . '-01'); $days = (int) date('t', $first); $pad = (int
     <?php foreach (['일', '월', '화', '수', '목', '금', '토'] as $d): ?><div class="muted" style="text-align:center;padding:4px"><?= $d ?></div><?php endforeach; ?>
     <?php for ($i = 0; $i < $pad; $i++): ?><div></div><?php endfor; ?>
     <?php for ($d = 1; $d <= $days; $d++): $ds = $month . '-' . str_pad((string) $d, 2, '0', STR_PAD_LEFT); $ev = $byDate[$ds] ?? []; ?>
-      <div style="min-height:72px;background:<?= $ds === date('Y-m-d') ? '#FBF4E6' : 'var(--paper)' ?>;border-radius:6px;padding:4px"><b><?= $d ?></b><?php foreach ($ev as $e): ?><div style="margin-top:2px;padding:2px 4px;border-radius:4px;background:<?= $e['status'] === 'confirmed' ? '#E5F0EA' : ($e['status'] === 'requested' ? '#FBF0DC' : '#eee') ?>"><?= e($e['visit_time'] . ' ' . $e['bname']) ?></div><?php endforeach; ?></div>
+      <div style="min-height:72px;background:<?= $ds === date('Y-m-d') ? '#FBF4E6' : 'var(--paper)' ?>;border-radius:6px;padding:4px"><b><?= $d ?></b><?php foreach ($ev as $e): ?><div class="cal-ev" style="margin-top:2px;padding:2px 4px;border-radius:4px;background:<?= $e['status'] === 'confirmed' ? '#E5F0EA' : ($e['status'] === 'requested' ? '#FBF0DC' : '#eee') ?>"><?= e($e['visit_time']) ?> <span><?= e($e['bname']) ?></span></div><?php endforeach; ?></div>
     <?php endfor; ?>
   </div>
 </section>

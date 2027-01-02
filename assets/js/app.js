@@ -11,6 +11,35 @@
     var nav = $('.gnb-nav'); if (nav) g.style.setProperty('--navh', nav.offsetHeight + 'px');
   });
 
+  // 휴대폰에서 칸이 많거나 옆으로 넘치는 표는 한 줄씩 세로로 펼침 (제목은 th 글자를 그대로 씀)
+  var tbls = $$('.tbl').map(function (t) {
+    var hs = $$('thead th', t).map(function (h) { return h.textContent.trim(); });
+    function label() {
+      $$('tbody tr', t).forEach(function (r) {
+        var i = 0;
+        Array.prototype.forEach.call(r.cells, function (c) {
+          if (c.colSpan === 1 && hs[i]) c.setAttribute('data-l', hs[i]); else c.removeAttribute('data-l');
+          i += c.colSpan;
+        });
+      });
+    }
+    label();
+    if (window.MutationObserver) $$('tbody', t).forEach(function (b) { new MutationObserver(label).observe(b, { childList: true }); });
+    return { t: t, n: hs.length };
+  });
+  var small = window.matchMedia('(max-width:720px)');
+  function over(t) { var p = t.parentNode, c = getComputedStyle(p); return t.offsetWidth > p.clientWidth - parseFloat(c.paddingLeft) - parseFloat(c.paddingRight) + 1; }
+  function stack() {
+    tbls.forEach(function (o) {
+      o.t.classList.remove('stack');
+      if (small.matches && (o.n > 3 || over(o.t))) o.t.classList.add('stack');
+    });
+  }
+  var lastW = window.innerWidth;
+  stack();
+  window.addEventListener('load', stack);
+  window.addEventListener('resize', function () { if (window.innerWidth !== lastW) { lastW = window.innerWidth; stack(); } });
+
   // 채널톡이 있으면 채팅 버튼 연결
   $$('[data-chat]').forEach(function (a) {
     a.addEventListener('click', function (e) { if (window.ChannelIO) { e.preventDefault(); window.ChannelIO('showMessenger'); } });

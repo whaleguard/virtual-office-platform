@@ -35,7 +35,7 @@ function page_head(string $title, string $desc = '', array $opt = []): void
 <link rel="canonical" href="<?= e($canon) ?>">
 <meta property="og:url" content="<?= e($canon) ?>">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="/assets/css/app.css?v=17">
+<link rel="stylesheet" href="/assets/css/app.css?v=18">
 <?= $opt['head'] ?? '' ?>
 </head>
 <body class="<?= e($opt['body_class'] ?? '') ?>">
@@ -99,7 +99,8 @@ function page_foot(array $opt = []): void
     $fKakao = setting('float_kakao', '0') === '1' && setting('float_kakao_url') !== '';
     $fPhoneNo = setting('float_phone_number') ?: setting('company_phone');
     $fPhone = setting('float_phone', '0') === '1' && preg_match('/\d/', $fPhoneNo);
-    $fGo = setting('float_contract', '1') === '1';
+    // 계약 중이거나 로그인해서 쓰는 화면에서는 입력칸을 가리므로 계약 버튼을 띄우지 않음
+    $fGo = setting('float_contract', '1') === '1' && !preg_match('#^/(contract|mypage|owner|partner|cart\.php)#', $_SERVER['SCRIPT_NAME'] ?? '');
     $fBot = setting('float_bot', '1') === '1';
     $fPos = setting('float_position', 'right') === 'left' ? 'left' : 'right';
     ?>
@@ -108,7 +109,7 @@ function page_foot(array $opt = []): void
   <?php if ($fKakao): ?><a class="fab-btn fab-kakao" href="<?= e(setting('float_kakao_url')) ?>" target="_blank" rel="noopener" aria-label="카카오톡 채널 상담"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.7c-.1.3.3.6.6.4l4.4-2.9c.4 0 .9.1 1.3.1 5.5 0 10-3.6 10-8S17.5 3 12 3z"/></svg><span class="fab-tip">카카오톡 상담</span></a><?php endif; ?>
   <?php if ($fPhone): ?><a class="fab-btn fab-phone" href="tel:<?= e(preg_replace('/[^0-9+]/', '', $fPhoneNo)) ?>" aria-label="전화 상담 <?= e($fPhoneNo) ?>"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg><span class="fab-tip"><?= e($fPhoneNo) ?></span></a><?php endif; ?>
   <?php if ($chKey): ?><a class="fab-btn fab-chat" href="/inquiry.php" data-chat aria-label="채팅 상담"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></svg><span class="fab-tip">채팅 상담</span></a><?php endif; ?>
-  <?php if ($fBot): ?><button type="button" class="fab-bot" data-bot-open aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></svg>질문하기</button><?php endif; ?>
+  <?php if ($fBot): ?><button type="button" class="fab-bot" data-bot-open aria-haspopup="dialog"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.8 7L3 21l2-6A8 8 0 1 1 21 12z"/></svg><span class="fab-t">질문하기</span></button><?php endif; ?>
   <?php if ($fGo): ?><a class="fab-go" href="/contract/">2분 만에 계약하기</a><?php endif; ?>
 </div>
 <?php endif; ?>
@@ -119,7 +120,7 @@ function page_foot(array $opt = []): void
   <form class="bot-f"><input class="inp" name="q" maxlength="100" autocomplete="off" placeholder="예: 부산에 지점 있나요?" aria-label="질문 입력"><button class="btn btn-navy">보내기</button></form>
 </section>
 <?php endif; ?>
-<script src="/assets/js/app.js?v=4" defer></script>
+<script src="/assets/js/app.js?v=5" defer></script>
 <?php if ($chKey): ?>
 <script>(function(){var w=window;if(w.ChannelIO)return;var ch=function(){ch.c(arguments)};ch.q=[];ch.c=function(a){ch.q.push(a)};w.ChannelIO=ch;var s=document.createElement('script');s.async=true;s.src='https://cdn.channel.io/plugin/ch-plugin-web.js';document.head.appendChild(s);})();ChannelIO('boot',{pluginKey:<?= json_encode($chKey) ?>});</script>
 <?php endif; ?>
