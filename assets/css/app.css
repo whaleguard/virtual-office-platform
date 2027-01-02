@@ -854,3 +854,38 @@ body.home3 .foot{margin-top:0}
   .sv-cost td{margin-top:8px;color:var(--ink2)}
   .sv-cost td::before{content:attr(data-l);display:block;font-size:13px;color:var(--sub)}
 }
+
+/* ===== 휴대폰 화면 깨짐 정리 (2027-01-02) ===== */
+.h3-pricing .plan.dark li::before{color:#fff}
+.filters,.filters>*,.filters .inp,.pt-inline .inp,.field .inp{max-width:100%}
+.chk{display:block;position:relative;padding-left:28px}.chk input{position:absolute;left:0;top:1px;margin:0}
+.hint code{overflow-wrap:anywhere}
+@media (max-width:860px){.mp-side a{gap:6px}}
+@media (max-width:720px){
+  body{overflow-wrap:break-word}
+  .prose h1{font-size:28px}
+  .wz-steps{scroll-margin-top:84px}
+  .opt-grid .opt{padding-inline:12px}
+  /* 떠 있는 버튼은 한 줄로 낮게, 맨 아래 글은 가리지 않게 */
+  .fab{flex-direction:row-reverse;align-items:center}
+  .fab-left{flex-direction:row}
+  .fab-bot{width:50px;height:50px;padding:0;justify-content:center;border-radius:50%}
+  .fab-t{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .foot-copy{padding-bottom:84px}
+  body.home2 .foot{padding-bottom:84px}
+  .copybox{flex-wrap:wrap}
+  .copybox .inp{flex:1 1 150px;min-width:0}
+  /* 실사 달력은 시간만, 지점은 아래 목록에서 */
+  .cal-ev{font-size:10px;white-space:nowrap;padding:2px 0!important;text-align:center}.cal-ev span{display:none}
+  /* 표 */
+  .tbl{min-width:0}
+  .tbl.stack,.tbl.stack tbody,.tbl.stack tr,.tbl.stack td{display:block;width:auto}
+  .tbl.stack thead{display:none}
+  .tbl.stack tr{padding:12px 0;border-bottom:1px solid var(--line)}
+  .tbl.stack tr:last-child{border-bottom:0}
+  .tbl.stack td,.ad .tbl.stack td{position:relative;padding:5px 0;border:0;text-align:left!important;white-space:normal}
+  .tbl.stack td[data-l],.ad .tbl.stack td[data-l]{padding-left:36%;min-height:30px}
+  .tbl.stack td[data-l]::before{content:attr(data-l);position:absolute;left:0;top:5px;width:33%;color:var(--sub);font-weight:500}
+  .tbl.stack td:empty{display:none}
+  .tbl.stack .inp{width:100%}
+}

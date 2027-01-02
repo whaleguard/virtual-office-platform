@@ -215,7 +215,7 @@ page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
     summary(); save();
   }
   document.addEventListener('click', function(e){
-    var t = e.target.closest('button'); if (!t) return;
+    var t = e.target.closest('button'), was = S.step; if (!t) return;
     if (t.hasAttribute('data-type')) { S.type = t.getAttribute('data-type'); }
     else if (t.hasAttribute('data-ind')) { var n=t.getAttribute('data-ind'), k=S.inds.indexOf(n); if (k>-1) S.inds.splice(k,1); else if (S.inds.length<3) S.inds.push(n); drawInds(); }
     else if (t.hasAttribute('data-reg')) { if (S.region!==t.getAttribute('data-reg')) S.branch=0; S.region=t.getAttribute('data-reg'); drawRegions(); S.step=3; }
@@ -231,6 +231,8 @@ page_head('비상주사무실 계약하기', '', ['body_class' => 'wz-page']);
       }
     } else return;
     go();
+    // 단계가 바뀌면 새 단계의 첫 줄부터 보이게
+    if (S.step !== was) document.querySelector('.wz-steps').scrollIntoView({ block: 'start' });
   });
   var cur = findBranch(); if (S.branch && (!cur || !cur.ok)) S.branch = 0;
   if (S.branch && !S.region) { for (var r in BR) BR[r].forEach(function(b){ if (b.id==S.branch) S.region=r; }); }
